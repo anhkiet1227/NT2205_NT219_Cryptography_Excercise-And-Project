@@ -1,0 +1,123 @@
+{
+  "timestamp": "2026-10-25T17:03:38",
+  "endpoint": "127.0.0.1:64318",
+  "server_profile": {
+    "profile_id": 1,
+    "name": "VULN_AES_ECB_PATTERN_LEAK",
+    "protocol": "Legacy Custom TLS Wrapper / TLS 1.0 Fallback",
+    "cipher_suite": "LEGACY_AES_128_ECB_SHA256",
+    "tls_version_score": 0.2,
+    "aead_mode_flag": 0.0,
+    "cwe_id": "CWE-327: Use of a Broken or Risky Cryptographic Algorithm (ECB Mode)",
+    "code_snippet": "# VULNERABLE: AES-ECB Mode leaks identical 16-byte plaintext blocks\ncipher = Cipher(algorithms.AES(session_key), modes.ECB())\nencryptor = cipher.encryptor()\nciphertext = encryptor.update(pkcs7_pad(plaintext)) + encryptor.finalize()"
+  },
+  "telemetry_features": {
+    "ciphertext_shannon_entropy": 6.5244,
+    "ciphertext_chi_square": 2500.0,
+    "ecb_block_collision_rate": 0.7547,
+    "iv_entropy": -0.0,
+    "iv_uniqueness_ratio": 0.0556,
+    "iv_sequential_autocorr": 0.99,
+    "iv_hamming_dist_mean": 0.0,
+    "iv_zero_byte_ratio": 1.0,
+    "timing_mean_us": 120.0158,
+    "timing_std_us": 4.6144,
+    "timing_skewness": 0.0171,
+    "timing_p95_p05_spread_us": 14.2371,
+    "tvla_welch_t_stat": 1.4475,
+    "padding_error_timing_delta_us": 1.9263,
+    "gcm_tag_verify_constant_time_score": 0.7856,
+    "tls_version_score": 0.2,
+    "aead_mode_flag": 0.0,
+    "wycheproof_anomaly_score": 0.68
+  },
+  "track_a_detection": {
+    "consensus_class_id": 1,
+    "consensus_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+    "consensus_confidence": 0.9458,
+    "is_vulnerable": true,
+    "ensemble_probabilities": {
+      "SECURE_TLS13_AES_GCM": 0.0044,
+      "VULN_AES_ECB_PATTERN_LEAK": 0.9458,
+      "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0429,
+      "VULN_CBC_PADDING_TIMING_ORACLE": 0.0027,
+      "VULN_GCM_NONCE_REUSE": 0.0042
+    },
+    "model_predictions": {
+      "ML_RandomForest": {
+        "predicted_class_id": 1,
+        "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+        "confidence": 0.7603,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.7603,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.233,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+          "VULN_GCM_NONCE_REUSE": 0.0067
+        }
+      },
+      "ML_HistGradientBoosting": {
+        "predicted_class_id": 1,
+        "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+        "confidence": 0.9998,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.9998,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0002,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+          "VULN_GCM_NONCE_REUSE": 0.0
+        }
+      },
+      "ML_SVM_RBF": {
+        "predicted_class_id": 1,
+        "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+        "confidence": 0.9956,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.9956,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0043,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0001,
+          "VULN_GCM_NONCE_REUSE": 0.0
+        }
+      },
+      "DL_CryptoMLP": {
+        "predicted_class_id": 1,
+        "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+        "confidence": 0.9806,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0051,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.9806,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0048,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0054,
+          "VULN_GCM_NONCE_REUSE": 0.0042
+        }
+      },
+      "DL_Crypto1DCNN": {
+        "predicted_class_id": 1,
+        "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+        "confidence": 0.9603,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0129,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.9603,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0125,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.006,
+          "VULN_GCM_NONCE_REUSE": 0.0082
+        }
+      },
+      "DL_CryptoBiLSTM": {
+        "predicted_class_id": 1,
+        "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+        "confidence": 0.978,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0084,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.978,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0027,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.005,
+          "VULN_GCM_NONCE_REUSE": 0.006
+        }
+      }
+    }
+  },
+  "detected_class_description": "Lỗ hổng: AES-ECB Pattern Leakage (CWE-327 - Lộ mẫu khối 16-byte)",
+  "diagnostic_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\6_track_b_live_audit_dashboard.png"
+}

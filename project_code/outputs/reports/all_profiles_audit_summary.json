@@ -1,0 +1,623 @@
+{
+  "timestamp": "2026-10-25T17:03:39",
+  "total_profiles_audited": 5,
+  "correct_detections": 5,
+  "summary_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\7_track_b_all_profiles_matrix.png",
+  "reports": [
+    {
+      "timestamp": "2026-10-25T17:03:37",
+      "endpoint": "127.0.0.1:64316",
+      "server_profile": {
+        "profile_id": 0,
+        "name": "SECURE_TLS13_AES_GCM",
+        "protocol": "TLS 1.3 (RFC 8446)",
+        "cipher_suite": "TLS_AES_256_GCM_SHA384",
+        "tls_version_score": 1.0,
+        "aead_mode_flag": 1.0,
+        "cwe_id": "NONE (Compliant with NIST SP 800-38D & SP 800-52r2)",
+        "code_snippet": "# Secure TLS 1.3 AEAD Implementation\naesgcm = AESGCM(session_key)\nnonce = os.urandom(12)  # Fresh 96-bit CSPRNG nonce per record\nciphertext = aesgcm.encrypt(nonce, plaintext, aad=b'TLS13-RECORD')"
+      },
+      "telemetry_features": {
+        "ciphertext_shannon_entropy": 7.9694,
+        "ciphertext_chi_square": 219.936,
+        "ecb_block_collision_rate": 0.0,
+        "iv_entropy": 7.0358,
+        "iv_uniqueness_ratio": 1.0,
+        "iv_sequential_autocorr": 0.1993,
+        "iv_hamming_dist_mean": 0.4737,
+        "iv_zero_byte_ratio": 0.0093,
+        "timing_mean_us": 119.4817,
+        "timing_std_us": 5.5371,
+        "timing_skewness": -0.1148,
+        "timing_p95_p05_spread_us": 17.037,
+        "tvla_welch_t_stat": 0.4095,
+        "padding_error_timing_delta_us": 0.6673,
+        "gcm_tag_verify_constant_time_score": 0.934,
+        "tls_version_score": 1.0,
+        "aead_mode_flag": 1.0,
+        "wycheproof_anomaly_score": 0.08
+      },
+      "track_a_detection": {
+        "consensus_class_id": 0,
+        "consensus_class_name": "SECURE_TLS13_AES_GCM",
+        "consensus_confidence": 0.9873,
+        "is_vulnerable": false,
+        "ensemble_probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.9873,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.0028,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0036,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0015,
+          "VULN_GCM_NONCE_REUSE": 0.0048
+        },
+        "model_predictions": {
+          "ML_RandomForest": {
+            "predicted_class_id": 0,
+            "predicted_class_name": "SECURE_TLS13_AES_GCM",
+            "confidence": 1.0,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 1.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "ML_HistGradientBoosting": {
+            "predicted_class_id": 0,
+            "predicted_class_name": "SECURE_TLS13_AES_GCM",
+            "confidence": 1.0,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 1.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "ML_SVM_RBF": {
+            "predicted_class_id": 0,
+            "predicted_class_name": "SECURE_TLS13_AES_GCM",
+            "confidence": 0.9875,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.9875,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.0125
+            }
+          },
+          "DL_CryptoMLP": {
+            "predicted_class_id": 0,
+            "predicted_class_name": "SECURE_TLS13_AES_GCM",
+            "confidence": 0.9801,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.9801,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0058,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0063,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.003,
+              "VULN_GCM_NONCE_REUSE": 0.0049
+            }
+          },
+          "DL_Crypto1DCNN": {
+            "predicted_class_id": 0,
+            "predicted_class_name": "SECURE_TLS13_AES_GCM",
+            "confidence": 0.9748,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.9748,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0062,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0105,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0031,
+              "VULN_GCM_NONCE_REUSE": 0.0055
+            }
+          },
+          "DL_CryptoBiLSTM": {
+            "predicted_class_id": 0,
+            "predicted_class_name": "SECURE_TLS13_AES_GCM",
+            "confidence": 0.9814,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.9814,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0049,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.005,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0029,
+              "VULN_GCM_NONCE_REUSE": 0.0058
+            }
+          }
+        }
+      },
+      "detected_class_description": "An toàn: TLS 1.3 AES-GCM (Unique CSPRNG Nonce, Constant-Time AEAD)",
+      "diagnostic_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\6_track_b_live_audit_dashboard.png"
+    },
+    {
+      "timestamp": "2026-10-25T17:03:38",
+      "endpoint": "127.0.0.1:64318",
+      "server_profile": {
+        "profile_id": 1,
+        "name": "VULN_AES_ECB_PATTERN_LEAK",
+        "protocol": "Legacy Custom TLS Wrapper / TLS 1.0 Fallback",
+        "cipher_suite": "LEGACY_AES_128_ECB_SHA256",
+        "tls_version_score": 0.2,
+        "aead_mode_flag": 0.0,
+        "cwe_id": "CWE-327: Use of a Broken or Risky Cryptographic Algorithm (ECB Mode)",
+        "code_snippet": "# VULNERABLE: AES-ECB Mode leaks identical 16-byte plaintext blocks\ncipher = Cipher(algorithms.AES(session_key), modes.ECB())\nencryptor = cipher.encryptor()\nciphertext = encryptor.update(pkcs7_pad(plaintext)) + encryptor.finalize()"
+      },
+      "telemetry_features": {
+        "ciphertext_shannon_entropy": 6.5244,
+        "ciphertext_chi_square": 2500.0,
+        "ecb_block_collision_rate": 0.7547,
+        "iv_entropy": -0.0,
+        "iv_uniqueness_ratio": 0.0556,
+        "iv_sequential_autocorr": 0.99,
+        "iv_hamming_dist_mean": 0.0,
+        "iv_zero_byte_ratio": 1.0,
+        "timing_mean_us": 120.0158,
+        "timing_std_us": 4.6144,
+        "timing_skewness": 0.0171,
+        "timing_p95_p05_spread_us": 14.2371,
+        "tvla_welch_t_stat": 1.4475,
+        "padding_error_timing_delta_us": 1.9263,
+        "gcm_tag_verify_constant_time_score": 0.7856,
+        "tls_version_score": 0.2,
+        "aead_mode_flag": 0.0,
+        "wycheproof_anomaly_score": 0.68
+      },
+      "track_a_detection": {
+        "consensus_class_id": 1,
+        "consensus_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+        "consensus_confidence": 0.9458,
+        "is_vulnerable": true,
+        "ensemble_probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0044,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.9458,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0429,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0027,
+          "VULN_GCM_NONCE_REUSE": 0.0042
+        },
+        "model_predictions": {
+          "ML_RandomForest": {
+            "predicted_class_id": 1,
+            "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+            "confidence": 0.7603,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.7603,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.233,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.0067
+            }
+          },
+          "ML_HistGradientBoosting": {
+            "predicted_class_id": 1,
+            "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+            "confidence": 0.9998,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.9998,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0002,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "ML_SVM_RBF": {
+            "predicted_class_id": 1,
+            "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+            "confidence": 0.9956,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.9956,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0043,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0001,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "DL_CryptoMLP": {
+            "predicted_class_id": 1,
+            "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+            "confidence": 0.9806,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0051,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.9806,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0048,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0054,
+              "VULN_GCM_NONCE_REUSE": 0.0042
+            }
+          },
+          "DL_Crypto1DCNN": {
+            "predicted_class_id": 1,
+            "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+            "confidence": 0.9603,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0129,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.9603,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0125,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.006,
+              "VULN_GCM_NONCE_REUSE": 0.0082
+            }
+          },
+          "DL_CryptoBiLSTM": {
+            "predicted_class_id": 1,
+            "predicted_class_name": "VULN_AES_ECB_PATTERN_LEAK",
+            "confidence": 0.978,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0084,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.978,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0027,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.005,
+              "VULN_GCM_NONCE_REUSE": 0.006
+            }
+          }
+        }
+      },
+      "detected_class_description": "Lỗ hổng: AES-ECB Pattern Leakage (CWE-327 - Lộ mẫu khối 16-byte)",
+      "diagnostic_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\6_track_b_live_audit_dashboard.png"
+    },
+    {
+      "timestamp": "2026-10-25T17:03:38",
+      "endpoint": "127.0.0.1:64320",
+      "server_profile": {
+        "profile_id": 2,
+        "name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+        "protocol": "TLS 1.0 / TLS 1.1 (CBC Chained/Predictable IV)",
+        "cipher_suite": "TLS_RSA_WITH_AES_128_CBC_SHA",
+        "tls_version_score": 0.2,
+        "aead_mode_flag": 0.0,
+        "cwe_id": "CWE-329: Generation of Predictable IV with CBC Mode (BEAST Pattern)",
+        "code_snippet": "# VULNERABLE: Predictable / Incrementing Counter IV in AES-CBC\niv = (self.base_iv_int + self.record_counter).to_bytes(16, 'big')\ncipher = Cipher(algorithms.AES(session_key), modes.CBC(iv))\nciphertext = cipher.encryptor().update(pkcs7_pad(plaintext))"
+      },
+      "telemetry_features": {
+        "ciphertext_shannon_entropy": 7.9575,
+        "ciphertext_chi_square": 299.2592,
+        "ecb_block_collision_rate": 0.0,
+        "iv_entropy": 4.0733,
+        "iv_uniqueness_ratio": 1.0,
+        "iv_sequential_autocorr": 0.99,
+        "iv_hamming_dist_mean": 0.0152,
+        "iv_zero_byte_ratio": 0.0,
+        "timing_mean_us": 119.428,
+        "timing_std_us": 4.8928,
+        "timing_skewness": 0.1234,
+        "timing_p95_p05_spread_us": 15.257,
+        "tvla_welch_t_stat": 0.34,
+        "padding_error_timing_delta_us": 0.4899,
+        "gcm_tag_verify_constant_time_score": 0.9449,
+        "tls_version_score": 0.2,
+        "aead_mode_flag": 0.0,
+        "wycheproof_anomaly_score": 0.7
+      },
+      "track_a_detection": {
+        "consensus_class_id": 2,
+        "consensus_class_name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+        "consensus_confidence": 0.9864,
+        "is_vulnerable": true,
+        "ensemble_probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0034,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.0045,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.9864,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0017,
+          "VULN_GCM_NONCE_REUSE": 0.0041
+        },
+        "model_predictions": {
+          "ML_RandomForest": {
+            "predicted_class_id": 2,
+            "predicted_class_name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+            "confidence": 0.9983,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0017,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.9983,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "ML_HistGradientBoosting": {
+            "predicted_class_id": 2,
+            "predicted_class_name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+            "confidence": 1.0,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 1.0,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "ML_SVM_RBF": {
+            "predicted_class_id": 2,
+            "predicted_class_name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+            "confidence": 0.9824,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0074,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.9824,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.0103
+            }
+          },
+          "DL_CryptoMLP": {
+            "predicted_class_id": 2,
+            "predicted_class_name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+            "confidence": 0.9826,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0058,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0052,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.9826,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0026,
+              "VULN_GCM_NONCE_REUSE": 0.0038
+            }
+          },
+          "DL_Crypto1DCNN": {
+            "predicted_class_id": 2,
+            "predicted_class_name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+            "confidence": 0.9756,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0081,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0066,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.9756,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0045,
+              "VULN_GCM_NONCE_REUSE": 0.0052
+            }
+          },
+          "DL_CryptoBiLSTM": {
+            "predicted_class_id": 2,
+            "predicted_class_name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+            "confidence": 0.9793,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0065,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0059,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.9793,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0029,
+              "VULN_GCM_NONCE_REUSE": 0.0055
+            }
+          }
+        }
+      },
+      "detected_class_description": "Lỗ hổng: AES-CBC Static/Predictable IV (CWE-329 / BEAST TLS 1.0)",
+      "diagnostic_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\6_track_b_live_audit_dashboard.png"
+    },
+    {
+      "timestamp": "2026-10-25T17:03:38",
+      "endpoint": "127.0.0.1:64322",
+      "server_profile": {
+        "profile_id": 3,
+        "name": "VULN_CBC_PADDING_TIMING_ORACLE",
+        "protocol": "TLS 1.2 (MAC-then-Encrypt Non-Constant-Time)",
+        "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+        "tls_version_score": 0.6,
+        "aead_mode_flag": 0.0,
+        "cwe_id": "CWE-385 & CWE-203: Covert Timing Channel / Padding Oracle (Lucky13 CVE-2013-0169)",
+        "code_snippet": "# VULNERABLE: Early return on PKCS#7 padding error before MAC verification\nplaintext_padded = cbc_decrypt(session_key, iv, ciphertext)\nif not verify_pkcs7_padding_fast(plaintext_padded):\n    return Error('BAD_RECORD_MAC')  # <-- Fast return leaks padding validity!\nverify_hmac_sha256_expensive(mac_key, plaintext_padded)  # <-- Runs only if padding valid"
+      },
+      "telemetry_features": {
+        "ciphertext_shannon_entropy": 7.957,
+        "ciphertext_chi_square": 271.8877,
+        "ecb_block_collision_rate": 0.0,
+        "iv_entropy": 7.3446,
+        "iv_uniqueness_ratio": 1.0,
+        "iv_sequential_autocorr": 0.3975,
+        "iv_hamming_dist_mean": 0.5037,
+        "iv_zero_byte_ratio": 0.0,
+        "timing_mean_us": 132.2274,
+        "timing_std_us": 41.4755,
+        "timing_skewness": 0.0057,
+        "timing_p95_p05_spread_us": 95.3059,
+        "tvla_welch_t_stat": 50.5124,
+        "padding_error_timing_delta_us": 82.2132,
+        "gcm_tag_verify_constant_time_score": 0.0002,
+        "tls_version_score": 0.6,
+        "aead_mode_flag": 0.0,
+        "wycheproof_anomaly_score": 0.78
+      },
+      "track_a_detection": {
+        "consensus_class_id": 3,
+        "consensus_class_name": "VULN_CBC_PADDING_TIMING_ORACLE",
+        "consensus_confidence": 0.8284,
+        "is_vulnerable": true,
+        "ensemble_probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0057,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.0021,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.1596,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.8284,
+          "VULN_GCM_NONCE_REUSE": 0.0041
+        },
+        "model_predictions": {
+          "ML_RandomForest": {
+            "predicted_class_id": 3,
+            "predicted_class_name": "VULN_CBC_PADDING_TIMING_ORACLE",
+            "confidence": 1.0,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 1.0,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "ML_HistGradientBoosting": {
+            "predicted_class_id": 3,
+            "predicted_class_name": "VULN_CBC_PADDING_TIMING_ORACLE",
+            "confidence": 1.0,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 1.0,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "ML_SVM_RBF": {
+            "predicted_class_id": 2,
+            "predicted_class_name": "VULN_CBC_STATIC_OR_PREDICTABLE_IV",
+            "confidence": 0.9286,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0002,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.9286,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0712,
+              "VULN_GCM_NONCE_REUSE": 0.0
+            }
+          },
+          "DL_CryptoMLP": {
+            "predicted_class_id": 3,
+            "predicted_class_name": "VULN_CBC_PADDING_TIMING_ORACLE",
+            "confidence": 0.9836,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0102,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0024,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0019,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.9836,
+              "VULN_GCM_NONCE_REUSE": 0.0019
+            }
+          },
+          "DL_Crypto1DCNN": {
+            "predicted_class_id": 3,
+            "predicted_class_name": "VULN_CBC_PADDING_TIMING_ORACLE",
+            "confidence": 0.9551,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0166,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0071,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0123,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.9551,
+              "VULN_GCM_NONCE_REUSE": 0.0089
+            }
+          },
+          "DL_CryptoBiLSTM": {
+            "predicted_class_id": 3,
+            "predicted_class_name": "VULN_CBC_PADDING_TIMING_ORACLE",
+            "confidence": 0.9607,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0076,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0029,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0148,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.9607,
+              "VULN_GCM_NONCE_REUSE": 0.014
+            }
+          }
+        }
+      },
+      "detected_class_description": "Lỗ hổng: TLS AES-CBC Padding & Timing Oracle (CWE-385 / Lucky13)",
+      "diagnostic_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\6_track_b_live_audit_dashboard.png"
+    },
+    {
+      "timestamp": "2026-10-25T17:03:39",
+      "endpoint": "127.0.0.1:64324",
+      "server_profile": {
+        "profile_id": 4,
+        "name": "VULN_GCM_NONCE_REUSE",
+        "protocol": "TLS 1.2 / API Service with Broken Nonce Lifecycle",
+        "cipher_suite": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+        "tls_version_score": 0.6,
+        "aead_mode_flag": 1.0,
+        "cwe_id": "CWE-323: Reusing a Nonce, Key Pair in Encryption (GCM Forbidden Attack)",
+        "code_snippet": "# VULNERABLE: Nonce pool wrap-around / Constant Nonce under same AES-GCM key\nnonce = self.static_nonce_pool[self.counter % 2]  # Reuses 96-bit nonce!\nciphertext = AESGCM(session_key).encrypt(nonce, plaintext, aad)"
+      },
+      "telemetry_features": {
+        "ciphertext_shannon_entropy": 7.7419,
+        "ciphertext_chi_square": 1708.1421,
+        "ecb_block_collision_rate": 0.6698,
+        "iv_entropy": 4.5016,
+        "iv_uniqueness_ratio": 0.1111,
+        "iv_sequential_autocorr": 0.0556,
+        "iv_hamming_dist_mean": 0.2868,
+        "iv_zero_byte_ratio": 0.0,
+        "timing_mean_us": 119.9627,
+        "timing_std_us": 4.5115,
+        "timing_skewness": 0.2789,
+        "timing_p95_p05_spread_us": 12.865,
+        "tvla_welch_t_stat": 1.2787,
+        "padding_error_timing_delta_us": 1.6717,
+        "gcm_tag_verify_constant_time_score": 0.8081,
+        "tls_version_score": 0.6,
+        "aead_mode_flag": 1.0,
+        "wycheproof_anomaly_score": 0.84
+      },
+      "track_a_detection": {
+        "consensus_class_id": 4,
+        "consensus_class_name": "VULN_GCM_NONCE_REUSE",
+        "consensus_confidence": 0.9749,
+        "is_vulnerable": true,
+        "ensemble_probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0045,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.006,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0094,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0051,
+          "VULN_GCM_NONCE_REUSE": 0.9749
+        },
+        "model_predictions": {
+          "ML_RandomForest": {
+            "predicted_class_id": 4,
+            "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+            "confidence": 0.9671,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.005,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0279,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.9671
+            }
+          },
+          "ML_HistGradientBoosting": {
+            "predicted_class_id": 4,
+            "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+            "confidence": 1.0,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 1.0
+            }
+          },
+          "ML_SVM_RBF": {
+            "predicted_class_id": 4,
+            "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+            "confidence": 0.9838,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0034,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0128,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+              "VULN_GCM_NONCE_REUSE": 0.9838
+            }
+          },
+          "DL_CryptoMLP": {
+            "predicted_class_id": 4,
+            "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+            "confidence": 0.9806,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0056,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0051,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0038,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0049,
+              "VULN_GCM_NONCE_REUSE": 0.9806
+            }
+          },
+          "DL_Crypto1DCNN": {
+            "predicted_class_id": 4,
+            "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+            "confidence": 0.9631,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0098,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0103,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0074,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.0095,
+              "VULN_GCM_NONCE_REUSE": 0.9631
+            }
+          },
+          "DL_CryptoBiLSTM": {
+            "predicted_class_id": 4,
+            "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+            "confidence": 0.955,
+            "probabilities": {
+              "SECURE_TLS13_AES_GCM": 0.0119,
+              "VULN_AES_ECB_PATTERN_LEAK": 0.0124,
+              "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0047,
+              "VULN_CBC_PADDING_TIMING_ORACLE": 0.016,
+              "VULN_GCM_NONCE_REUSE": 0.955
+            }
+          }
+        }
+      },
+      "detected_class_description": "Lỗ hổng: AES-GCM Nonce Reuse (CWE-323 / Forbidden Attack GHASH Leak)",
+      "diagnostic_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\6_track_b_live_audit_dashboard.png"
+    }
+  ]
+}

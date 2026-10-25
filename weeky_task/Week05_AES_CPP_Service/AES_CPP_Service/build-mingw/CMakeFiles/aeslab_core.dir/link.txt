@@ -1,0 +1,2 @@
+C:\msys64\mingw64\bin\ar.exe qc libaeslab_core.a CMakeFiles/aeslab_core.dir/src/crypto_types.cpp.obj CMakeFiles/aeslab_core.dir/src/key_expansion.cpp.obj CMakeFiles/aeslab_core.dir/src/AES.cpp.obj CMakeFiles/aeslab_core.dir/src/modes.cpp.obj CMakeFiles/aeslab_core.dir/src/aes_service.cpp.obj
+C:\msys64\mingw64\bin\ranlib.exe libaeslab_core.a

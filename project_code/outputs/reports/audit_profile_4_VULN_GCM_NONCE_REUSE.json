@@ -1,0 +1,123 @@
+{
+  "timestamp": "2026-10-25T17:03:39",
+  "endpoint": "127.0.0.1:64324",
+  "server_profile": {
+    "profile_id": 4,
+    "name": "VULN_GCM_NONCE_REUSE",
+    "protocol": "TLS 1.2 / API Service with Broken Nonce Lifecycle",
+    "cipher_suite": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+    "tls_version_score": 0.6,
+    "aead_mode_flag": 1.0,
+    "cwe_id": "CWE-323: Reusing a Nonce, Key Pair in Encryption (GCM Forbidden Attack)",
+    "code_snippet": "# VULNERABLE: Nonce pool wrap-around / Constant Nonce under same AES-GCM key\nnonce = self.static_nonce_pool[self.counter % 2]  # Reuses 96-bit nonce!\nciphertext = AESGCM(session_key).encrypt(nonce, plaintext, aad)"
+  },
+  "telemetry_features": {
+    "ciphertext_shannon_entropy": 7.7419,
+    "ciphertext_chi_square": 1708.1421,
+    "ecb_block_collision_rate": 0.6698,
+    "iv_entropy": 4.5016,
+    "iv_uniqueness_ratio": 0.1111,
+    "iv_sequential_autocorr": 0.0556,
+    "iv_hamming_dist_mean": 0.2868,
+    "iv_zero_byte_ratio": 0.0,
+    "timing_mean_us": 119.9627,
+    "timing_std_us": 4.5115,
+    "timing_skewness": 0.2789,
+    "timing_p95_p05_spread_us": 12.865,
+    "tvla_welch_t_stat": 1.2787,
+    "padding_error_timing_delta_us": 1.6717,
+    "gcm_tag_verify_constant_time_score": 0.8081,
+    "tls_version_score": 0.6,
+    "aead_mode_flag": 1.0,
+    "wycheproof_anomaly_score": 0.84
+  },
+  "track_a_detection": {
+    "consensus_class_id": 4,
+    "consensus_class_name": "VULN_GCM_NONCE_REUSE",
+    "consensus_confidence": 0.9749,
+    "is_vulnerable": true,
+    "ensemble_probabilities": {
+      "SECURE_TLS13_AES_GCM": 0.0045,
+      "VULN_AES_ECB_PATTERN_LEAK": 0.006,
+      "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0094,
+      "VULN_CBC_PADDING_TIMING_ORACLE": 0.0051,
+      "VULN_GCM_NONCE_REUSE": 0.9749
+    },
+    "model_predictions": {
+      "ML_RandomForest": {
+        "predicted_class_id": 4,
+        "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+        "confidence": 0.9671,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.005,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0279,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+          "VULN_GCM_NONCE_REUSE": 0.9671
+        }
+      },
+      "ML_HistGradientBoosting": {
+        "predicted_class_id": 4,
+        "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+        "confidence": 1.0,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.0,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+          "VULN_GCM_NONCE_REUSE": 1.0
+        }
+      },
+      "ML_SVM_RBF": {
+        "predicted_class_id": 4,
+        "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+        "confidence": 0.9838,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.0034,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0128,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0,
+          "VULN_GCM_NONCE_REUSE": 0.9838
+        }
+      },
+      "DL_CryptoMLP": {
+        "predicted_class_id": 4,
+        "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+        "confidence": 0.9806,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0056,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.0051,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0038,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0049,
+          "VULN_GCM_NONCE_REUSE": 0.9806
+        }
+      },
+      "DL_Crypto1DCNN": {
+        "predicted_class_id": 4,
+        "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+        "confidence": 0.9631,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0098,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.0103,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0074,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.0095,
+          "VULN_GCM_NONCE_REUSE": 0.9631
+        }
+      },
+      "DL_CryptoBiLSTM": {
+        "predicted_class_id": 4,
+        "predicted_class_name": "VULN_GCM_NONCE_REUSE",
+        "confidence": 0.955,
+        "probabilities": {
+          "SECURE_TLS13_AES_GCM": 0.0119,
+          "VULN_AES_ECB_PATTERN_LEAK": 0.0124,
+          "VULN_CBC_STATIC_OR_PREDICTABLE_IV": 0.0047,
+          "VULN_CBC_PADDING_TIMING_ORACLE": 0.016,
+          "VULN_GCM_NONCE_REUSE": 0.955
+        }
+      }
+    }
+  },
+  "detected_class_description": "Lỗ hổng: AES-GCM Nonce Reuse (CWE-323 / Forbidden Attack GHASH Leak)",
+  "diagnostic_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\6_track_b_live_audit_dashboard.png"
+}

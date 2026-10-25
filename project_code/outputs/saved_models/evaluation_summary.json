@@ -1,0 +1,530 @@
+{
+  "dataset_splits": {
+    "train_samples": 2100,
+    "val_samples": 450,
+    "test_samples": 450
+  },
+  "best_ml_model": "ML_RandomForest",
+  "best_dl_model": "DL_CryptoMLP",
+  "models": {
+    "ML_RandomForest": {
+      "accuracy": 0.9978,
+      "macro_precision": 0.9978,
+      "macro_recall": 0.9978,
+      "macro_f1": 0.9978,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          90,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          89,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "per_class": {
+        "SECURE_TLS13_AES_GCM": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_AES_ECB_PATTERN_LEAK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_CBC_STATIC_OR_PREDICTABLE_IV": {
+          "precision": 1.0,
+          "recall": 0.9889,
+          "f1": 0.9944
+        },
+        "VULN_CBC_PADDING_TIMING_ORACLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_GCM_NONCE_REUSE": {
+          "precision": 0.989,
+          "recall": 1.0,
+          "f1": 0.9945
+        }
+      },
+      "train_time_sec": 0.229,
+      "type": "Machine Learning"
+    },
+    "ML_HistGradientBoosting": {
+      "accuracy": 0.9978,
+      "macro_precision": 0.9978,
+      "macro_recall": 0.9978,
+      "macro_f1": 0.9978,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          90,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          89,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "per_class": {
+        "SECURE_TLS13_AES_GCM": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_AES_ECB_PATTERN_LEAK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_CBC_STATIC_OR_PREDICTABLE_IV": {
+          "precision": 1.0,
+          "recall": 0.9889,
+          "f1": 0.9944
+        },
+        "VULN_CBC_PADDING_TIMING_ORACLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_GCM_NONCE_REUSE": {
+          "precision": 0.989,
+          "recall": 1.0,
+          "f1": 0.9945
+        }
+      },
+      "train_time_sec": 0.546,
+      "type": "Machine Learning"
+    },
+    "ML_SVM_RBF": {
+      "accuracy": 0.9933,
+      "macro_precision": 0.9935,
+      "macro_recall": 0.9933,
+      "macro_f1": 0.9933,
+      "roc_auc": 0.997,
+      "confusion_matrix": [
+        [
+          89,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          88,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "per_class": {
+        "SECURE_TLS13_AES_GCM": {
+          "precision": 1.0,
+          "recall": 0.9889,
+          "f1": 0.9944
+        },
+        "VULN_AES_ECB_PATTERN_LEAK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_CBC_STATIC_OR_PREDICTABLE_IV": {
+          "precision": 1.0,
+          "recall": 0.9778,
+          "f1": 0.9888
+        },
+        "VULN_CBC_PADDING_TIMING_ORACLE": {
+          "precision": 0.9783,
+          "recall": 1.0,
+          "f1": 0.989
+        },
+        "VULN_GCM_NONCE_REUSE": {
+          "precision": 0.989,
+          "recall": 1.0,
+          "f1": 0.9945
+        }
+      },
+      "train_time_sec": 0.088,
+      "type": "Machine Learning"
+    },
+    "DL_CryptoMLP": {
+      "accuracy": 0.9956,
+      "macro_precision": 0.9956,
+      "macro_recall": 0.9956,
+      "macro_f1": 0.9956,
+      "roc_auc": 0.9999,
+      "confusion_matrix": [
+        [
+          89,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          89,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "per_class": {
+        "SECURE_TLS13_AES_GCM": {
+          "precision": 1.0,
+          "recall": 0.9889,
+          "f1": 0.9944
+        },
+        "VULN_AES_ECB_PATTERN_LEAK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_CBC_STATIC_OR_PREDICTABLE_IV": {
+          "precision": 1.0,
+          "recall": 0.9889,
+          "f1": 0.9944
+        },
+        "VULN_CBC_PADDING_TIMING_ORACLE": {
+          "precision": 0.989,
+          "recall": 1.0,
+          "f1": 0.9945
+        },
+        "VULN_GCM_NONCE_REUSE": {
+          "precision": 0.989,
+          "recall": 1.0,
+          "f1": 0.9945
+        }
+      },
+      "train_time_sec": 2.486,
+      "type": "Deep Learning"
+    },
+    "DL_Crypto1DCNN": {
+      "accuracy": 0.9956,
+      "macro_precision": 0.9956,
+      "macro_recall": 0.9956,
+      "macro_f1": 0.9956,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          90,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          89,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          89
+        ]
+      ],
+      "per_class": {
+        "SECURE_TLS13_AES_GCM": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_AES_ECB_PATTERN_LEAK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_CBC_STATIC_OR_PREDICTABLE_IV": {
+          "precision": 0.9889,
+          "recall": 0.9889,
+          "f1": 0.9889
+        },
+        "VULN_CBC_PADDING_TIMING_ORACLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_GCM_NONCE_REUSE": {
+          "precision": 0.9889,
+          "recall": 0.9889,
+          "f1": 0.9889
+        }
+      },
+      "train_time_sec": 6.362,
+      "type": "Deep Learning"
+    },
+    "DL_CryptoBiLSTM": {
+      "accuracy": 0.9956,
+      "macro_precision": 0.9956,
+      "macro_recall": 0.9956,
+      "macro_f1": 0.9956,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          90,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          89,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          89
+        ]
+      ],
+      "per_class": {
+        "SECURE_TLS13_AES_GCM": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_AES_ECB_PATTERN_LEAK": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_CBC_STATIC_OR_PREDICTABLE_IV": {
+          "precision": 0.9889,
+          "recall": 0.9889,
+          "f1": 0.9889
+        },
+        "VULN_CBC_PADDING_TIMING_ORACLE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "VULN_GCM_NONCE_REUSE": {
+          "precision": 0.9889,
+          "recall": 0.9889,
+          "f1": 0.9889
+        }
+      },
+      "train_time_sec": 17.028,
+      "type": "Deep Learning"
+    }
+  },
+  "feature_importance_ranking": [
+    [
+      "aead_mode_flag",
+      0.1747
+    ],
+    [
+      "iv_entropy",
+      0.142
+    ],
+    [
+      "iv_hamming_dist_mean",
+      0.1218
+    ],
+    [
+      "ciphertext_shannon_entropy",
+      0.0997
+    ],
+    [
+      "wycheproof_anomaly_score",
+      0.0822
+    ],
+    [
+      "iv_zero_byte_ratio",
+      0.0687
+    ],
+    [
+      "padding_error_timing_delta_us",
+      0.0541
+    ],
+    [
+      "ciphertext_chi_square",
+      0.0496
+    ],
+    [
+      "iv_uniqueness_ratio",
+      0.036
+    ],
+    [
+      "ecb_block_collision_rate",
+      0.0359
+    ],
+    [
+      "tvla_welch_t_stat",
+      0.0349
+    ],
+    [
+      "tls_version_score",
+      0.0314
+    ],
+    [
+      "gcm_tag_verify_constant_time_score",
+      0.0293
+    ],
+    [
+      "iv_sequential_autocorr",
+      0.0278
+    ],
+    [
+      "timing_std_us",
+      0.005
+    ],
+    [
+      "timing_p95_p05_spread_us",
+      0.005
+    ],
+    [
+      "timing_mean_us",
+      0.0011
+    ],
+    [
+      "timing_skewness",
+      0.0009
+    ]
+  ],
+  "chart_paths": {
+    "model_comparison": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\1_model_comparison_bar.png",
+    "confusion_matrices": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\2_confusion_matrices.png",
+    "roc_curves": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\3_roc_curves_multiclass.png",
+    "dl_training_curves": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\4_dl_training_curves.png",
+    "feature_importance_tvla": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\5_feature_importance_and_tvla.png"
+  }
+}

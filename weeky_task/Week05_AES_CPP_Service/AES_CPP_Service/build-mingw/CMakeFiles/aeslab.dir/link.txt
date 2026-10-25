@@ -1,0 +1,3 @@
+"C:\Program Files\CMake\bin\cmake.exe" -E rm -f CMakeFiles\aeslab.dir/objects.a
+C:\msys64\mingw64\bin\ar.exe qc CMakeFiles\aeslab.dir/objects.a @CMakeFiles\aeslab.dir\objects1.rsp
+C:\msys64\mingw64\bin\c++.exe -O3 -DNDEBUG -shared -o libaeslab.dll -Wl,--out-implib,libaeslab.dll.a -Wl,--major-image-version,1,--minor-image-version,0 -Wl,--whole-archive CMakeFiles\aeslab.dir/objects.a -Wl,--no-whole-archive @CMakeFiles\aeslab.dir\linkLibs.rsp

@@ -1,0 +1,206 @@
+﻿===========================================================
+           AES MODES ENCRYPT & DECRYPT DEMO REPORT         
+===========================================================
+
+-----------------------------------------------------------
+MODE: ECB
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode ECB --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --plaintext text:HelloAES128ECB01
+AES mode: ECB | operation: ENCRYPT
+Note: ECB is teaching-only and leaks plaintext patterns.
+Result length: 32 byte(s)
+Result hex   : ef7bf12f7a2252ae41de20366e5dfd1f954f64f2e4e86e9eee82d20216684899
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode ECB --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --ciphertext hex:ef7bf12f7a2252ae41de20366e5dfd1f954f64f2e4e86e9eee82d20216684899
+AES mode: ECB | operation: DECRYPT
+Note: ECB is teaching-only and leaks plaintext patterns.
+Result length: 16 byte(s)
+Result hex   : 48656c6c6f4145533132384543423031
+Result text  : HelloAES128ECB01
+
+-----------------------------------------------------------
+MODE: CBC
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode CBC --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --iv hex:00000000000000000000000000000001 --plaintext text:HelloAES128CBC01
+AES mode: CBC | operation: ENCRYPT
+Note: CBC provides confidentiality only; it does not authenticate ciphertext.
+Result length: 48 byte(s)
+Result hex   : 00000000000000000000000000000001f5cd94d7205b19e7b5e152d00e3dece7c6c0f94db2291794cd08dafcb1d6c223
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode CBC --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --iv hex:00000000000000000000000000000001 --ciphertext hex:00000000000000000000000000000001f5cd94d7205b19e7b5e152d00e3dece7c6c0f94db2291794cd08dafcb1d6c223
+AES mode: CBC | operation: DECRYPT
+Note: CBC provides confidentiality only; it does not authenticate ciphertext.
+Result length: 16 byte(s)
+Result hex   : 48656c6c6f4145533132384342433031
+Result text  : HelloAES128CBC01
+
+-----------------------------------------------------------
+MODE: CFB
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode CFB --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --iv hex:00000000000000000000000000000001 --segment-size 128 --plaintext text:StreamDataCFB128
+AES mode: CFB | operation: ENCRYPT
+Note: CFB provides confidentiality only; it does not authenticate ciphertext.
+Result length: 32 byte(s)
+Result hex   : 00000000000000000000000000000001203261f0f4adf07f3d1afea527c51f32
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode CFB --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --iv hex:00000000000000000000000000000001 --segment-size 128 --ciphertext hex:00000000000000000000000000000001203261f0f4adf07f3d1afea527c51f32
+AES mode: CFB | operation: DECRYPT
+Note: CFB provides confidentiality only; it does not authenticate ciphertext.
+Result length: 16 byte(s)
+Result hex   : 53747265616d44617461434642313238
+Result text  : StreamDataCFB128
+
+-----------------------------------------------------------
+MODE: OFB
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode OFB --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --iv hex:00000000000000000000000000000001 --plaintext text:StreamDataOFB128
+AES mode: OFB | operation: ENCRYPT
+Note: OFB provides confidentiality only; it does not authenticate ciphertext.
+Result length: 32 byte(s)
+Result hex   : 00000000000000000000000000000001203261f0f4adf07f3d1af2a527c51f32
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode OFB --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --iv hex:00000000000000000000000000000001 --ciphertext hex:00000000000000000000000000000001203261f0f4adf07f3d1af2a527c51f32
+AES mode: OFB | operation: DECRYPT
+Note: OFB provides confidentiality only; it does not authenticate ciphertext.
+Result length: 16 byte(s)
+Result hex   : 53747265616d446174614f4642313238
+Result text  : StreamDataOFB128
+
+-----------------------------------------------------------
+MODE: CTR
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode CTR --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --iv hex:00000000000000000000000000000001 --plaintext text:HelloAES128CTR01
+AES mode: CTR | operation: ENCRYPT
+Note: CTR provides confidentiality only; it does not authenticate ciphertext.
+Result length: 32 byte(s)
+Result hex   : 000000000000000000000000000000013b237ff9fa81f14d784985a031a61d3b
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode CTR --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --iv hex:00000000000000000000000000000001 --ciphertext hex:000000000000000000000000000000013b237ff9fa81f14d784985a031a61d3b
+AES mode: CTR | operation: DECRYPT
+Note: CTR provides confidentiality only; it does not authenticate ciphertext.
+Result length: 16 byte(s)
+Result hex   : 48656c6c6f4145533132384354523031
+Result text  : HelloAES128CTR01
+
+-----------------------------------------------------------
+MODE: GCM
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode GCM --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --nonce hex:00112233445566778899aabb --aad text:header_meta --plaintext text:SecretGCMMessage
+AES mode: GCM | operation: ENCRYPT
+Note: GCM authenticates ciphertext and AAD; decryption fails on invalid tag/AAD/nonce.
+Result length: 44 byte(s)
+Result hex   : 00112233445566778899aabbbeb62818f294e945b42763f477ad2b3405694c727460cbd3c808d54979f00884
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode GCM --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --nonce hex:00112233445566778899aabb --aad text:header_meta --ciphertext hex:00112233445566778899aabbbeb62818f294e945b42763f477ad2b3405694c727460cbd3c808d54979f00884
+AES mode: GCM | operation: DECRYPT
+Note: GCM authenticates ciphertext and AAD; decryption fails on invalid tag/AAD/nonce.
+Result length: 16 byte(s)
+Result hex   : 53656372657447434d4d657373616765
+Result text  : SecretGCMMessage
+
+-----------------------------------------------------------
+MODE: CCM
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode CCM --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --nonce hex:00112233445566778899aabbcc --aad text:ccm_aad --plaintext text:CCMPayloadData12
+AES mode: CCM | operation: ENCRYPT
+Note: CCM authenticates ciphertext and AAD; decryption fails on invalid tag/AAD/nonce.
+Result length: 45 byte(s)
+Result hex   : 00112233445566778899aabbcc3408bdfe104beaa2d9620f1e7a07fa327a4146df3a947fc5b99cc34ad9f5a27d
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode CCM --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --nonce hex:00112233445566778899aabbcc --aad text:ccm_aad --ciphertext hex:00112233445566778899aabbcc3408bdfe104beaa2d9620f1e7a07fa327a4146df3a947fc5b99cc34ad9f5a27d
+AES mode: CCM | operation: DECRYPT
+Note: CCM authenticates ciphertext and AAD; decryption fails on invalid tag/AAD/nonce.
+Result length: 16 byte(s)
+Result hex   : 43434d5061796c6f6164446174613132
+Result text  : CCMPayloadData12
+
+-----------------------------------------------------------
+MODE: GCM-SIV
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode GCM-SIV --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --nonce hex:00112233445566778899aabb --aad text:siv_meta --plaintext text:GCMSIVSecretData
+AES mode: GCM-SIV | operation: ENCRYPT
+Note: GCM-SIV authenticates ciphertext and AAD; decryption fails on invalid tag/AAD/nonce.
+Result length: 44 byte(s)
+Result hex   : 00112233445566778899aabb48f28d5cdf74ca07b39126e68baf5759a03eae858ac53cdbd918b8facde410a3
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode GCM-SIV --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --nonce hex:00112233445566778899aabb --aad text:siv_meta --ciphertext hex:00112233445566778899aabb48f28d5cdf74ca07b39126e68baf5759a03eae858ac53cdbd918b8facde410a3
+AES mode: GCM-SIV | operation: DECRYPT
+Note: GCM-SIV authenticates ciphertext and AAD; decryption fails on invalid tag/AAD/nonce.
+Result length: 16 byte(s)
+Result hex   : 47434d53495653656372657444617461
+Result text  : GCMSIVSecretData
+
+-----------------------------------------------------------
+MODE: XTS
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode XTS --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --xts-key hex:101112131415161718191a1b1c1d1e1f --tweak hex:00000000000000000000000000000001 --plaintext text:SectorDataBlock01
+
+-----------------------------------------------------------
+MODE: KW
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode KW --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --plaintext hex:00112233445566778899aabbccddeeff
+AES mode: KW | operation: ENCRYPT
+Note: KW wraps cryptographic key material; it is not general message encryption.
+Result length: 24 byte(s)
+Result hex   : 1fa68b0a8112b447aef34bd8fb5a7b829d3e862371d2cfe5
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode KW --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --ciphertext hex:1fa68b0a8112b447aef34bd8fb5a7b829d3e862371d2cfe5
+AES mode: KW | operation: DECRYPT
+Note: KW wraps cryptographic key material; it is not general message encryption.
+Result length: 16 byte(s)
+Result hex   : 00112233445566778899aabbccddeeff
+
+-----------------------------------------------------------
+MODE: KWP
+-----------------------------------------------------------
+[ENCRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode KWP --operation encrypt --key hex:000102030405060708090a0b0c0d0e0f --plaintext hex:001122334455667788
+AES mode: KWP | operation: ENCRYPT
+Note: KWP wraps cryptographic key material; it is not general message encryption.
+Result length: 24 byte(s)
+Result hex   : b4bd457489f2aabdbebf0db46e64e195af069b81a9f3d20d
+
+[DECRYPT COMMAND]
+.\build-mingw\aeslab_cli.exe --mode KWP --operation decrypt --key hex:000102030405060708090a0b0c0d0e0f --ciphertext hex:b4bd457489f2aabdbebf0db46e64e195af069b81a9f3d20d
+AES mode: KWP | operation: DECRYPT
+Note: KWP wraps cryptographic key material; it is not general message encryption.
+Result length: 9 byte(s)
+Result hex   : 001122334455667788
+
+-----------------------------------------------------------
+MODE: GMAC
+-----------------------------------------------------------
+[GENERATE MAC COMMAND]
+.\build-mingw\aeslab_cli.exe --mode GMAC --operation generate --key hex:000102030405060708090a0b0c0d0e0f --nonce hex:00112233445566778899aabb --aad text:AuthOnlyPayload
+AES mode: GMAC | operation: ENCRYPT
+Note: GMAC authenticates data only; it does not encrypt plaintext.
+Result length: 28 byte(s)
+Result hex   : 00112233445566778899aabb09ecdaa50cbe754797e0807fbe287408
+
+[VERIFY MAC COMMAND]
+.\build-mingw\aeslab_cli.exe --mode GMAC --operation verify --key hex:000102030405060708090a0b0c0d0e0f --nonce hex:00112233445566778899aabb --aad text:AuthOnlyPayload --token hex:00112233445566778899aabb09ecdaa50cbe754797e0807fbe287408
+AES mode: GMAC | operation: DECRYPT
+Note: GMAC authenticates data only; it does not encrypt plaintext.
+Result length: 3 byte(s)
+Result hex   : 4f4b0a
+Result text  : OK
+
