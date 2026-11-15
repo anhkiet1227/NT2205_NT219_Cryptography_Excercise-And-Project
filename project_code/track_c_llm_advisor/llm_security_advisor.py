@@ -1,9 +1,8 @@
 """
-Track C: LLM Cryptographic Vulnerability Explanation & Remediation Advisor.
-Takes the JSON detection report produced by Track A & Track B, constructs a
-standards-grounded prompt (NIST SP 800-38A/D, NIST SP 800-52r2, RFC 8446, CWE),
-and generates a comprehensive security analysis and remediation patch via
-Gemini API / OpenAI-compatible API / Ollama or the built-in Expert Knowledge Engine.
+Track C: Lightweight LLM Cryptographic Pentest Advisor (Google AI Studio / Gemini + Built-in Expert Engine).
+Reads Google AI Studio API configuration from `project_code/.env`, evaluates Track B pentest
+results (PASS or FAIL across 11 classes: 1 Secure Baseline + 10 AES Vulnerabilities),
+explains why a target passed or failed, and delivers concrete remediation guidance & patches.
 """
 
 from __future__ import annotations
@@ -11,49 +10,136 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional
 
 import requests
 
+PROJECT_CODE_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_ENV_PATH = PROJECT_CODE_DIR / ".env"
+
+LIGHTWEIGHT_GEMINI_MODELS: List[str] = [
+    "gemini-2.0-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+]
+
+
+def load_env_config(env_path: Optional[Path] = None) -> Dict[str, str]:
+    """Load `.env` variables safely without exposing secrets or requiring external packages."""
+    path = env_path or DEFAULT_ENV_PATH
+    parsed: Dict[str, str] = {}
+
+    if path.exists():
+        try:
+            from dotenv import dotenv_values  # type: ignore
+
+            raw_vals = dotenv_values(path)
+            parsed = {str(k): str(v or "") for k, v in raw_vals.items() if k}
+        except Exception:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#") or "=" not in stripped:
+                    continue
+                k, v = stripped.split("=", 1)
+                k = k.strip()
+                v = v.strip().strip('"').strip("'")
+                if k:
+                    parsed[k] = v
+
+    for k, v in parsed.items():
+        if v and not os.environ.get(k):
+            os.environ[k] = v
+
+    gemini_key = (
+        os.environ.get("GEMINI_API_KEY", "").strip()
+        or os.environ.get("GOOGLE_API_KEY", "").strip()
+        or parsed.get("GEMINI_API_KEY", "").strip()
+        or parsed.get("GOOGLE_API_KEY", "").strip()
+    )
+    gemini_model = (
+        os.environ.get("GEMINI_MODEL", "").strip()
+        or parsed.get("GEMINI_MODEL", "").strip()
+        or "gemini-2.0-flash-lite"
+    )
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip() or parsed.get("OPENAI_API_KEY", "").strip()
+
+    return {
+        "env_path": str(path),
+        "env_exists": "1" if path.exists() else "0",
+        "GEMINI_API_KEY": gemini_key,
+        "GEMINI_MODEL": gemini_model,
+        "OPENAI_API_KEY": openai_key,
+    }
+
+
+def save_env_config(api_key: str, model_name: str = "gemini-2.0-flash-lite", env_path: Optional[Path] = None) -> Path:
+    """Save or update Google AI Studio API key & light model name into `project_code/.env`."""
+    path = env_path or DEFAULT_ENV_PATH
+    clean_key = api_key.strip()
+    clean_model = model_name.strip() or "gemini-2.0-flash-lite"
+
+    content = (
+        "# Google AI Studio (Gemini API) configuration for Track C LLM Security Advisor\n"
+        "# Get a key at https://aistudio.google.com/apikey\n"
+        f"GEMINI_API_KEY={clean_key}\n"
+        f"GEMINI_MODEL={clean_model}\n"
+    )
+    path.write_text(content, encoding="utf-8")
+    os.environ["GEMINI_API_KEY"] = clean_key
+    os.environ["GEMINI_MODEL"] = clean_model
+    return path
+
 
 def build_llm_advisor_prompt(audit_report: Dict[str, Any]) -> str:
-    """Build a structured prompt from Track A + Track B telemetry for the LLM."""
+    """Build a concise, standards-grounded prompt from Track B pentest telemetry for a light LLM."""
     det = audit_report["track_a_detection"]
     prof = audit_report["server_profile"]
     feat = audit_report["telemetry_features"]
+    checklist = audit_report.get("pentest_checklist", [])
+    verdict = audit_report.get("pentest_verdict", det.get("pentest_status", "FAIL"))
 
-    return f"""Bạn là Chuyên gia Kiểm toán Mật mã học & An ninh Giao thức TLS (Cryptographic Security Auditor).
-Hãy phân tích báo cáo phát hiện lỗ hổng tự động từ hệ thống Machine Learning & Deep Learning (Track A) trên môi trường triển khai thực tế (Track B) dưới đây và đưa ra khuyến nghị khắc phục chi tiết:
+    failed_items = [f"- {c['check_id']} ({c['name']}): đo={c['metric']} | chuẩn={c['threshold']}" for c in checklist if c["status"] == "FAIL"]
+    failed_text = "\n".join(failed_items) if failed_items else "- Không có hạng mục nào vi phạm."
 
-### 1. Thông tin Triển khai Server (Track B)
-- Endpoint: {audit_report.get('endpoint')}
-- Giao thức: {prof.get('protocol')}
-- Cipher Suite: {prof.get('cipher_suite')}
+    if verdict == "PASS":
+        task_block = """### Yêu cầu đầu ra (Hệ thống đạt trạng thái PASS):
+1. **Xác nhận trạng thái An toàn**: Tóm tắt ngắn gọn lý do hệ thống vượt qua các bài kiểm thử Pentest và phân tích các chỉ số mật mã quan trọng nhất (Entropy, IV uniqueness, TVLA timing, AEAD tag, KDF).
+2. **Khuyến nghị duy trì bảo mật (Defense-in-Depth)**: Đưa ra 3 khuyến nghị vận hành thực tế cho đúng ngữ cảnh hệ thống trên (chu kỳ xoay khóa Key Rotation, tăng tốc phần cứng AES-NI, giám sát cấu hình CI/CD)."""
+    else:
+        task_block = """### Yêu cầu đầu ra (Hệ thống bị FAIL — Phát hiện lỗ hổng AES):
+1. **Giải thích nguyên nhân tại sao Pentest FAIL**: Chỉ rõ các hạng mục/chỉ số đo đạc vi phạm ngưỡng và bản chất toán học của lỗ hổng bị khai thác.
+2. **Đánh giá rủi ro thực tế trong ngữ cảnh hệ thống**: Kịch bản tấn công cụ thể vào hệ thống đang pentest + ánh xạ chuẩn (CWE, CVSS v3.1, NIST SP 800-38A/D/132, OWASP A02:2021).
+3. **Hướng dẫn sửa chữa & Mã nguồn vá lỗi (Before vs After)**: Cung cấp các bước khắc phục cụ thể kèm đoạn code Python `cryptography` an toàn thay thế đoạn code hiện tại."""
+
+    return f"""Bạn là Chuyên gia Pentest Mật mã học (Cryptographic Security Auditor). Hãy phân tích báo cáo Pentest tự động bên dưới bằng tiếng Việt rõ ràng, súc tích, chính xác kỹ thuật.
+
+### 1. Thông tin Hệ thống Mục tiêu (Track B Pentest Target)
+- Hệ thống: {prof.get('system_name', prof.get('name'))}
+- Ngữ cảnh / Lĩnh vực: {prof.get('domain', 'Enterprise Application')}
+- Giao thức / Kiến trúc: {prof.get('protocol')}
+- Thuật toán cấu hình: {prof.get('cipher_suite')}
 - CWE Tham chiếu: {prof.get('cwe_id')}
-- Đoạn mã triển khai hiện tại:
+- Đoạn mã hiện tại:
 ```python
 {prof.get('code_snippet')}
 ```
 
-### 2. Kết quả Chẩn đoán từ Mô hình ML & DL (Track A)
-- Kết luận đồng thuận (Ensemble Consensus): **{det.get('consensus_class_name')}**
-- Độ tự tin (Confidence): **{det.get('consensus_confidence', 0)*100:.2f}%**
-- Dự đoán từng model:
-{json.dumps(det.get('model_predictions', {}), indent=2, ensure_ascii=False)}
+### 2. Kết quả Pentest & Chẩn đoán của 6 Model ML/DL (Track A + Track B)
+- **KẾT LUẬN PENTEST**: **{verdict}**
+- **Lớp phân loại đồng thuận**: **{det.get('consensus_class_name')}** (Confidence: **{det.get('consensus_confidence', 0)*100:.2f}%**)
+- Tỷ lệ đồng thuận model: {det.get('pass_models_count', 0)} PASS / {det.get('fail_models_count', 0)} FAIL
+- Các hạng mục Pentest FAIL:
+{failed_text}
 
-### 3. Chỉ số Telemetry Mật mã & Kênh kề đo đạc được
-- Entropy bản mã (Shannon Entropy): {feat.get('ciphertext_shannon_entropy')} bits/byte
-- Tỷ lệ trùng lặp khối 16-byte (ECB Block Collision Rate): {feat.get('ecb_block_collision_rate')*100:.2f}%
-- Tỷ lệ duy nhất của IV/Nonce (IV Uniqueness Ratio): {feat.get('iv_uniqueness_ratio')*100:.2f}%
-- Tự tương quan chuỗi IV (IV Sequential Autocorrelation): {feat.get('iv_sequential_autocorr')}
-- Kiểm định kênh kề thời gian Welch's t-test (TVLA |t|-stat): {feat.get('tvla_welch_t_stat')} (Ngưỡng an toàn <= 4.5)
-- Chênh lệch thời gian xử lý Padding (Padding Timing Delta): {feat.get('padding_error_timing_delta_us')} us
+### 3. Telemetry Mật mã & Kênh kề đo đạc trực tiếp
+- Shannon Entropy: {feat.get('ciphertext_shannon_entropy')} bits/byte | ECB Block Collision: {feat.get('ecb_block_collision_rate', 0)*100:.2f}%
+- IV/Nonce Uniqueness: {feat.get('iv_uniqueness_ratio', 0)*100:.2f}% | IV Zero Ratio: {feat.get('iv_zero_byte_ratio', 0)*100:.2f}% | IV Seq Autocorr: {feat.get('iv_sequential_autocorr')}
+- Padding Oracle Error Leak: {feat.get('padding_oracle_error_leak_rate', 0)*100:.1f}% | TVLA Welch |t|: {feat.get('tvla_welch_t_stat')} (Δt={feat.get('padding_error_timing_delta_us')} µs)
+- Keystream XOR Leak: {feat.get('keystream_xor_leak_score')} | Tag Length Norm: {feat.get('auth_tag_bit_length_norm')} | Tag Forgery Rate: {feat.get('tag_forgery_acceptance_rate', 0)*100:.1f}%
+- KDF Key Entropy: {feat.get('key_derivation_entropy_score')} | Bit-Flip Malleability: {feat.get('ciphertext_malleability_score')} | AEAD Flag: {feat.get('aead_mode_flag')}
 
-### Yêu cầu đầu ra:
-1. **Chẩn đoán & Giải thích Nguyên nhân Toán học / Mật mã học** (dựa trên các chỉ số telemetry thực tế ở trên).
-2. **Đánh giá Rủi ro & Ánh xạ Tiêu chuẩn Quốc tế** (CWE, CVSS v3.1, NIST SP 800-38A/D, NIST SP 800-52 Rev 2, RFC 8446).
-3. **Khuyến nghị Khắc phục Kiến trúc & Cấu hình TLS/AES**.
-4. **Mã nguồn Vá lỗi An toàn (Secure Code Patch - Python Cryptography & Cấu hình OpenSSL/TLS)**.
+{task_block}
 """
 
 
@@ -63,39 +149,56 @@ def generate_vulnerability_advisory(
     provider: str = "auto",
     api_key: str = "",
     model_name: str = "",
+    env_path: Optional[Path] = None,
     log_fn=print,
 ) -> Dict[str, Any]:
     """
-    Generate Track C vulnerability explanation and remediation recommendations.
-    Supports:
-      - provider='gemini' (uses GEMINI_API_KEY or passed api_key)
-      - provider='openai' (uses OPENAI_API_KEY or passed api_key)
-      - provider='ollama' (calls local Ollama server at http://127.0.0.1:11434)
-      - provider='expert_kb' or fallback when no external key is provided
+    Generate Track C pentest verdict explanation & remediation recommendations.
+    Loads `.env` automatically and uses lightweight Google AI Studio Gemini models
+    when `GEMINI_API_KEY` is provided; otherwise falls back seamlessly to the
+    built-in NIST/OWASP/CWE Cryptographic Expert Engine.
     """
+    env_cfg = load_env_config(env_path)
     prompt = build_llm_advisor_prompt(audit_report)
     advisory_md: Optional[str] = None
-    used_engine = "Built-in NIST/RFC/CWE Cryptographic Expert Engine"
+    used_engine = "Built-in NIST/OWASP/CWE Cryptographic Expert Engine"
+    fallback_reason = ""
 
-    gemini_key = api_key.strip() or os.environ.get("GEMINI_API_KEY", "").strip()
-    openai_key = api_key.strip() or os.environ.get("OPENAI_API_KEY", "").strip()
+    gemini_key = api_key.strip() or env_cfg.get("GEMINI_API_KEY", "").strip()
+    openai_key = api_key.strip() or env_cfg.get("OPENAI_API_KEY", "").strip()
+    preferred_gemini_model = model_name.strip() or env_cfg.get("GEMINI_MODEL", "gemini-2.0-flash-lite")
 
     if provider in ("gemini", "auto") and gemini_key:
-        try:
-            m_name = model_name.strip() or "gemini-2.5-flash"
-            log_fn(f"[Track C] Đang gọi Google Gemini API ({m_name})...")
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent?key={gemini_key}"
-            resp = requests.post(
-                url,
-                json={"contents": [{"parts": [{"text": prompt}]}]},
-                timeout=30,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            advisory_md = data["candidates"][0]["content"]["parts"][0]["text"]
-            used_engine = f"Google Gemini API ({m_name})"
-        except Exception as exc:
-            log_fn(f"[Track C] Gemini API không khả dụng ({exc}), chuyển sang Expert Engine chuẩn NIST/RFC...")
+        candidates = [preferred_gemini_model] + [
+            m for m in LIGHTWEIGHT_GEMINI_MODELS if m != preferred_gemini_model
+        ]
+        last_err = ""
+        for m_name in candidates:
+            try:
+                log_fn(f"[Track C] Đang gọi Google AI Studio ({m_name})...")
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
+                resp = requests.post(
+                    url,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1400},
+                    },
+                    timeout=30,
+                )
+                if resp.status_code == 404:
+                    last_err = f"Model {m_name} không khả dụng (HTTP 404)"
+                    continue
+                resp.raise_for_status()
+                data = resp.json()
+                advisory_md = data["candidates"][0]["content"]["parts"][0]["text"]
+                used_engine = f"Google AI Studio ({m_name})"
+                break
+            except Exception as exc:
+                last_err = f"{type(exc).__name__}: {exc}"
+        if not advisory_md:
+            fallback_reason = last_err or "Không kết nối được Gemini API"
+            log_fn(f"[Track C] Google AI Studio fallback ({fallback_reason}) -> dùng Built-in Expert Engine...")
 
     elif provider == "openai" and openai_key:
         try:
@@ -111,7 +214,8 @@ def generate_vulnerability_advisory(
             advisory_md = resp.json()["choices"][0]["message"]["content"]
             used_engine = f"OpenAI API ({m_name})"
         except Exception as exc:
-            log_fn(f"[Track C] OpenAI API không khả dụng ({exc}), chuyển sang Expert Engine chuẩn NIST/RFC...")
+            fallback_reason = f"{type(exc).__name__}: {exc}"
+            log_fn(f"[Track C] OpenAI API fallback ({fallback_reason}) -> dùng Built-in Expert Engine...")
 
     elif provider == "ollama":
         try:
@@ -126,7 +230,10 @@ def generate_vulnerability_advisory(
             advisory_md = resp.json().get("response")
             used_engine = f"Local Ollama ({m_name})"
         except Exception as exc:
-            log_fn(f"[Track C] Ollama không phản hồi ({exc}), chuyển sang Expert Engine chuẩn NIST/RFC...")
+            fallback_reason = f"{type(exc).__name__}: {exc}"
+            log_fn(f"[Track C] Ollama fallback ({fallback_reason}) -> dùng Built-in Expert Engine...")
+    elif provider in ("gemini", "auto") and not gemini_key:
+        fallback_reason = "Chưa cấu hình GEMINI_API_KEY trong file .env"
 
     if not advisory_md:
         advisory_md = _synthesize_expert_advisory(audit_report)
@@ -136,9 +243,10 @@ def generate_vulnerability_advisory(
     md_path = reports_dir / "latest_track_c_advisory.md"
     md_path.write_text(advisory_md, encoding="utf-8")
 
-    log_fn(f"[Track C] Đã xuất báo cáo phân tích lỗ hổng & khuyến nghị tại: {md_path}")
+    log_fn(f"[Track C] Đã xuất báo cáo phân tích & khuyến nghị ({used_engine}) tại: {md_path}")
     return {
         "engine_used": used_engine,
+        "fallback_reason": fallback_reason,
         "prompt": prompt,
         "advisory_markdown": advisory_md,
         "advisory_path": str(md_path),
@@ -146,160 +254,267 @@ def generate_vulnerability_advisory(
 
 
 def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
-    """Deterministic standards-compliant advisory generator tailored to live Track A & B metrics."""
+    """Standards-compliant deterministic advisory covering Class 0 (PASS) and all 10 AES vulnerabilities (FAIL)."""
     det = audit_report["track_a_detection"]
     prof = audit_report["server_profile"]
     feat = audit_report["telemetry_features"]
-    cls_id = det["consensus_class_id"]
+    checklist = audit_report.get("pentest_checklist", [])
+    cls_id = int(det["consensus_class_id"])
     cls_name = det["consensus_class_name"]
     conf = det["consensus_confidence"] * 100.0
+    verdict = audit_report.get("pentest_verdict", "PASS" if cls_id == 0 else "FAIL")
+
+    failed_lines = "\n".join(
+        f"- ❌ **{c['check_id']} — {c['name']}**: Đo được `{c['metric']}` (Ngưỡng yêu cầu: `{c['threshold']}`)"
+        for c in checklist
+        if c["status"] == "FAIL"
+    )
+    if not failed_lines:
+        failed_lines = "- ✅ Toàn bộ 9/9 hạng mục kiểm thử Pentest đều đạt ngưỡng an toàn."
 
     header = (
-        f"# Báo Cáo Chẩn Đoán Lỗ Hổng Mật Mã & Khuyến Nghị Khắc Phục (Track C)\n\n"
-        f"- **Endpoint Kiểm Toán**: `{audit_report.get('endpoint')}`\n"
-        f"- **Giao thức & Cipher Suite**: `{prof.get('protocol')}` | `{prof.get('cipher_suite')}`\n"
-        f"- **Kết Luận Đồng Thuận (6 Models ML/DL Track A)**: **`{cls_name}`** (Độ tự tin: **{conf:.2f}%**)\n"
-        f"- **Tham Chiếu Tiêu Chuẩn**: `{prof.get('cwe_id')}`\n\n---\n\n"
+        f"# Báo Cáo Tư Vấn An Ninh Mật Mã & Khuyến Nghị Khắc Phục (Track C)\n\n"
+        f"- **Hệ Thống Mục Tiêu**: `{prof.get('system_name', prof.get('name'))}` (`{prof.get('domain', 'Application')}`)\n"
+        f"- **Endpoint / Môi Trường**: `{audit_report.get('endpoint')}`\n"
+        f"- **Giao Thức & Thuật Toán**: `{prof.get('protocol')}` | `{prof.get('cipher_suite')}`\n"
+        f"- **Kết Luận Pentest (6 Models ML/DL Track A)**: **`{verdict}`** — `{cls_name}` (Độ tự tin: **{conf:.2f}%**)\n"
+        f"- **Tham Chiếu Tiêu Chuẩn**: `{prof.get('cwe_id')}`\n\n"
+        f"### Tóm Tắt Hạng Mục Kiểm Thử Pentest\n{failed_lines}\n\n---\n\n"
     )
 
     if cls_id == 0:
         return header + (
-            f"## 1. Phân Tích Chỉ Số Telemetry & Xác Nhận An Toàn\n"
-            f"Hệ thống ML/DL ở Track A xác nhận triển khai đạt chuẩn an toàn với các chỉ số thực nghiệm:\n"
+            f"## 1. Xác Nhận Hệ Thống Đạt Chuẩn An Toàn (PASS)\n"
+            f"Mô hình AI Pentest ở Track A xác nhận triển khai mật mã của **{prof.get('system_name', 'Hệ thống')}** "
+            f"đạt chuẩn an toàn trên toàn bộ dữ liệu thu thập được:\n"
+            f"- **Độ ngẫu nhiên bản mã (`ciphertext_shannon_entropy`)**: `{feat['ciphertext_shannon_entropy']:.3f} bits/byte` (Gần mức lý tưởng `8.000`).\n"
             f"- **Tỷ lệ trùng lặp khối 16-byte (`ecb_block_collision_rate`)**: `{feat['ecb_block_collision_rate']*100:.2f}%` (Không rò rỉ mẫu khối).\n"
-            f"- **Độ duy nhất Nonce (`iv_uniqueness_ratio`)**: `{feat['iv_uniqueness_ratio']*100:.2f}%` với khoảng cách Hamming trung bình `{feat['iv_hamming_dist_mean']:.3f}` (Chuẩn ngẫu nhiên CSPRNG).\n"
-            f"- **Kiểm định kênh kề thời gian TVLA (`tvla_welch_t_stat`)**: `|t| = {feat['tvla_welch_t_stat']:.2f} < 4.5` (Thực thi Constant-Time, không rò rỉ thời gian xác thực Tag).\n\n"
-            f"## 2. Khuyến Nghị Duy Trì Bảo Mật (Defense-in-Depth theo NIST SP 800-38D & RFC 8446)\n"
-            f"1. **Quản lý vòng đời khóa phiên (Key Rotation)**: Thực hiện `KeyUpdate` của TLS 1.3 hoặc xoay khóa sau tối đa $2^{{24.5}}$ bản ghi để đảm bảo xác suất đụng độ Nonce $\\le 2^{{-32}}$.\n"
-            f"2. **Sử dụng phần cứng tăng tốc AES-NI**: Luôn bật tập lệnh phần cứng `AES-NI` và `PCLMULQDQ` trong OpenSSL để ngăn chặn hoàn toàn rò rỉ Cache-Timing.\n"
+            f"- **Tính duy nhất Nonce (`iv_uniqueness_ratio`)**: `{feat['iv_uniqueness_ratio']*100:.2f}%` với khoảng cách Hamming `{feat['iv_hamming_dist_mean']:.3f}` (Chuẩn CSPRNG).\n"
+            f"- **Kiểm định kênh kề thời gian TVLA (`tvla_welch_t_stat`)**: `|t| = {feat['tvla_welch_t_stat']:.2f} <= 4.5` (Thực thi Constant-Time).\n"
+            f"- **Xác thực toàn vẹn AEAD & KDF**: `auth_tag_bit_length_norm = {feat['auth_tag_bit_length_norm']:.2f}` (Tag 128-bit), `tag_forgery_acceptance_rate = {feat['tag_forgery_acceptance_rate']*100:.1f}%`, `key_derivation_entropy_score = {feat['key_derivation_entropy_score']:.2f}`.\n\n"
+            f"## 2. Khuyến Nghị Duy Trì Bảo Mật (Defense-in-Depth)\n"
+            f"1. **Xoay khóa định kỳ (Key Rotation)**: Với AES-GCM dùng Random 96-bit Nonce, bắt buộc xoay khóa DEK trước $2^{{32}}$ bản ghi/thông điệp theo khuyến cáo của NIST SP 800-38D.\n"
+            f"2. **Gắn ngữ cảnh vào AAD (Associated Authenticated Data)**: Luôn truyền metadata định danh (`tenant_id`, `row_id`, `api_version`) vào tham số `aad` để chống tấn công đánh tráo bản mã giữa các ngữ cảnh (Cross-Context Replay).\n"
+            f"3. **Giám sát trong CI/CD**: Tích hợp pipeline kiểm thử Wycheproof & Track B Pentest vào quy trình deploy để phát hiện sớm cấu hình suy giảm.\n"
         )
 
-    elif cls_id == 1:
+    if cls_id == 1:
         return header + (
-            f"## 1. Giải Thích Nguyên Nhân Lỗ Hổng: AES-ECB Pattern Leakage (CWE-327)\n"
-            f"Mô hình ML/DL phát hiện bất thường nghiêm trọng trong cấu trúc bản mã:\n"
-            f"- **Tỷ lệ trùng lặp khối 16-byte (`ecb_block_collision_rate`)**: Đạt mức **`{feat['ecb_block_collision_rate']*100:.2f}%`** (trong khi chế độ an toàn là `0.00%`).\n"
-            f"- **Không có tính ngẫu nhiên hóa IV (`iv_uniqueness_ratio`)**: `{feat['iv_uniqueness_ratio']*100:.2f}%`.\n"
-            f"- **Bản chất toán học**: Trong chế độ **ECB (Electronic Codebook)**, mỗi khối bản rõ 128-bit $P_i$ được mã hóa độc lập thành $C_i = E_K(P_i)$. Do đó, nếu $P_i = P_j$ (ví dụ: HTTP Header, Cookie phiên, cấu trúc JSON lặp lại), thì $C_i = C_j$. Kẻ tấn công có thể nhận diện mẫu dữ liệu, thực hiện **Block Replay / Reordering** mà không cần biết khóa $K$.\n\n"
-            f"## 2. Ánh Xạ Tiêu Chuẩn & Mức Độ Nghiêm Trọng\n"
-            f"- **CWE**: CWE-327 (Use of a Broken or Risky Cryptographic Algorithm).\n"
-            f"- **CVSS v3.1 Base Score**: **7.5 (HIGH)** — `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`.\n"
-            f"- **Tiêu chuẩn vi phạm**: NIST SP 800-38A (Mục 5.1) và RFC 8446 (TLS 1.3 loại bỏ hoàn toàn các chế độ không có AEAD).\n\n"
-            f"## 3. Khuyến Nghị & Mã Nguồn Vá Lỗi (Remediation Patch)\n"
-            f"- **Loại bỏ ngay lập tức `modes.ECB()`**. Chuyển sang chế độ mã hóa có xác thực **AES-GCM (AEAD)** theo chuẩn NIST SP 800-38D.\n\n"
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #1: AES-ECB Pattern Leakage (CWE-327)\n"
+            f"- **Chỉ số vi phạm**: `ecb_block_collision_rate = {feat['ecb_block_collision_rate']*100:.2f}%` (ngưỡng an toàn `<= 5%`), `iv_uniqueness_ratio = {feat['iv_uniqueness_ratio']*100:.1f}%`.\n"
+            f"- **Cơ chế toán học**: Chế độ Electronic Codebook (ECB) mã hóa từng khối 128-bit độc lập $C_i = E_K(P_i)$ không dùng IV. Khi dữ liệu trong `{prof.get('domain', 'hệ thống')}` có header hoặc khối lặp lại ($P_i = P_j$), các khối mã tương ứng trùng khít nhau ($C_i = C_j$), làm lộ cấu trúc dữ liệu nhạy cảm và cho phép hoán vị/chèn lại khối mã.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **7.5 (HIGH)** | **CWE-327** | Vi phạm **NIST SP 800-38A §5.1** & **OWASP A02:2021**.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- **Hành động bắt buộc**: Loại bỏ hoàn toàn `modes.ECB()`, chuyển sang **AES-256-GCM (AEAD)** kèm 96-bit CSPRNG Nonce và AAD.\n\n"
             f"```python\n"
-            f"# [TRƯỚC KHI VÁ - LỖ HỔNG CWE-327]\n"
-            f"# cipher = Cipher(algorithms.AES(session_key), modes.ECB())\n\n"
-            f"# [SAU KHI VÁ - CHUẨN AN TOÀN TLS 1.3 / NIST SP 800-38D]\n"
+            f"# [BEFORE - FAIL CWE-327]\n"
+            f"# cipher = Cipher(algorithms.AES(key), modes.ECB())\n\n"
+            f"# [AFTER - PASS NIST SP 800-38D]\n"
             f"import os\n"
             f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
-            f"def encrypt_tls_record_secure(session_key: bytes, plaintext: bytes, seq_num: int) -> tuple[bytes, bytes]:\n"
-            f"    aesgcm = AESGCM(session_key)\n"
-            f"    nonce = os.urandom(12)  # 96-bit CSPRNG Nonce duy nhất cho mỗi bản ghi\n"
-            f"    aad = f'TLS13-SEQ-{{seq_num}}'.encode('ascii')\n"
-            f"    ciphertext_with_tag = aesgcm.encrypt(nonce, plaintext, aad)\n"
-            f"    return nonce, ciphertext_with_tag\n"
+            f"def encrypt_record_secure(key_32b: bytes, plaintext: bytes, context_aad: bytes) -> tuple[bytes, bytes]:\n"
+            f"    nonce = os.urandom(12)\n"
+            f"    ct_with_tag = AESGCM(key_32b).encrypt(nonce, plaintext, context_aad)\n"
+            f"    return nonce, ct_with_tag\n"
             f"```\n"
         )
 
-    elif cls_id == 2:
+    if cls_id == 2:
         return header + (
-            f"## 1. Giải Thích Nguyên Nhân Lỗ Hổng: AES-CBC Static / Predictable IV (CWE-329 / BEAST)\n"
-            f"Mô hình ML/DL phát hiện lỗi khởi tạo Vector Khởi Tạo (IV) trong chế độ AES-CBC:\n"
-            f"- **Tự tương quan chuỗi IV (`iv_sequential_autocorr`)**: Cao bất thường ở mức **`{feat['iv_sequential_autocorr']:.4f}`** (chuẩn CSPRNG $\\approx 0.0$).\n"
-            f"- **Khoảng cách Hamming trung bình giữa các IV liên tiếp (`iv_hamming_dist_mean`)**: Chỉ đạt **`{feat['iv_hamming_dist_mean']:.4f}`** (chuẩn ngẫu nhiên là $\\approx 0.50$).\n"
-            f"- **Bản chất toán học**: Trong AES-CBC, khối đầu tiên được tính bằng $C_1 = E_K(P_1 \\oplus IV)$. Nếu $IV$ cố định hoặc tăng tuần tự có thể dự đoán được ($IV_{{next}} = IV + 1$), kẻ tấn công biết trước $IV_{{next}}$ và có thể thực hiện tấn công **Chosen-Plaintext Attack (CPA / BEAST Attack - CVE-2011-3389)** bằng cách chọn $P_1' = P_{{guess}} \\oplus IV_{{old}} \\oplus IV_{{next}}$ để kiểm tra xem $C_1' == C_1$ hay không.\n\n"
-            f"## 2. Ánh Xạ Tiêu Chuẩn & Mức Độ Nghiêm Trọng\n"
-            f"- **CWE**: CWE-329 (Generation of Predictable IV with CBC Mode).\n"
-            f"- **CVSS v3.1 Base Score**: **7.4 (HIGH)**.\n"
-            f"- **Tiêu chuẩn vi phạm**: NIST SP 800-38A (Phụ lục C: Yêu cầu IV trong CBC phải là Unpredictable / CSPRNG).\n\n"
-            f"## 3. Khuyến Nghị & Mã Nguồn Vá Lỗi (Remediation Patch)\n"
-            f"1. **Giải pháp ưu tiên**: Nâng cấp lên **TLS 1.3 (`TLS_AES_256_GCM_SHA384`)**.\n"
-            f"2. **Nếu bắt buộc duy trì AES-CBC**: Phải sinh IV mới hoàn toàn từ bộ sinh số ngẫu nhiên mật mã (`os.urandom(16)`) cho mỗi bản ghi và áp dụng **Encrypt-then-MAC (RFC 7366)**.\n\n"
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #2: AES-CBC Static / All-Zero IV (CWE-329 / CWE-1204)\n"
+            f"- **Chỉ số vi phạm**: `iv_uniqueness_ratio = {feat['iv_uniqueness_ratio']*100:.2f}%`, `iv_zero_byte_ratio = {feat['iv_zero_byte_ratio']*100:.2f}%`.\n"
+            f"- **Cơ chế toán học**: Trong AES-CBC, khối đầu tiên là $C_1 = E_K(P_1 \\oplus IV)$. Khi $IV$ cố định (hoặc toàn `0x00`), hai bản ghi có cùng tiền tố (ví dụ cột dữ liệu chẩn đoán bệnh, mức lương hoặc prefix JSON) sẽ tạo ra khối mã $C_1$ giống hệt nhau, cho phép kẻ tấn công đối chiếu và suy luận nội dung bí mật.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **7.4 (HIGH)** | **CWE-329 / CWE-1204** | Vi phạm **NIST SP 800-38A Appendix C**.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- Sinh mới một Nonce/IV ngẫu nhiên từ CSPRNG (`os.urandom`) cho từng bản ghi và nâng cấp lên **AES-256-GCM** để bảo đảm cả tính bí mật lẫn toàn vẹn.\n\n"
             f"```python\n"
-            f"# [TRƯỚC KHI VÁ - LỖ HỔNG CWE-329]\n"
-            f"# iv = (base_iv + counter).to_bytes(16, 'big')  # IV dự đoán được!\n\n"
-            f"# [SAU KHI VÁ - CSPRNG IV + ENCRYPT-THEN-MAC]\n"
-            f"import os, hmac, hashlib\n"
-            f"from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\n"
-            f"from cryptography.hazmat.primitives import padding\n\n"
-            f"def encrypt_cbc_etm_secure(enc_key: bytes, mac_key: bytes, plaintext: bytes) -> bytes:\n"
-            f"    iv = os.urandom(16)  # Bắt buộc dùng CSPRNG để không thể dự đoán\n"
-            f"    padder = padding.PKCS7(128).padder()\n"
-            f"    padded = padder.update(plaintext) + padder.finalize()\n"
-            f"    cipher = Cipher(algorithms.AES(enc_key), modes.CBC(iv))\n"
-            f"    ct = cipher.encryptor().update(padded) + cipher.encryptor().finalize()\n"
-            f"    tag = hmac.new(mac_key, iv + ct, hashlib.sha256).digest()  # Encrypt-then-MAC\n"
-            f"    return iv + ct + tag\n"
-            f"```\n"
-        )
-
-    elif cls_id == 3:
-        return header + (
-            f"## 1. Giải Thích Nguyên Nhân Lỗ Hổng: TLS AES-CBC Padding & Timing Oracle (CWE-385 / Lucky13)\n"
-            f"Các mô hình ML và đặc biệt là **1D-CNN / BiLSTM** phát hiện rò rỉ kênh kề thời gian (Timing Side-Channel) rõ rệt:\n"
-            f"- **Kiểm định thống kê TVLA Welch's t-test (`tvla_welch_t_stat`)**: **`|t| = {feat['tvla_welch_t_stat']:.2f}`**, vượt xa ngưỡng rò rỉ chuẩn quốc tế **`4.5`** (tương ứng độ tin cậy thống kê $> 99.999\\%$).\n"
-            f"- **Chênh lệch thời gian xử lý Padding (`padding_error_timing_delta_us`)**: **`{feat['padding_error_timing_delta_us']:.2f} us`**.\n"
-            f"- **Bản chất toán học**: Server sử dụng cấu trúc **MAC-then-Encrypt** (`Ciphertext = CBC_Encrypt(Plaintext || MAC || Padding)`). Khi giải mã, nếu PKCS#7 Padding sai, Server thoát sớm mà không tính HMAC-SHA256. Kẻ tấn công gửi các khối bản mã biến đổi $C_{{i-1}}'$ và đo thời gian phản hồi để biết khi nào $P_i' = D_K(C_i) \\oplus C_{{i-1}}'$ kết thúc bằng `0x01`, từ đó giải mã toàn bộ bản rõ từng byte một mà không cần khóa!\n\n"
-            f"## 2. Ánh Xạ Tiêu Chuẩn & Mức Độ Nghiêm Trọng\n"
-            f"- **CWE & CVE**: CWE-385 (Covert Timing Channel), CWE-203 (Observable Discrepancy), CVE-2013-0169 (Lucky13).\n"
-            f"- **CVSS v3.1 Base Score**: **7.4 (HIGH)**.\n"
-            f"- **Tiêu chuẩn vi phạm**: NIST SP 800-52 Rev. 2 (Yêu cầu vô hiệu hóa CBC cipher suites hoặc bắt buộc dùng AEAD / Encrypt-then-MAC).\n\n"
-            f"## 3. Khuyến Nghị & Mã Nguồn Vá Lỗi (Remediation Patch)\n"
-            f"1. **Giải pháp triệt để**: Vô hiệu hóa các Cipher Suite CBC trong TLS 1.2 và chuyển sang **AEAD (`TLS_AES_256_GCM_SHA384` hoặc `TLS_CHACHA20_POLY1305_SHA256`)**.\n"
-            f"2. **Nếu dùng CBC**: Đổi sang **Encrypt-then-MAC (kiểm tra HMAC bằng `hmac.compare_digest` ở chế độ Constant-Time TRƯỚC khi giải mã và bỏ padding)**.\n\n"
-            f"```python\n"
-            f"# [TRƯỚC KHI VÁ - LỖ HỔNG TIMING & PADDING ORACLE (MAC-then-Encrypt)]\n"
-            f"# padded_pt = cbc_decrypt(key, iv, ct)\n"
-            f"# if not check_pkcs7_padding(padded_pt): return Error()  # <-- Thoát sớm làm lộ thời gian!\n\n"
-            f"# [SAU KHI VÁ - KIỂM TRA MAC CONSTANT-TIME TRƯỚC KHI GIẢI MÃ (Encrypt-then-MAC)]\n"
-            f"import hmac, hashlib\n"
-            f"from cryptography.hazmat.primitives import padding\n\n"
-            f"def decrypt_cbc_constant_time(enc_key: bytes, mac_key: bytes, iv: bytes, ct: bytes, recv_tag: bytes) -> bytes:\n"
-            f"    expected_tag = hmac.new(mac_key, iv + ct, hashlib.sha256).digest()\n"
-            f"    # So sánh MAC hoàn toàn Constant-Time TRƯỚC khi chạm vào bản mã hoặc padding\n"
-            f"    if not hmac.compare_digest(expected_tag, recv_tag):\n"
-            f"        raise ValueError('BAD_RECORD_MAC')\n"
-            f"    padded_pt = cbc_decrypt_raw(enc_key, iv, ct)\n"
-            f"    unpadder = padding.PKCS7(128).unpadder()\n"
-            f"    return unpadder.update(padded_pt) + unpadder.finalize()\n"
-            f"```\n"
-        )
-
-    else:
-        return header + (
-            f"## 1. Giải Thích Nguyên Nhân Lỗ Hổng: AES-GCM Nonce Reuse (CWE-323 / Forbidden Attack)\n"
-            f"Mô hình ML/DL phát hiện lỗi chí mạng trong quản lý Nonce của chế độ xác thực AES-GCM:\n"
-            f"- **Tỷ lệ duy nhất của Nonce (`iv_uniqueness_ratio`)**: Sụt giảm nghiêm trọng xuống chỉ còn **`{feat['iv_uniqueness_ratio']*100:.2f}%`** (yêu cầu bắt buộc của AES-GCM là **`100.00%`**).\n"
-            f"- **Điểm bất thường Wycheproof (`wycheproof_anomaly_score`)**: `{feat['wycheproof_anomaly_score']:.2f}`.\n"
-            f"- **Bản chất toán học (Thảm họa kép của GCM Nonce Reuse)**:\n"
-            f"  1. **Mất hoàn toàn tính bí mật (Confidentiality Loss)**: AES-GCM mã hóa luồng dạng CTR: $C_1 = P_1 \\oplus \\text{{Keystream}}(K, N)$ và $C_2 = P_2 \\oplus \\text{{Keystream}}(K, N)$. Khi dùng lại cùng Nonce $N$, kẻ tấn công tính được $C_1 \\oplus C_2 = P_1 \\oplus P_2$ (Two-Time Pad).\n"
-            f"  2. **Phá vỡ tính toàn vẹn & Giả mạo bản tin (Forbidden Attack trên $GF(2^{{128}})$)**: Tag xác thực được tính bằng đa thức GHASH trên trường hữu hạn $GF(2^{{128}})$ với khóa xác thực $H = E_K(0^{{128}})$. Hai bản mã có cùng Nonce $N$ tạo thành phương trình đa thức bậc thấp theo $H$: $T_1 \\oplus T_2 = \\sum (C_{{1,i}} \\oplus C_{{2,i}}) \\cdot H^i$, cho phép giải tìm nghiệm $H$ và giả mạo (forge) mọi gói tin tiếp theo!\n\n"
-            f"## 2. Ánh Xạ Tiêu Chuẩn & Mức Độ Nghiêm Trọng\n"
-            f"- **CWE**: CWE-323 (Reusing a Nonce, Key Pair in Encryption).\n"
-            f"- **CVSS v3.1 Base Score**: **9.1 (CRITICAL)** — Mất cả Confidentiality và Integrity.\n"
-            f"- **Tiêu chuẩn vi phạm**: NIST SP 800-38D (Mục 8: Ràng buộc tuyệt đối về tính duy nhất của IV/Nonce).\n\n"
-            f"## 3. Khuyến Nghị & Mã Nguồn Vá Lỗi (Remediation Patch)\n"
-            f"1. **Cơ chế Nonce chuẩn TLS 1.3 (RFC 8446 Mục 5.3)**: Kết hợp `iv_static` (12 byte sinh từ HKDF) XOR với số thứ tự bản ghi 64-bit (`seq_num`) tăng đơn điệu và xoay khóa trước khi tràn.\n"
-            f"2. **Hoặc dùng `AES-GCM-SIV` (RFC 8452)**: Chế độ Nonce-Misuse Resistant AEAD.\n\n"
-            f"```python\n"
-            f"# [TRƯỚC KHI VÁ - LỖ HỔNG CWE-323 (Tái sử dụng Nonce)]\n"
-            f"# nonce = static_nonce_pool[counter % 2]\n\n"
-            f"# [SAU KHI VÁ - CƠ CHẾ DERIVED PER-RECORD NONCE CHUẨN TLS 1.3 (RFC 8446)]\n"
+            f"# [BEFORE - FAIL CWE-329/1204]\n"
+            f"# STATIC_IV = b'\\x00' * 16\n"
+            f"# cipher = Cipher(algorithms.AES(db_key), modes.CBC(STATIC_IV))\n\n"
+            f"# [AFTER - PASS AES-256-GCM UNIQUE NONCE]\n"
+            f"import os\n"
             f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
-            f"class SecureTLS13RecordLayer:\n"
-            f"    def __init__(self, key: bytes, static_iv_12b: bytes):\n"
-            f"        self.aesgcm = AESGCM(key)\n"
-            f"        self.static_iv_int = int.from_bytes(static_iv_12b, 'big')\n"
-            f"        self.seq_num = 0\n"
-            f"        self.max_records = (1 << 24)  # Bắt buộc KeyUpdate trước ngưỡng an toàn NIST\n\n"
-            f"    def encrypt_record(self, plaintext: bytes, aad: bytes) -> tuple[bytes, bytes]:\n"
-            f"        if self.seq_num >= self.max_records:\n"
-            f"            raise RuntimeError('KeyUpdate required: Nonce exhaustion threshold reached')\n"
-            f"        nonce_int = self.static_iv_int ^ self.seq_num\n"
-            f"        nonce = nonce_int.to_bytes(12, 'big')\n"
-            f"        self.seq_num += 1\n"
-            f"        return nonce, self.aesgcm.encrypt(nonce, plaintext, aad)\n"
+            f"def encrypt_db_field_secure(dek_32b: bytes, value: bytes, row_id: str) -> bytes:\n"
+            f"    nonce = os.urandom(12)\n"
+            f"    ct = AESGCM(dek_32b).encrypt(nonce, value, aad=f'row:{row_id}'.encode())\n"
+            f"    return nonce + ct\n"
             f"```\n"
         )
 
+    if cls_id == 3:
+        return header + (
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #3: AES-CBC Predictable Sequential IV (CWE-329 / BEAST)\n"
+            f"- **Chỉ số vi phạm**: `iv_sequential_autocorr = {feat['iv_sequential_autocorr']:.4f}` (ngưỡng `< 0.65`), `iv_hamming_dist_mean = {feat['iv_hamming_dist_mean']:.4f}` (chuẩn ngẫu nhiên `~0.50`).\n"
+            f"- **Cơ chế toán học**: IV tăng tuần tự ($IV_{{k+1}} = IV_k + \\Delta$) khiến kẻ tấn công đoán trước được $IV_{{k+1}}$ và tiến hành tấn công Chosen-Plaintext (BEAST - CVE-2011-3389): chọn $P' = P_{{guess}} \\oplus IV_{{old}} \\oplus IV_{{k+1}}$ để kiểm tra $C_1' == C_1$.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **7.4 (HIGH)** | **CWE-329** | Vi phạm **NIST SP 800-38A Appendix C**.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- Thay cơ chế bộ đếm IV bằng `os.urandom(12)` kết hợp **AES-256-GCM** (hoặc `os.urandom(16)` + Encrypt-then-MAC nếu bắt buộc giữ CBC).\n\n"
+            f"```python\n"
+            f"# [BEFORE - FAIL CWE-329]\n"
+            f"# iv = (base_iv_int + msg_seq).to_bytes(16, 'big')\n\n"
+            f"# [AFTER - PASS CSPRNG NONCE + AEAD]\n"
+            f"import os\n"
+            f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
+            f"def encrypt_message_secure(bus_key: bytes, payload: bytes, msg_id: bytes) -> tuple[bytes, bytes]:\n"
+            f"    nonce = os.urandom(12)\n"
+            f"    return nonce, AESGCM(bus_key).encrypt(nonce, payload, aad=msg_id)\n"
+            f"```\n"
+        )
+
+    if cls_id == 4:
+        return header + (
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #4: AES-CBC PKCS#7 Padding Oracle (CWE-209 / POODLE)\n"
+            f"- **Chỉ số vi phạm**: `padding_oracle_error_leak_rate = {feat['padding_oracle_error_leak_rate']*100:.1f}%` (ngưỡng an toàn `<= 15%`).\n"
+            f"- **Cơ chế toán học**: Server trả về mã lỗi khác biệt khi giải mã gặp lỗi PKCS#7 Padding so với lỗi xác thực/payload. Kẻ tấn công thay đổi từng byte ở khối trước $C_{{i-1}}'$ và quan sát phản hồi để khôi phục toàn bộ bản rõ $P_i = D_K(C_i) \\oplus C_{{i-1}}$ chỉ sau $\\approx 128 \\times \\text{{len}}(P)$ truy vấn.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **8.6 (HIGH)** | **CWE-209 / CWE-310** | Tham chiếu CVE-2014-3566 (POODLE), CVE-2016-2107.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- Không bao giờ trả lỗi phân biệt Padding vs MAC; chuyển sang **AES-256-GCM** hoặc kiểm tra HMAC ở chế độ Constant-Time **trước khi giải mã (Encrypt-then-MAC)**.\n\n"
+            f"```python\n"
+            f"# [BEFORE - FAIL CWE-209]\n"
+            f"# except ValueError: return {{'error': 'INVALID_PADDING'}}\n\n"
+            f"# [AFTER - PASS AEAD UNIFORM ERROR]\n"
+            f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
+            f"def decrypt_token_secure(key: bytes, nonce: bytes, ct: bytes, aad: bytes) -> bytes:\n"
+            f"    try:\n"
+            f"        return AESGCM(key).decrypt(nonce, ct, aad)\n"
+            f"    except Exception:\n"
+            f"        raise ValueError('AUTHENTICATION_FAILED')  # Thong bao loi dong nhat\n"
+            f"```\n"
+        )
+
+    if cls_id == 5:
+        return header + (
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #5: AES-CBC Timing Side-Channel (CWE-385 / Lucky13)\n"
+            f"- **Chỉ số vi phạm**: `tvla_welch_t_stat = {feat['tvla_welch_t_stat']:.2f}` (vượt xa ngưỡng an toàn `|t| <= 4.5`), `padding_error_timing_delta_us = {feat['padding_error_timing_delta_us']:.2f} µs`.\n"
+            f"- **Cơ chế toán học**: Mô hình MAC-then-Encrypt thoát sớm khi PKCS#7 Padding sai hoặc thời gian băm HMAC phụ thuộc độ dài bản rõ. Dù thông báo lỗi giống nhau, độ trễ khác biệt hàng chục micro-giây vẫn tạo thành Timing Padding Oracle.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **7.4 (HIGH)** | **CWE-385 / CWE-203** | CVE-2013-0169 (Lucky13) | Vi phạm **NIST SP 800-52r2** & **RFC 7366**.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- Loại bỏ MAC-then-Encrypt; chuyển sang **AES-256-GCM** hoặc **Encrypt-then-MAC** dùng `hmac.compare_digest` kiểm tra MAC trên ciphertext trước khi chạm tới bước giải mã.\n\n"
+            f"```python\n"
+            f"# [AFTER - PASS CONSTANT-TIME ENCRYPT-THEN-MAC]\n"
+            f"import hmac, hashlib\n\n"
+            f"def verify_then_decrypt_etm(enc_key: bytes, mac_key: bytes, iv: bytes, ct: bytes, tag: bytes) -> bytes:\n"
+            f"    expected = hmac.new(mac_key, iv + ct, hashlib.sha256).digest()\n"
+            f"    if not hmac.compare_digest(expected, tag):\n"
+            f"        raise ValueError('BAD_RECORD_MAC')\n"
+            f"    return cbc_decrypt_and_unpad(enc_key, iv, ct)\n"
+            f"```\n"
+        )
+
+    if cls_id == 6:
+        return header + (
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #6: AES-GCM Nonce Reuse / Forbidden Attack (CWE-323)\n"
+            f"- **Chỉ số vi phạm**: `iv_uniqueness_ratio = {feat['iv_uniqueness_ratio']*100:.2f}%` (bắt buộc `100%`), `keystream_xor_leak_score = {feat['keystream_xor_leak_score']:.3f}`.\n"
+            f"- **Cơ chế toán học**: Khi 2 bản tin dùng chung `(Key, Nonce)` trong AES-GCM:\n"
+            f"  1. **Mất bí mật**: $C_1 \\oplus C_2 = P_1 \\oplus P_2$ (Two-Time Pad).\n"
+            f"  2. **Mất toàn vẹn (Forbidden Attack)**: $T_1 \\oplus T_2 = \\sum (C_{{1,i}} \\oplus C_{{2,i}}) \\cdot H^i$ trên $GF(2^{{128}})$ cho phép giải tìm khóa xác thực GHASH $H$ và giả mạo bất kỳ gói tin nào.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **9.1 (CRITICAL)** | **CWE-323** | Vi phạm **NIST SP 800-38D §8**.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- Sinh Nonce bằng bộ đếm 64-bit đơn điệu kết hợp Static IV (`iv_base ^ seq_num`) hoặc chuyển sang **AES-GCM-SIV (RFC 8452)** chống tái sử dụng Nonce.\n\n"
+            f"```python\n"
+            f"# [AFTER - PASS MONOTONIC NONCE + KEY ROTATION]\n"
+            f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
+            f"class SafeGCMSender:\n"
+            f"    def __init__(self, key: bytes, salt_4b: bytes):\n"
+            f"        self.aesgcm = AESGCM(key)\n"
+            f"        self.salt = salt_4b\n"
+            f"        self.counter = 0\n\n"
+            f"    def encrypt(self, pt: bytes, aad: bytes) -> tuple[bytes, bytes]:\n"
+            f"        if self.counter >= (1 << 32):\n"
+            f"            raise RuntimeError('Key rotation required')\n"
+            f"        nonce = self.salt + self.counter.to_bytes(8, 'big')\n"
+            f"        self.counter += 1\n"
+            f"        return nonce, self.aesgcm.encrypt(nonce, pt, aad)\n"
+            f"```\n"
+        )
+
+    if cls_id == 7:
+        return header + (
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #7: AES-CTR Counter Reset / Keystream Reuse (CWE-323)\n"
+            f"- **Chỉ số vi phạm**: `keystream_xor_leak_score = {feat['keystream_xor_leak_score']:.3f}`, `ciphertext_malleability_score = {feat['ciphertext_malleability_score']:.2f}`, `iv_uniqueness_ratio = {feat['iv_uniqueness_ratio']*100:.2f}%`.\n"
+            f"- **Cơ chế toán học**: AES-CTR hoạt động như stream cipher $C = P \\oplus E_K(\\text{{Nonce}} \\parallel \\text{{Ctr}})$. Khi thiết bị reboot/ngủ đông và reset Counter về giá trị cũ, keystream bị lặp lại hoàn toàn ($C_1 \\oplus C_2 = P_1 \\oplus P_2$), đồng thời CTR không có MAC nên dễ bị Bit-Flipping.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **8.8 (HIGH)** | **CWE-323 / CWE-330** | Tham chiếu CVE-2017-13077 (KRACK) | **NIST SP 800-38A Appendix B**.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- Nâng cấp firmware sang **AES-GCM** (hoặc **ChaCha20-Poly1305**) với Nonce lưu bền vững trong NVRAM/flash hoặc sinh mới từ TRNG phần cứng mỗi phiên.\n\n"
+            f"```python\n"
+            f"# [AFTER - PASS TRNG NONCE + AEAD]\n"
+            f"import os\n"
+            f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
+            f"def encrypt_iot_frame(device_key: bytes, frame: bytes, dev_id: bytes) -> tuple[bytes, bytes]:\n"
+            f"    nonce = os.urandom(12)  # Tu TRNG phan cung, khong reset trung lap\n"
+            f"    return nonce, AESGCM(device_key).encrypt(nonce, frame, aad=dev_id)\n"
+            f"```\n"
+        )
+
+    if cls_id == 8:
+        return header + (
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #8: AES-GCM Truncated Authentication Tag (CWE-347)\n"
+            f"- **Chỉ số vi phạm**: `auth_tag_bit_length_norm = {feat['auth_tag_bit_length_norm']:.3f}` (tương đương Tag ngắn `~{int(round(feat['auth_tag_bit_length_norm']*128))} bit`, chuẩn bắt buộc `>= 96–128 bit`), `tag_forgery_acceptance_rate = {feat['tag_forgery_acceptance_rate']*100:.1f}%`.\n"
+            f"- **Cơ chế toán học**: Cắt ngắn GHASH Tag xuống $t \\in \\{{16, 32\\}}$ bit khiến xác suất giả mạo thành công tăng vọt lên $2^{{-t}}$ (chỉ ~65,536 lần thử với Tag 16-bit) và tạo điều kiện tấn công khôi phục khóa xác thực $H$ qua các lần thử Tag Forgery.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **8.2 (HIGH)** | **CWE-347** | Tham chiếu CVE-2020-13777 | Vi phạm **NIST SP 800-38D §5.2.1.2**.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- Giữ nguyên **Authentication Tag đủ 128-bit (16 bytes)** mặc định của `AESGCM` và tuyệt đối không cắt ngắn hoặc tự kiểm tra tag theo độ dài biến thiên.\n\n"
+            f"```python\n"
+            f"# [BEFORE - FAIL CWE-347]\n"
+            f"# short_tag = full_ct[-16:-14]  # Chi con 16-bit!\n\n"
+            f"# [AFTER - PASS FULL 128-BIT TAG]\n"
+            f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
+            f"def verify_license_secure(drm_key: bytes, nonce: bytes, ct_with_16b_tag: bytes) -> bytes:\n"
+            f"    if len(ct_with_16b_tag) < 16:\n"
+            f"        raise ValueError('INVALID_TAG_LENGTH')\n"
+            f"    return AESGCM(drm_key).decrypt(nonce, ct_with_16b_tag, aad=b'DRM-V2')\n"
+            f"```\n"
+        )
+
+    if cls_id == 9:
+        return header + (
+            f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #9: Weak KDF / Unsalted Password Key (CWE-326 / CWE-916)\n"
+            f"- **Chỉ số vi phạm**: `key_derivation_entropy_score = {feat['key_derivation_entropy_score']:.3f}` (ngưỡng an toàn `>= 0.70`).\n"
+            f"- **Cơ chế toán học**: Khóa AES được dẫn xuất bằng `MD5(password)` hoặc zero-padding trực tiếp từ chuỗi mật khẩu người dùng, không có Salt ngẫu nhiên và không có hệ số lặp KDF chậm. Không gian khóa giảm từ $2^{{128}}$ xuống còn vài triệu mật khẩu phổ biến, dễ dàng bị brute-force GPU hoặc Rainbow Table.\n\n"
+            f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+            f"- **CVSS v3.1**: **8.1 (HIGH)** | **CWE-326 / CWE-916 / CWE-321** | Vi phạm **NIST SP 800-132** & **OWASP Password/Key Storage**.\n\n"
+            f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+            f"- Thay bằng **Argon2id** hoặc **PBKDF2-HMAC-SHA256** với tối thiểu **600,000 vòng lặp** và **Salt ngẫu nhiên 128-bit** lưu kèm mỗi file/bản ghi.\n\n"
+            f"```python\n"
+            f"# [BEFORE - FAIL CWE-326/916]\n"
+            f"# weak_key = hashlib.md5(password.encode()).digest()\n\n"
+            f"# [AFTER - PASS NIST SP 800-132 PBKDF2-HMAC-SHA256]\n"
+            f"import os, hashlib\n"
+            f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
+            f"def encrypt_backup_secure(password: str, data: bytes) -> dict:\n"
+            f"    salt = os.urandom(16)\n"
+            f"    key = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 600_000, dklen=32)\n"
+            f"    nonce = os.urandom(12)\n"
+            f"    ct = AESGCM(key).encrypt(nonce, data, aad=b'BACKUP-V2')\n"
+            f"    return {{'salt': salt, 'nonce': nonce, 'ct': ct}}\n"
+            f"```\n"
+        )
+
+    # Class 10: Unauthenticated AES-CBC Ciphertext Malleability (Bit-Flipping)
+    return header + (
+        f"## 1. Tại Sao Pentest FAIL — Lỗ Hổng #10: Unauthenticated AES-CBC Bit-Flipping (CWE-353)\n"
+        f"- **Chỉ số vi phạm**: `ciphertext_malleability_score = {feat['ciphertext_malleability_score']:.3f}` (ngưỡng `<= 0.25`), `aead_mode_flag = {feat['aead_mode_flag']}`, `auth_tag_bit_length_norm = {feat['auth_tag_bit_length_norm']:.2f}`.\n"
+        f"- **Cơ chế toán học**: AES-CBC chỉ mã hóa mà không xác thực tính toàn vẹn. Trong phép giải mã $P_i = D_K(C_i) \\oplus C_{{i-1}}$, nếu kẻ tấn công sửa $C_{{i-1}}' = C_{{i-1}} \\oplus \\Delta$ (hoặc sửa $IV' = IV \\oplus \\Delta$), khối bản rõ $P_i$ bị biến đổi chính xác thành $P_i' = P_i \\oplus \\Delta$ (ví dụ lật `role=user` thành `role=admn`) mà ứng dụng không phát hiện giả mạo.\n\n"
+        f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
+        f"- **CVSS v3.1**: **8.0 (HIGH)** | **CWE-353 / CWE-345** | Vi phạm **NIST SP 800-38D** & **OWASP A02:2021**.\n\n"
+        f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
+        f"- Bắt buộc dùng **AEAD (`AESGCM`)** để mọi hành vi sửa đổi dù chỉ 1 bit trên ciphertext/nonce/AAD đều bị từ chối với lỗi xác thực Tag.\n\n"
+        f"```python\n"
+        f"# [BEFORE - FAIL CWE-353]\n"
+        f"# ct = Cipher(algorithms.AES(app_key), modes.CBC(iv)).encryptor().update(padded_role)\n\n"
+        f"# [AFTER - PASS AEAD INTEGRITY PROTECTION]\n"
+        f"import os\n"
+        f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
+        f"def seal_role_cookie(app_key_32b: bytes, role_json: bytes) -> tuple[bytes, bytes]:\n"
+        f"    nonce = os.urandom(12)\n"
+        f"    return nonce, AESGCM(app_key_32b).encrypt(nonce, role_json, aad=b'auth-cookie-v2')\n"
+        f"```\n"
+    )

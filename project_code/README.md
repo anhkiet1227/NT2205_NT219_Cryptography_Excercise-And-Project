@@ -1,52 +1,62 @@
-# Hệ Thống Phát Hiện Lỗ Hổng Triển Khai AES & TLS Bằng ML/DL (Track A & B) Kết Hợp LLM Advisor (Track C)
+# Hệ Thống Phân Tích & Pentest Lỗ Hổng Triển Khai AES Bằng ML/DL & LLM Advisor (3 Track)
 
-Dự án môn học **NT2205 / NT219 — Cryptography Exercise and Project**, được thiết kế theo cấu trúc 3 Track:
+Dự án môn học **NT2205 / NT219 — Cryptography Exercise and Project**, được thiết kế theo kiến trúc 3 Track kết hợp giao diện Web **Streamlit (`app.py`)**:
 
-1. **Track A (`track_a_ml_dl/`) — Core Machine Learning & Deep Learning**:
-   - Tích hợp bộ dữ liệu chuẩn quốc tế **Google Wycheproof Test Vectors** (`aes_gcm_test.json`, `aes_cbc_pkcs5_test.json`) kết hợp với dữ liệu thực nghiệm mật mã và kênh kề thời gian (**3,000 mẫu** chia đều cho 5 lớp).
-   - Trích xuất **18 đặc trưng thống kê & kênh kề mật mã** (Shannon Entropy, $\chi^2$ Uniformity, ECB 16-byte Block Collision Rate, IV Uniqueness, IV Sequential Autocorrelation, IV Hamming Distance, Welch's t-test TVLA Timing Leakage, Padding Timing Delta...) cùng **chuỗi tín hiệu 64 bước (1D Sequence Trace)**.
-   - Huấn luyện và đối sánh **3 mô hình Học máy** (`RandomForest`, `HistGradientBoosting`, `SVM-RBF`) và **3 mô hình Học sâu PyTorch** (`CryptoMLP`, `Crypto1DCNN`, `CryptoBiLSTM`).
-   - Tự động xuất **5 biểu đồ đánh giá chất lượng cao** tại `outputs/charts/`.
+1. **Track A (`track_a_ml_dl/`) — Xây Dựng Dataset 10 Lỗ Hổng AES Phổ Biến Nhất & Train/Test 6 Mô Hình ML/DL**:
+   - Tải và tích hợp 5 bộ vector kiểm thử chuẩn quốc tế **Google / C2SP Wycheproof** (`aes_gcm_test.json`, `aes_cbc_pkcs5_test.json`, `aes_eax_test.json`, `aes_ccm_test.json`, `aes_cmac_test.json`) kết hợp thực thi mật mã AES đa ngữ cảnh trên **11 lớp** (**1 lớp chuẩn an toàn `PASS` + 10 loại lỗ hổng AES phổ biến nhất `FAIL`**):
+     - `Class 0 [PASS]`: `SECURE_AES_GCM_BASELINE` (AES-256-GCM chuẩn NIST SP 800-38D)
+     - `Class 1 [FAIL]`: `VULN_01_AES_ECB_PATTERN_LEAK` (CWE-327 — Lộ mẫu khối 16-byte)
+     - `Class 2 [FAIL]`: `VULN_02_CBC_STATIC_ZERO_IV` (CWE-329 / CWE-1204 — Static/Zero IV)
+     - `Class 3 [FAIL]`: `VULN_03_CBC_PREDICTABLE_SEQ_IV` (CWE-329 / BEAST — IV tuần tự dự đoán được)
+     - `Class 4 [FAIL]`: `VULN_04_CBC_PKCS7_PADDING_ORACLE` (CWE-209 / POODLE — Padding Oracle)
+     - `Class 5 [FAIL]`: `VULN_05_CBC_TIMING_SIDE_CHANNEL` (CWE-385 / Lucky13 — Rò rỉ kênh kề thời gian TVLA)
+     - `Class 6 [FAIL]`: `VULN_06_GCM_NONCE_REUSE_FORBIDDEN` (CWE-323 — Tái sử dụng Nonce AES-GCM)
+     - `Class 7 [FAIL]`: `VULN_07_CTR_KEYSTREAM_REUSE` (CWE-323 — Reset Counter / Lặp Keystream AES-CTR)
+     - `Class 8 [FAIL]`: `VULN_08_GCM_TRUNCATED_WEAK_TAG` (CWE-347 — Cắt ngắn Authentication Tag 16–32 bit)
+     - `Class 9 [FAIL]`: `VULN_09_WEAK_KDF_HARDCODED_KEY` (CWE-326 / CWE-916 — Khóa yếu / thiếu KDF Salt)
+     - `Class 10 [FAIL]`: `VULN_10_CBC_UNAUTHENTICATED_BITFLIP` (CWE-353 — Thiếu xác thực MAC, bị tấn công Bit-Flipping)
+   - Huấn luyện và kiểm thử **3 mô hình ML** (`RandomForest`, `HistGradientBoosting`, `SVM-RBF`) và **3 mô hình DL PyTorch** (`CryptoMLP`, `Crypto1DCNN`, `CryptoBiLSTM`).
 
-2. **Track B (`track_b_tls_deployment/`) — Triển Khai Local TLS/AES Server & Kiểm Định Lỗ Hổng Thực Tế**:
-   - Triển khai `LocalCryptoTLSServer` chạy qua giao thức TCP Socket cục bộ (`127.0.0.1`) hỗ trợ 5 kịch bản cấu hình:
-     - `Profile 0`: `SECURE_TLS13_AES_GCM` (An toàn chuẩn RFC 8446 / NIST SP 800-38D)
-     - `Profile 1`: `VULN_AES_ECB_PATTERN_LEAK` (Lỗ hổng CWE-327 — Lộ mẫu khối 16-byte)
-     - `Profile 2`: `VULN_CBC_STATIC_OR_PREDICTABLE_IV` (Lỗ hổng CWE-329 / BEAST — IV dự đoán được)
-     - `Profile 3`: `VULN_CBC_PADDING_TIMING_ORACLE` (Lỗ hổng CWE-385 / Lucky13 CVE-2013-0169 — Rò rỉ thời gian kiểm tra Padding & MAC)
-     - `Profile 4`: `VULN_GCM_NONCE_REUSE` (Lỗ hổng CWE-323 / Forbidden Attack — Tái sử dụng Nonce trong AES-GCM)
-   - `TLSDeploymentAuditor` kết nối trực tiếp tới Server, thu thập bản mã, IV/Nonce và đo đạc thời gian phản hồi micro-second, sau đó gọi cả 6 mô hình ML/DL của Track A để phát hiện lỗ hổng và xuất biểu đồ chẩn đoán + báo cáo JSON.
+2. **Track B (`track_b_tls_deployment/`) — Ứng Dụng Model Vào Pentest Hệ Thống Đa Ngữ Cảnh (PASS & FAIL)**:
+   - Mô phỏng **14 hệ thống thực tế** vượt ra khỏi ngữ cảnh chỉ TLS (API Gateway JWE, PostgreSQL TDE, Mobile Banking Keystore, Cloud S3 Envelope, Web Session Cookie, Hospital EHR DB, Financial Bus, Web SSO, Custom VPN, Webhook Bus, IoT Firmware, DRM License Server, Backup Archive, Web Role Cookie):
+     - **4 mục tiêu chuẩn an toàn (`Target 00..03 -> PASS`)**
+     - **10 mục tiêu chứa lỗ hổng (`Target 04..13 -> FAIL`)**
+   - Thực hiện 9 hạng mục kiểm thử Pentest chủ động qua Socket TCP cục bộ (`PT-01..PT-09`) kết hợp cả **Phòng Lab Pentest Tùy Chỉnh (What-If Simulator)** và xuất ma trận đánh giá `PASS/FAIL`.
 
-3. **Track C (`track_c_llm_advisor/`) — LLM Phân Tích Nguyên Nhân & Khuyến Nghị Vá Lỗi**:
-   - Đọc báo cáo `latest_audit_report.json` từ Track B, xây dựng Prompt chuẩn hóa theo **NIST SP 800-38A/D, NIST SP 800-52r2, RFC 8446, CWE**, và sinh báo cáo giải thích nguyên nhân toán học kèm mã nguồn vá lỗi (*Before vs. After Remediation Patch*).
-   - Hỗ trợ gọi **Google Gemini API**, **OpenAI API**, **Local Ollama**, hoặc **Built-in NIST/RFC/CWE Cryptographic Expert Engine** (hoạt động ngay cả khi offline).
+3. **Track C (`track_c_llm_advisor/` & `.env`) — LLM Security Advisor Nhẹ Qua Google AI Studio**:
+   - Đọc cấu hình từ tệp `project_code/.env` (`GEMINI_API_KEY`, mặc định model nhẹ & tiết kiệm `GEMINI_MODEL=gemini-2.0-flash-lite`).
+   - Nếu kết quả Pentest là **PASS**: Xác nhận an toàn các chỉ số và đề xuất biện pháp duy trì bảo mật (Defense-in-Depth).
+   - Nếu kết quả Pentest là **FAIL**: Giải thích nguyên nhân toán học, chỉ số vi phạm và sinh khuyến nghị sửa chữa + mã nguồn vá lỗi (*Before vs. After*).
+   - Tích hợp sẵn **Built-in NIST/OWASP/CWE Cryptographic Expert Engine** hoạt động mượt mà ngay cả khi chưa nhập API Key hoặc offline.
 
 ---
 
-## Hướng Dẫn Chạy Bằng CLI
+## Cấu Hình API Key Google AI Studio (`.env`)
 
-```powershell
-# 1. Chạy toàn bộ quy trình End-to-End (Track A -> Track B -> Track C)
-python project_code/cli.py all
+Mở tệp `project_code/.env` (hoặc nhập trực tiếp ở thanh bên trong giao diện Streamlit) và dán API Key từ Google AI Studio:
 
-# 2. Chỉ tải Google Wycheproof & Xây dựng Dataset (Track A)
-python project_code/cli.py build-data --samples-per-class 600
-
-# 3. Chỉ huấn luyện 6 mô hình ML/DL & Xuất 5 biểu đồ đánh giá (Track A)
-python project_code/cli.py train --epochs 28
-
-# 4. Triển khai Local TLS/AES Server & Kiểm định toàn bộ 5 kịch bản (Track B)
-python project_code/cli.py audit --profile all
-
-# 5. Chạy LLM Security Advisor để sinh khuyến nghị vá lỗi (Track C)
-python project_code/cli.py advise --provider auto
+```env
+GEMINI_API_KEY=your_google_ai_studio_api_key_here
+GEMINI_MODEL=gemini-2.0-flash-lite
 ```
 
-## Hướng Dẫn Chạy Giao Diện Đồ Họa (PyQt6 GUI)
+## Hướng Dẫn Chạy Giao Diện Web Streamlit
 
 ```powershell
-python project_code/gui_pyqt6.py
-# Hoặc:
+streamlit run project_code/app.py
+# Hoặc thông qua CLI:
 python project_code/cli.py gui
 ```
 
+## Hướng Dẫn Chạy Toàn Bộ Pipeline Bằng CLI
+
+```powershell
+# Chạy End-to-End (Track A -> Track B 14 hệ thống -> Track C)
+python project_code/cli.py all
+
+# Hoặc chạy từng bước:
+python project_code/cli.py build-data --samples-per-class 400
+python project_code/cli.py train --epochs 24
+python project_code/cli.py audit --profile all
+python project_code/cli.py advise --provider auto
+```

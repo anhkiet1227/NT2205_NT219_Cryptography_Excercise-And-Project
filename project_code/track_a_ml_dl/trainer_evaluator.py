@@ -1,7 +1,8 @@
 """
 Track A: Training, Evaluation, Chart Generation & Inference Engine
 for Machine Learning (Random Forest, HistGradientBoosting, SVM-RBF)
-and Deep Learning (CryptoMLP, Crypto1DCNN, CryptoBiLSTM).
+and Deep Learning (CryptoMLP, Crypto1DCNN, CryptoBiLSTM) across
+11 Classes (1 Secure PASS Baseline + 10 Most Common AES Vulnerabilities).
 """
 
 from __future__ import annotations
@@ -9,7 +10,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List
 
 import joblib
 import matplotlib
@@ -34,30 +35,25 @@ from sklearn.metrics import (
     auc,
 )
 
-from .dataset_builder import CLASS_LABELS, FEATURE_NAMES
+from .dataset_builder import CLASS_LABELS, SHORT_CLASS_LABELS, FEATURE_NAMES
 from .models_dl import CryptoMLP, Crypto1DCNN, CryptoBiLSTM
 
 
-SHORT_CLASS_NAMES = [
-    "0: Secure GCM",
-    "1: ECB Leak",
-    "2: CBC Static IV",
-    "3: CBC Timing",
-    "4: GCM Nonce Reuse",
-]
+SHORT_CLASS_NAMES = [SHORT_CLASS_LABELS[i] for i in sorted(SHORT_CLASS_LABELS.keys())]
 
 
 def train_and_evaluate_all(
     data_dir: Path,
     output_dir: Path,
-    epochs: int = 28,
+    epochs: int = 25,
     batch_size: int = 64,
     seed: int = 42,
     log_fn=print,
 ) -> Dict[str, Any]:
     """
-    Train all 3 Machine Learning models and 3 Deep Learning models,
-    evaluate on test set, save weights, and generate 5 diagnostic charts.
+    Train all 3 Machine Learning models and 3 Deep Learning models on the
+    11-class AES vulnerability dataset, evaluate on the held-out Test set,
+    save weights, and generate 5 high-resolution diagnostic charts.
     """
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -71,7 +67,7 @@ def train_and_evaluate_all(
     X_seq: np.ndarray = data["X_seq"].astype(np.float32)
     y: np.ndarray = data["y"].astype(np.int64)
 
-    # Split 70% Train, 15% Validation, 15% Test (Stratified)
+    # Split 70% Train, 15% Validation, 15% Test (Stratified across all 11 classes)
     idx_all = np.arange(len(y))
     idx_train, idx_temp, y_train, y_temp = train_test_split(
         idx_all, y, test_size=0.30, stratify=y, random_state=seed
@@ -103,10 +99,10 @@ def train_and_evaluate_all(
     # =========================================================================
     ml_definitions = {
         "ML_RandomForest": RandomForestClassifier(
-            n_estimators=200, max_depth=14, min_samples_leaf=2, random_state=seed, n_jobs=-1
+            n_estimators=220, max_depth=16, min_samples_leaf=2, random_state=seed, n_jobs=-1
         ),
         "ML_HistGradientBoosting": HistGradientBoostingClassifier(
-            max_iter=150, learning_rate=0.08, max_depth=10, random_state=seed
+            max_iter=160, learning_rate=0.08, max_depth=12, random_state=seed
         ),
         "ML_SVM_RBF": CalibratedClassifierCV(
             SVC(C=3.0, kernel="rbf", gamma="scale", random_state=seed), cv=3
@@ -115,7 +111,7 @@ def train_and_evaluate_all(
 
     trained_ml_models = {}
     for name, clf in ml_definitions.items():
-        log_fn(f"[Track A - ML] Đang huấn luyện {name}...")
+        log_fn(f"[Track A - ML] Đang huấn luyện {name} trên 11 lớp (1 Secure + 10 Lỗ hổng AES)...")
         t0 = time.perf_counter()
         clf.fit(X_tab_train, y_train)
         elapsed = time.perf_counter() - t0
@@ -131,11 +127,10 @@ def train_and_evaluate_all(
         test_preds_dict[name] = preds
         trained_ml_models[name] = clf
         log_fn(
-            f"  -> {name}: Accuracy={metrics['accuracy']*100:.2f}%, "
+            f"  -> {name}: Test Accuracy={metrics['accuracy']*100:.2f}%, "
             f"Macro-F1={metrics['macro_f1']*100:.2f}%, ROC-AUC={metrics['roc_auc']:.4f} ({elapsed:.2f}s)"
         )
 
-    # Save ML models + Scaler
     joblib.dump({"scaler": scaler, "models": trained_ml_models}, models_dir / "ml_models.joblib")
 
     # =========================================================================
@@ -178,8 +173,8 @@ def train_and_evaluate_all(
     for name, model in dl_definitions.items():
         log_fn(f"[Track A - DL] Đang huấn luyện {name} ({epochs} epochs trên {device})...")
         model = model.to(device)
-        criterion = nn.CrossEntropyLoss(label_smoothing=0.03)
-        optimizer = torch.optim.AdamW(model.parameters(), lr=1.5e-3, weight_decay=1e-4)
+        criterion = nn.CrossEntropyLoss(label_smoothing=0.02)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=1.8e-3, weight_decay=1e-4)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
         history = {"train_loss": [], "val_loss": [], "train_acc": [], "val_acc": []}
@@ -187,7 +182,7 @@ def train_and_evaluate_all(
         best_state = None
         t0 = time.perf_counter()
 
-        for epoch in range(epochs):
+        for _ in range(epochs):
             model.train()
             tr_loss, tr_correct, tr_total = 0.0, 0, 0
             for bx_tab, bx_seq, by in train_loader:
@@ -204,7 +199,6 @@ def train_and_evaluate_all(
 
             scheduler.step()
 
-            # Validation pass
             model.eval()
             vl_loss, vl_correct, vl_total = 0.0, 0, 0
             with torch.no_grad():
@@ -236,7 +230,6 @@ def train_and_evaluate_all(
         dl_state_dicts[name] = {k: v.cpu() for k, v in model.state_dict().items()}
         dl_histories[name] = history
 
-        # Evaluate on Test set
         model.eval()
         all_probs = []
         with torch.no_grad():
@@ -256,7 +249,7 @@ def train_and_evaluate_all(
         test_probs_dict[name] = probs_np
         test_preds_dict[name] = preds_np
         log_fn(
-            f"  -> {name}: Accuracy={metrics['accuracy']*100:.2f}%, "
+            f"  -> {name}: Test Accuracy={metrics['accuracy']*100:.2f}%, "
             f"Macro-F1={metrics['macro_f1']*100:.2f}%, ROC-AUC={metrics['roc_auc']:.4f} ({elapsed:.2f}s)"
         )
 
@@ -286,7 +279,6 @@ def train_and_evaluate_all(
         y_raw=y,
     )
 
-    # Save comprehensive JSON summary
     best_ml = max([k for k in results if k.startswith("ML_")], key=lambda k: results[k]["macro_f1"])
     best_dl = max([k for k in results if k.startswith("DL_")], key=lambda k: results[k]["macro_f1"])
 
@@ -299,13 +291,17 @@ def train_and_evaluate_all(
 
     summary = {
         "dataset_splits": {
+            "total_samples": int(len(y)),
             "train_samples": int(len(y_train)),
             "val_samples": int(len(y_val)),
             "test_samples": int(len(y_test)),
+            "num_classes": int(num_classes),
+            "num_vulnerabilities": 10,
         },
         "best_ml_model": best_ml,
         "best_dl_model": best_dl,
         "models": results,
+        "dl_histories": dl_histories,
         "feature_importance_ranking": ranked_features,
         "chart_paths": chart_paths,
     }
@@ -320,10 +316,12 @@ def _compute_classification_metrics(
 ) -> Dict[str, Any]:
     acc = float(accuracy_score(y_true, y_pred))
     prec, rec, f1, _ = precision_recall_fscore_support(y_true, y_pred, average="macro", zero_division=0)
-    per_prec, per_rec, per_f1, _ = precision_recall_fscore_support(y_true, y_pred, average=None, zero_division=0)
+    per_prec, per_rec, per_f1, _ = precision_recall_fscore_support(
+        y_true, y_pred, labels=list(CLASS_LABELS.keys()), average=None, zero_division=0
+    )
     y_bin = label_binarize(y_true, classes=list(CLASS_LABELS.keys()))
     roc_auc = float(roc_auc_score(y_bin, y_prob, average="macro", multi_class="ovr"))
-    cm = confusion_matrix(y_true, y_pred).tolist()
+    cm = confusion_matrix(y_true, y_pred, labels=list(CLASS_LABELS.keys())).tolist()
 
     per_class = {}
     for cid, cname in CLASS_LABELS.items():
@@ -355,13 +353,13 @@ def _generate_all_charts(
     X_tab_raw: np.ndarray,
     y_raw: np.ndarray,
 ) -> Dict[str, str]:
-    plt.style.use("seaborn-v0_8-whitegrid")
+    plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
     chart_paths: Dict[str, str] = {}
 
     # -------------------------------------------------------------------------
     # Chart 1: Model Performance Comparison (ML vs DL)
     # -------------------------------------------------------------------------
-    fig, ax = plt.subplots(figsize=(11, 5.5), dpi=140)
+    fig, ax = plt.subplots(figsize=(11.5, 5.5), dpi=140)
     model_names = list(results.keys())
     accs = [results[m]["accuracy"] * 100 for m in model_names]
     f1s = [results[m]["macro_f1"] * 100 for m in model_names]
@@ -369,15 +367,19 @@ def _generate_all_charts(
 
     x = np.arange(len(model_names))
     w = 0.25
-    b1 = ax.bar(x - w, accs, width=w, label="Accuracy (%)", color="#2563eb")
+    b1 = ax.bar(x - w, accs, width=w, label="Test Accuracy (%)", color="#2563eb")
     b2 = ax.bar(x, f1s, width=w, label="Macro F1-Score (%)", color="#10b981")
     b3 = ax.bar(x + w, aucs, width=w, label="ROC-AUC (%)", color="#f59e0b")
 
     ax.set_ylim(75, 103)
     ax.set_xticks(x)
-    ax.set_xticklabels(model_names, rotation=15, fontweight="bold")
+    ax.set_xticklabels(model_names, rotation=12, fontweight="bold")
     ax.set_ylabel("Score (%)")
-    ax.set_title("Track A: So Sánh Hiệu Năng Các Mô Hình Machine Learning vs. Deep Learning", fontsize=13, fontweight="bold")
+    ax.set_title(
+        "Track A: So Sánh Hiệu Năng 6 Mô Hình ML & DL Trên 10 Lỗ Hổng AES Phổ Biến Nhất (+1 Secure Baseline)",
+        fontsize=12.5,
+        fontweight="bold",
+    )
     ax.legend(loc="lower right", frameon=True)
 
     for bars in (b1, b2, b3):
@@ -400,14 +402,14 @@ def _generate_all_charts(
     chart_paths["model_comparison"] = str(p1)
 
     # -------------------------------------------------------------------------
-    # Chart 2: Side-by-Side Confusion Matrices (Best ML vs Best DL)
+    # Chart 2: Side-by-Side Confusion Matrices (Best ML vs Best DL on 11 classes)
     # -------------------------------------------------------------------------
     best_ml = max([k for k in results if k.startswith("ML_")], key=lambda k: results[k]["macro_f1"])
     best_dl = max([k for k in results if k.startswith("DL_")], key=lambda k: results[k]["macro_f1"])
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.5), dpi=140)
+    fig, axes = plt.subplots(1, 2, figsize=(15.5, 6.8), dpi=140)
     for ax, mname, cmap in zip(axes, [best_ml, best_dl], ["Blues", "Greens"]):
-        cm = confusion_matrix(y_test, test_preds_dict[mname])
+        cm = confusion_matrix(y_test, test_preds_dict[mname], labels=list(CLASS_LABELS.keys()))
         sns.heatmap(
             cm,
             annot=True,
@@ -417,12 +419,16 @@ def _generate_all_charts(
             yticklabels=SHORT_CLASS_NAMES,
             ax=ax,
             cbar=False,
+            annot_kws={"size": 8},
         )
-        ax.set_title(f"Confusion Matrix: {mname}\n(F1: {results[mname]['macro_f1']*100:.2f}%)", fontweight="bold")
-        ax.set_xlabel("Predicted Vulnerability Class")
-        ax.set_ylabel("True Vulnerability Class")
-        ax.tick_params(axis="x", rotation=25)
-        ax.tick_params(axis="y", rotation=0)
+        ax.set_title(
+            f"Confusion Matrix (11 Lớp): {mname}\n(Macro-F1: {results[mname]['macro_f1']*100:.2f}%)",
+            fontweight="bold",
+        )
+        ax.set_xlabel("Predicted AES Class")
+        ax.set_ylabel("True AES Class")
+        ax.tick_params(axis="x", rotation=40, labelsize=8)
+        ax.tick_params(axis="y", rotation=0, labelsize=8)
 
     fig.tight_layout()
     p2 = charts_dir / "2_confusion_matrices.png"
@@ -431,25 +437,25 @@ def _generate_all_charts(
     chart_paths["confusion_matrices"] = str(p2)
 
     # -------------------------------------------------------------------------
-    # Chart 3: Multi-Class ROC-AUC Curves (Best DL Model)
+    # Chart 3: Multi-Class ROC-AUC Curves (Best DL Model across 11 Classes)
     # -------------------------------------------------------------------------
-    fig, ax = plt.subplots(figsize=(8.5, 6), dpi=140)
+    fig, ax = plt.subplots(figsize=(10, 6.5), dpi=140)
     y_bin = label_binarize(y_test, classes=list(CLASS_LABELS.keys()))
     probs_dl = test_probs_dict[best_dl]
-    colors = ["#10b981", "#ef4444", "#f59e0b", "#8b5cf6", "#3b82f6"]
+    cmap_11 = matplotlib.colormaps["tab20"].resampled(len(CLASS_LABELS))
 
-    for i, cname in CLASS_LABELS.items():
+    for i, cname in SHORT_CLASS_LABELS.items():
         fpr, tpr, _ = roc_curve(y_bin[:, i], probs_dl[:, i])
         roc_auc_val = auc(fpr, tpr)
-        ax.plot(fpr, tpr, color=colors[i], lw=2.2, label=f"{cname} (AUC = {roc_auc_val:.4f})")
+        ax.plot(fpr, tpr, color=cmap_11(i), lw=2.0, label=f"{cname} (AUC = {roc_auc_val:.4f})")
 
     ax.plot([0, 1], [0, 1], "k--", lw=1.2, label="Random Guess (AUC = 0.5000)")
     ax.set_xlim([-0.02, 1.0])
     ax.set_ylim([0.0, 1.03])
     ax.set_xlabel("False Positive Rate (FPR)")
     ax.set_ylabel("True Positive Rate (TPR)")
-    ax.set_title(f"Multi-Class ROC Curves — {best_dl}", fontsize=13, fontweight="bold")
-    ax.legend(loc="lower right", frameon=True, fontsize=9)
+    ax.set_title(f"Multi-Class ROC Curves (11 Lớp AES) — {best_dl}", fontsize=13, fontweight="bold")
+    ax.legend(loc="lower right", frameon=True, fontsize=8)
     fig.tight_layout()
     p3 = charts_dir / "3_roc_curves_multiclass.png"
     fig.savefig(p3)
@@ -487,33 +493,36 @@ def _generate_all_charts(
     chart_paths["dl_training_curves"] = str(p4)
 
     # -------------------------------------------------------------------------
-    # Chart 5: Cryptographic Feature Importance & TVLA Timing Leakage Analysis
+    # Chart 5: Feature Importance & Side-Channel TVLA Timing Analysis
     # -------------------------------------------------------------------------
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.5), dpi=140)
+    fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.8), dpi=140)
 
     importances = rf_model.feature_importances_
-    sorted_idx = np.argsort(importances)[-12:]
+    sorted_idx = np.argsort(importances)[-14:]
     axes[0].barh(
         [FEATURE_NAMES[i] for i in sorted_idx],
         importances[sorted_idx],
         color="#0ea5e9",
         edgecolor="#0369a1",
     )
-    axes[0].set_title("Top 12 Đặc Trưng Mật Mã Quan Trọng Nhất (Random Forest)", fontweight="bold")
+    axes[0].set_title("Top 14 Đặc Trưng Mật Mã Quan Trọng Nhất (Random Forest)", fontweight="bold")
     axes[0].set_xlabel("Feature Importance Score")
 
-    # Right subplot: TVLA Welch's t-statistic distribution across classes
     tvla_col_idx = FEATURE_NAMES.index("tvla_welch_t_stat")
-    for cid, cname in enumerate(SHORT_CLASS_NAMES):
-        vals = X_tab_raw[y_raw == cid, tvla_col_idx]
-        sns.kdeplot(vals, ax=axes[1], fill=True, alpha=0.25, linewidth=2, label=cname)
+    vals_sec = X_tab_raw[y_raw == 0, tvla_col_idx]
+    vals_timing = X_tab_raw[y_raw == 5, tvla_col_idx]
+    vals_other = X_tab_raw[(y_raw != 0) & (y_raw != 5), tvla_col_idx]
+
+    sns.kdeplot(vals_sec, ax=axes[1], fill=True, alpha=0.3, lw=2, color="#10b981", label="Class 0: Secure AES-GCM (PASS)")
+    sns.kdeplot(vals_other, ax=axes[1], fill=True, alpha=0.25, lw=2, color="#3b82f6", label="Classes 1..4, 6..10: Non-Timing Vulns")
+    sns.kdeplot(vals_timing, ax=axes[1], fill=True, alpha=0.35, lw=2.2, color="#ef4444", label="Class 5: CBC Timing Oracle (Lucky13)")
 
     axes[1].axvline(4.5, color="#dc2626", linestyle="--", lw=2.2, label="Ngưỡng Rò Rỉ TVLA (|t| = 4.5)")
-    axes[1].set_title("Phân Phối Kiểm Định Kênh Kề Thời Gian TVLA (Welch's |t|-test)", fontweight="bold")
+    axes[1].set_title("Kiểm Định Kênh Kề Thời Gian TVLA (Welch's |t|-test)", fontweight="bold")
     axes[1].set_xlabel("Welch's |t|-statistic")
     axes[1].set_ylabel("Mật độ (Density)")
     axes[1].set_xlim(0, 25)
-    axes[1].legend(fontsize=8)
+    axes[1].legend(fontsize=8.5)
 
     fig.tight_layout()
     p5 = charts_dir / "5_feature_importance_and_tvla.png"
@@ -525,11 +534,11 @@ def _generate_all_charts(
 
 
 # =============================================================================
-# Unified Track A Inference Engine (Used by Track B & GUI)
+# Unified Track A Inference Engine (Used by Track B Pentest & Streamlit UI)
 # =============================================================================
 
 class TrackAInferenceEngine:
-    """Loads all trained ML and DL models from Track A and performs ensemble + per-model inference."""
+    """Loads all 6 trained ML & DL models from Track A and performs ensemble + per-model inference."""
 
     def __init__(self, models_dir: Path):
         self.models_dir = models_dir
@@ -551,12 +560,12 @@ class TrackAInferenceEngine:
             net.load_state_dict(dl_bundle["state_dicts"][name])
             net.eval()
 
-    def predict_telemetry(self, features_18: np.ndarray, trace_64: np.ndarray) -> Dict[str, Any]:
+    def predict_telemetry(self, features_vec: np.ndarray, trace_64: np.ndarray) -> Dict[str, Any]:
         """
-        Run a single session's 18-feature vector and 64-point trace through all 6 ML & DL models.
-        Returns detailed per-model predictions and consensus vulnerability classification.
+        Run a session's 22-feature vector and 64-point trace through all 6 ML & DL models.
+        Returns detailed per-model predictions, PASS/FAIL pentest status, and consensus class.
         """
-        x_tab_raw = features_18.reshape(1, -1).astype(np.float32)
+        x_tab_raw = features_vec.reshape(1, -1).astype(np.float32)
         x_tab_scaled = self.scaler.transform(x_tab_raw).astype(np.float32)
         x_seq = trace_64.reshape(1, -1).astype(np.float32)
 
@@ -570,6 +579,7 @@ class TrackAInferenceEngine:
             model_votes[name] = {
                 "predicted_class_id": pred_id,
                 "predicted_class_name": CLASS_LABELS[pred_id],
+                "verdict": "PASS" if pred_id == 0 else "FAIL",
                 "confidence": round(float(probs[pred_id]), 4),
                 "probabilities": {CLASS_LABELS[i]: round(float(probs[i]), 4) for i in range(len(probs))},
             }
@@ -585,6 +595,7 @@ class TrackAInferenceEngine:
                 model_votes[name] = {
                     "predicted_class_id": pred_id,
                     "predicted_class_name": CLASS_LABELS[pred_id],
+                    "verdict": "PASS" if pred_id == 0 else "FAIL",
                     "confidence": round(float(probs[pred_id]), 4),
                     "probabilities": {CLASS_LABELS[i]: round(float(probs[i]), 4) for i in range(len(probs))},
                 }
@@ -592,15 +603,18 @@ class TrackAInferenceEngine:
         avg_probs = prob_accum / len(model_votes)
         consensus_id = int(np.argmax(avg_probs))
         consensus_conf = float(avg_probs[consensus_id])
+        is_vuln = bool(consensus_id != 0)
 
         return {
             "consensus_class_id": consensus_id,
             "consensus_class_name": CLASS_LABELS[consensus_id],
             "consensus_confidence": round(consensus_conf, 4),
-            "is_vulnerable": bool(consensus_id != 0),
+            "is_vulnerable": is_vuln,
+            "pentest_status": "FAIL" if is_vuln else "PASS",
+            "pass_models_count": sum(1 for v in model_votes.values() if v["predicted_class_id"] == 0),
+            "fail_models_count": sum(1 for v in model_votes.values() if v["predicted_class_id"] != 0),
             "ensemble_probabilities": {
                 CLASS_LABELS[i]: round(float(avg_probs[i]), 4) for i in range(len(avg_probs))
             },
             "model_predictions": model_votes,
         }
-
