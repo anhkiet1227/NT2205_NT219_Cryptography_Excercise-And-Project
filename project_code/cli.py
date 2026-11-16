@@ -58,7 +58,7 @@ def cmd_train(args: argparse.Namespace) -> None:
     print("\n" + "=" * 82)
     print(" [TRACK A - STEP 2] HUẤN LUYỆN & KIỂM THỬ 6 MÔ HÌNH ML / DL (11 LỚP)")
     print("=" * 82)
-    npz_path = DATA_DIR / "processed" / "aes_tls_dataset_tensors.npz"
+    npz_path = DATA_DIR / "processed" / "aes_dataset_tensors.npz"
     if not npz_path.exists():
         cmd_build_data(args)
 
@@ -80,6 +80,7 @@ def cmd_train(args: argparse.Namespace) -> None:
     print("-" * 82)
     print(f" -> Best ML Model : {summary['best_ml_model']}")
     print(f" -> Best DL Model : {summary['best_dl_model']}")
+    print(f" -> Các model đã lưu tại  : {OUTPUT_DIR / 'saved_models'}")
     print(f" -> Các biểu đồ đã xuất tại: {OUTPUT_DIR / 'charts'}")
 
 
@@ -156,7 +157,7 @@ def main() -> None:
         p.add_argument("--profile", type=str, default="all", help="Target ID cần pentest (0..13 hoặc 'all')")
         p.add_argument("--provider", type=str, default="auto", choices=["auto", "gemini", "openai", "ollama", "expert_kb"])
         p.add_argument("--api-key", type=str, default="", help="API Key cho Gemini/OpenAI (tùy chọn, ưu tiên .env)")
-        p.add_argument("--model-name", type=str, default="", help="Tên model LLM (mặc định: gemini-2.0-flash-lite)")
+        p.add_argument("--model-name", type=str, default="", help="Tên model LLM (mặc định: gemini-3.1-flash-lite)")
 
     for sub_name in ("build-data", "train", "audit", "advise", "all", "gui"):
         sp = sub.add_parser(sub_name)

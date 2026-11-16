@@ -105,7 +105,7 @@
     "mode": "AES-GCM",
     "cwe": "CWE-347",
     "cve_examples": "CVE-2020-13777 (GnuTLS), Wycheproof TagSizeTooSmall / ModifiedTag",
-    "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits for TLS)",
+    "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits)",
     "cvss_score": 8.2,
     "severity": "HIGH",
     "math_mechanism": "Cắt Tag xác thực xuống t ∈ {16, 32} bit cho phép giả mạo gói tin với xác suất 2^{-t} và thực hiện Key-Recovery qua Tag Forgery.",

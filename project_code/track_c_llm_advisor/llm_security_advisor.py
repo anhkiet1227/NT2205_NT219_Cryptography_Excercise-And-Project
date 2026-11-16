@@ -18,10 +18,10 @@ PROJECT_CODE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_ENV_PATH = PROJECT_CODE_DIR / ".env"
 
 LIGHTWEIGHT_GEMINI_MODELS: List[str] = [
-    "gemini-2.0-flash-lite",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
-    "gemini-1.5-flash",
+    "gemini-3.1-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-flash-latest",
+    "gemini-2.5-flash",
 ]
 
 
@@ -60,7 +60,7 @@ def load_env_config(env_path: Optional[Path] = None) -> Dict[str, str]:
     gemini_model = (
         os.environ.get("GEMINI_MODEL", "").strip()
         or parsed.get("GEMINI_MODEL", "").strip()
-        or "gemini-2.0-flash-lite"
+        or "gemini-3.1-flash-lite"
     )
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip() or parsed.get("OPENAI_API_KEY", "").strip()
 
@@ -73,11 +73,11 @@ def load_env_config(env_path: Optional[Path] = None) -> Dict[str, str]:
     }
 
 
-def save_env_config(api_key: str, model_name: str = "gemini-2.0-flash-lite", env_path: Optional[Path] = None) -> Path:
+def save_env_config(api_key: str, model_name: str = "gemini-3.1-flash-lite", env_path: Optional[Path] = None) -> Path:
     """Save or update Google AI Studio API key & light model name into `project_code/.env`."""
     path = env_path or DEFAULT_ENV_PATH
     clean_key = api_key.strip()
-    clean_model = model_name.strip() or "gemini-2.0-flash-lite"
+    clean_model = model_name.strip() or "gemini-3.1-flash-lite"
 
     content = (
         "# Google AI Studio (Gemini API) configuration for Track C LLM Security Advisor\n"
@@ -166,7 +166,7 @@ def generate_vulnerability_advisory(
 
     gemini_key = api_key.strip() or env_cfg.get("GEMINI_API_KEY", "").strip()
     openai_key = api_key.strip() or env_cfg.get("OPENAI_API_KEY", "").strip()
-    preferred_gemini_model = model_name.strip() or env_cfg.get("GEMINI_MODEL", "gemini-2.0-flash-lite")
+    preferred_gemini_model = model_name.strip() or env_cfg.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
 
     if provider in ("gemini", "auto") and gemini_key:
         candidates = [preferred_gemini_model] + [
@@ -182,16 +182,22 @@ def generate_vulnerability_advisory(
                     headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
                     json={
                         "contents": [{"parts": [{"text": prompt}]}],
-                        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1400},
+                        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4096},
                     },
-                    timeout=30,
+                    timeout=35,
                 )
-                if resp.status_code == 404:
-                    last_err = f"Model {m_name} không khả dụng (HTTP 404)"
+                if resp.status_code in (404, 429, 503):
+                    last_err = f"Model {m_name} tạm không khả dụng (HTTP {resp.status_code})"
                     continue
                 resp.raise_for_status()
                 data = resp.json()
-                advisory_md = data["candidates"][0]["content"]["parts"][0]["text"]
+                cand = data["candidates"][0]
+                parts = cand.get("content", {}).get("parts", [])
+                text = "\n".join(p.get("text", "") for p in parts if not p.get("thought") and p.get("text")).strip()
+                if not text or (cand.get("finishReason") == "MAX_TOKENS" and len(text) < 400):
+                    last_err = f"Model {m_name} trả về nội dung chưa hoàn chỉnh ({cand.get('finishReason')})"
+                    continue
+                advisory_md = text
                 used_engine = f"Google AI Studio ({m_name})"
                 break
             except Exception as exc:
@@ -338,7 +344,7 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
             f"from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n\n"
             f"def encrypt_db_field_secure(dek_32b: bytes, value: bytes, row_id: str) -> bytes:\n"
             f"    nonce = os.urandom(12)\n"
-            f"    ct = AESGCM(dek_32b).encrypt(nonce, value, aad=f'row:{row_id}'.encode())\n"
+            f"    ct = AESGCM(dek_32b).encrypt(nonce, value, aad=f'row:{{row_id}}'.encode())\n"
             f"    return nonce + ct\n"
             f"```\n"
         )

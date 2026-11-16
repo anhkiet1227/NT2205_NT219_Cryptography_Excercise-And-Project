@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-11-16T23:57:17",
-  "endpoint": "127.0.0.1:63528",
+  "timestamp": "2026-11-17T00:46:41",
+  "endpoint": "127.0.0.1:58911",
   "server_profile": {
     "target_id": 11,
     "profile_id": 11,
@@ -18,14 +18,14 @@
     "code_snippet": "# [FAIL - VULN-08] Truncating GCM 128-bit tag to 16 bits to save token space\nfull_ct = AESGCM(drm_key).encrypt(nonce, license_blob, aad=b'DRM')\nshort_tag = full_ct[-16:-14]  # Only 16 bits! Forgeable in ~2^16 attempts"
   },
   "telemetry_features": {
-    "ciphertext_shannon_entropy": 7.9567,
-    "ciphertext_chi_square": 255.1752,
+    "ciphertext_shannon_entropy": 7.9566,
+    "ciphertext_chi_square": 259.177,
     "ecb_block_collision_rate": 0.0,
-    "iv_entropy": 7.0313,
+    "iv_entropy": 7.1701,
     "iv_uniqueness_ratio": 1.0,
-    "iv_sequential_autocorr": 0.0729,
-    "iv_hamming_dist_mean": 0.5165,
-    "iv_zero_byte_ratio": 0.0046,
+    "iv_sequential_autocorr": 0.1358,
+    "iv_hamming_dist_mean": 0.511,
+    "iv_zero_byte_ratio": 0.0139,
     "timing_mean_us": 122.3373,
     "timing_std_us": 4.6953,
     "timing_skewness": -0.2246,
@@ -33,7 +33,7 @@
     "tvla_welch_t_stat": 1.3578,
     "padding_error_timing_delta_us": 1.8434,
     "padding_oracle_error_leak_rate": 0.02,
-    "keystream_xor_leak_score": 0.0051,
+    "keystream_xor_leak_score": 0.0101,
     "auth_tag_bit_length_norm": 0.125,
     "tag_forgery_acceptance_rate": 0.68,
     "key_derivation_entropy_score": 0.96,
@@ -59,14 +59,14 @@
     {
       "check_id": "PT-03",
       "name": "IV/Nonce Uniqueness & Non-Zero Check",
-      "metric": "Unique 100.0%, Zero 0.5%",
+      "metric": "Unique 100.0%, Zero 1.4%",
       "threshold": "Unique >= 95%, Zero < 50%",
       "status": "PASS"
     },
     {
       "check_id": "PT-04",
       "name": "IV Predictability / Sequential Counter Test",
-      "metric": "Autocorr 0.073, HD 0.516",
+      "metric": "Autocorr 0.136, HD 0.511",
       "threshold": "Autocorr < 0.65 & HD > 0.25",
       "status": "PASS"
     },
@@ -87,7 +87,7 @@
     {
       "check_id": "PT-07",
       "name": "Keystream XOR Reuse (GCM Nonce / CTR Reset)",
-      "metric": "0.005",
+      "metric": "0.010",
       "threshold": "<= 0.45",
       "status": "PASS"
     },
@@ -112,42 +112,42 @@
   "track_a_detection": {
     "consensus_class_id": 8,
     "consensus_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
-    "consensus_confidence": 0.989,
+    "consensus_confidence": 0.981,
     "is_vulnerable": true,
     "pentest_status": "FAIL",
     "pass_models_count": 0,
     "fail_models_count": 6,
     "ensemble_probabilities": {
-      "SECURE_AES_GCM_BASELINE": 0.0019,
-      "VULN_01_AES_ECB_PATTERN_LEAK": 0.0006,
+      "SECURE_AES_GCM_BASELINE": 0.0013,
+      "VULN_01_AES_ECB_PATTERN_LEAK": 0.0005,
       "VULN_02_CBC_STATIC_ZERO_IV": 0.0007,
       "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0005,
-      "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0007,
-      "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0007,
+      "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0052,
+      "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0014,
       "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0006,
-      "VULN_07_CTR_KEYSTREAM_REUSE": 0.0007,
-      "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.989,
-      "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0006,
-      "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.004
+      "VULN_07_CTR_KEYSTREAM_REUSE": 0.0006,
+      "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.981,
+      "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0018,
+      "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0062
     },
     "model_predictions": {
       "ML_RandomForest": {
         "predicted_class_id": 8,
         "predicted_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
         "verdict": "FAIL",
-        "confidence": 0.992,
+        "confidence": 0.9424,
         "probabilities": {
-          "SECURE_AES_GCM_BASELINE": 0.008,
+          "SECURE_AES_GCM_BASELINE": 0.0045,
           "VULN_01_AES_ECB_PATTERN_LEAK": 0.0,
           "VULN_02_CBC_STATIC_ZERO_IV": 0.0,
           "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0,
-          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0273,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0045,
           "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0,
           "VULN_07_CTR_KEYSTREAM_REUSE": 0.0,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.992,
-          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9424,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0076,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0136
         }
       },
       "ML_HistGradientBoosting": {
@@ -198,7 +198,7 @@
           "VULN_01_AES_ECB_PATTERN_LEAK": 0.001,
           "VULN_02_CBC_STATIC_ZERO_IV": 0.0012,
           "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0012,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0012,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0011,
           "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.001,
           "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0011,
           "VULN_07_CTR_KEYSTREAM_REUSE": 0.001,
@@ -211,38 +211,38 @@
         "predicted_class_id": 8,
         "predicted_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
         "verdict": "FAIL",
-        "confidence": 0.9878,
+        "confidence": 0.9888,
         "probabilities": {
           "SECURE_AES_GCM_BASELINE": 0.0009,
-          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0011,
-          "VULN_02_CBC_STATIC_ZERO_IV": 0.0012,
-          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.001,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0009,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.001,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0011,
           "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0017,
-          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0012,
-          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0014,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.001,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0012,
           "VULN_07_CTR_KEYSTREAM_REUSE": 0.0013,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9878,
-          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0011,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0014
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9888,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.001,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0012
         }
       },
       "DL_CryptoBiLSTM": {
         "predicted_class_id": 8,
         "predicted_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
         "verdict": "FAIL",
-        "confidence": 0.9842,
+        "confidence": 0.9851,
         "probabilities": {
           "SECURE_AES_GCM_BASELINE": 0.0012,
-          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0013,
-          "VULN_02_CBC_STATIC_ZERO_IV": 0.002,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0014,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.0018,
           "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0009,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0014,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0013,
           "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0018,
-          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0014,
-          "VULN_07_CTR_KEYSTREAM_REUSE": 0.0017,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9842,
-          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0016,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0024
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0013,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 0.0016,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9851,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0015,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0022
         }
       }
     }
@@ -256,7 +256,7 @@
     "mode": "AES-GCM",
     "cwe": "CWE-347",
     "cve_examples": "CVE-2020-13777 (GnuTLS), Wycheproof TagSizeTooSmall / ModifiedTag",
-    "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits for TLS)",
+    "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits)",
     "cvss_score": 8.2,
     "severity": "HIGH",
     "math_mechanism": "Cắt Tag xác thực xuống t ∈ {16, 32} bit cho phép giả mạo gói tin với xác suất 2^{-t} và thực hiện Key-Recovery qua Tag Forgery.",

@@ -58,11 +58,12 @@ def render_header() -> None:
                     padding: 1.25rem 1.6rem; border-radius: 12px; color: white; margin-bottom: 1.1rem;
                     box-shadow: 0 4px 14px rgba(15,23,42,0.18);">
             <h2 style="margin:0; color:white;">🛡️ Hệ Thống Phân Tích & Pentest Lỗ Hổng Triển Khai AES (3-Track AI Platform)</h2>
-            <p style="margin:0.4rem 0 0 0; opacity:0.93; font-size:0.96rem;">
-                <b>NT2205 / NT219 — Cryptography Exercise and Project</b><br/>
-                <b>Track A:</b> Dataset Google Wycheproof & Huấn luyện/Kiểm thử 6 Model ML/DL trên 10 Lỗ Hổng AES Phổ Biến (+1 Baseline PASS) &nbsp;|&nbsp;
-                <b>Track B:</b> Ứng dụng Model vào Pentest 14 Hệ Thống Đa Ngữ Cảnh (PASS / FAIL) &nbsp;|&nbsp;
-                <b>Track C:</b> LLM Security Advisor (Google AI Studio <code>.env</code>)
+            <p style="margin:0.4rem 0 0 0; opacity:0.94; font-size:0.95rem;">
+                <b>Đồ án Môn học Mật mã học (NT2205 / NT219)</b> — Học viên: <b>Võ Anh Kiệt (MSHV: 26848109)</b> |
+                <b>Trường ĐH Công nghệ Thông tin — ĐHQG-HCM (UIT - VNUHCM)</b><br/>
+                <b>Track A:</b> Dataset Google Wycheproof &amp; 6 Model ML/DL trên 10 Lỗ Hổng AES Phổ Biến (+1 PASS) &nbsp;|&nbsp;
+                <b>Track B:</b> Pentest 14 Hệ Thống Đa Ngữ Cảnh (PASS / FAIL) &nbsp;|&nbsp;
+                <b>Track C:</b> LLM Advisor (Google AI Studio <code>.env</code>)
             </p>
         </div>
         """,
@@ -89,7 +90,7 @@ def render_sidebar() -> Dict[str, str]:
     with st.sidebar:
         st.header("⚙️ Bảng Trạng Thái Pipeline")
 
-        has_data = (PROC_DIR / "aes_tls_dataset_tensors.npz").exists()
+        has_data = (PROC_DIR / "aes_dataset_tensors.npz").exists()
         has_models = (MODELS_DIR / "ml_models.joblib").exists() and (MODELS_DIR / "dl_models.pt").exists()
         has_audit = (REPORTS_DIR / "latest_audit_report.json").exists()
         has_key = bool(env_cfg.get("GEMINI_API_KEY", "").strip())
@@ -112,13 +113,13 @@ def render_sidebar() -> Dict[str, str]:
             type="password",
             help="Dán API Key từ Google AI Studio (https://aistudio.google.com/apikey).",
         )
-        current_model = env_cfg.get("GEMINI_MODEL", "gemini-2.0-flash-lite")
-        model_opts = LIGHTWEIGHT_GEMINI_MODELS if current_model in LIGHTWEIGHT_GEMINI_MODELS else [current_model] + LIGHTWEIGHT_GEMINI_MODELS
+        current_model = env_cfg.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
+        model_opts = LIGHTWEIGHT_GEMINI_MODELS
         model_sel = st.selectbox(
             "Model nhẹ & tiết kiệm chi phí",
             model_opts,
-            index=0,
-            help="Khuyên dùng gemini-2.0-flash-lite hoặc gemini-2.5-flash-lite cho mô phỏng nhanh và rẻ.",
+            index=model_opts.index(current_model) if current_model in model_opts else 0,
+            help="Khuyên dùng gemini-3.1-flash-lite hoặc gemini-flash-lite-latest cho mô phỏng nhanh và rẻ.",
         )
         if st.button("💾 Lưu cấu hình vào .env", width="stretch"):
             saved_path = save_env_config(key_input, model_sel)
@@ -195,7 +196,7 @@ def render_track_a_data_tab() -> None:
     st.dataframe(pd.DataFrame(catalog_rows), width="stretch", hide_index=True, height=420)
 
     meta = _load_json_if_exists(PROC_DIR / "dataset_metadata.json")
-    csv_path = PROC_DIR / "aes_tls_vulnerability_dataset.csv"
+    csv_path = PROC_DIR / "aes_vulnerability_dataset.csv"
     if not meta or not csv_path.exists():
         st.warning("⚠️ Chưa có Dataset trong `project_code/data/processed/`. Hãy bấm nút tạo Dataset ở trên.")
         return
@@ -255,7 +256,7 @@ def render_track_a_models_tab() -> None:
         st.write("")
         st.write("")
         if st.button("🔥 Train & Test 6 Mô Hình Track A", type="primary", width="stretch"):
-            if not (PROC_DIR / "aes_tls_dataset_tensors.npz").exists():
+            if not (PROC_DIR / "aes_dataset_tensors.npz").exists():
                 st.warning("Chưa có Dataset, đang tự động xây dựng Dataset trước...")
                 build_full_dataset(DATA_DIR, samples_per_class=400, seed=42)
             log_box = st.empty()
@@ -354,6 +355,20 @@ def render_track_a_models_tab() -> None:
         st.image(str(cpath), width="stretch")
     else:
         st.info("Chưa có ảnh biểu đồ này. Hãy chạy huấn luyện lại Track A.")
+
+    saved_files = sorted(MODELS_DIR.glob("*"))
+    if saved_files:
+        with st.expander("💾 Danh Sách Trọng Số Mô Hình Đã Lưu Trong `outputs/saved_models/`", expanded=False):
+            file_rows = [
+                {
+                    "Tên File": p.name,
+                    "Dung Lượng (KB)": round(p.stat().st_size / 1024, 1),
+                    "Đường Dẫn": str(p),
+                }
+                for p in saved_files
+                if p.is_file()
+            ]
+            st.dataframe(pd.DataFrame(file_rows), width="stretch", hide_index=True)
 
 
 def _display_pentest_report(report: Dict[str, Any]) -> None:
@@ -569,7 +584,7 @@ def render_track_c_tab(env_cfg: Dict[str, str]) -> None:
         "Sau khi **Track B** hoàn tất Pentest, **Track C** đọc báo cáo telemetry và chẩn đoán từ Track A:  \n"
         "- Nếu kết quả là **PASS**: Xác nhận hệ thống an toàn và đề xuất các nguyên tắc duy trì bảo mật.  \n"
         "- Nếu kết quả là **FAIL**: Giải thích nguyên nhân toán học, chỉ số vi phạm và sinh hướng dẫn + bản vá code chi tiết.  \n"
-        "Hỗ trợ gọi **Google AI Studio** qua file `.env` (chạy model nhẹ & rẻ như `gemini-2.0-flash-lite`) hoặc **Built-in Expert Engine** khi offline."
+        "Hỗ trợ gọi **Google AI Studio** qua file `.env` (chạy model nhẹ & rẻ như `gemini-3.1-flash-lite`) hoặc **Built-in Expert Engine** khi offline."
     )
 
     latest_rep = st.session_state.get("latest_audit_report") or _load_json_if_exists(
@@ -600,9 +615,13 @@ def render_track_c_tab(env_cfg: Dict[str, str]) -> None:
             help="`auto`: tự dùng GEMINI_API_KEY từ `.env` nếu có, ngược lại dùng Built-in Expert Engine.",
         )
     with c_mod:
-        default_gem = env_cfg.get("GEMINI_MODEL", "gemini-2.0-flash-lite")
-        model_opts = LIGHTWEIGHT_GEMINI_MODELS if default_gem in LIGHTWEIGHT_GEMINI_MODELS else [default_gem] + LIGHTWEIGHT_GEMINI_MODELS
-        selected_model = st.selectbox("Model Google AI Studio (nhẹ & rẻ)", model_opts, index=0)
+        default_gem = env_cfg.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
+        model_opts = LIGHTWEIGHT_GEMINI_MODELS
+        selected_model = st.selectbox(
+            "Model Google AI Studio (nhẹ & rẻ)",
+            model_opts,
+            index=model_opts.index(default_gem) if default_gem in model_opts else 0,
+        )
     with c_go:
         st.write("")
         st.write("")

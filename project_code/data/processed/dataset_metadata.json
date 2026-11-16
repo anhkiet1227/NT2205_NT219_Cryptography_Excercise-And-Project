@@ -19,7 +19,7 @@
     "10": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP"
   },
   "class_descriptions": {
-    "0": "PASS (An toàn): AES-256-GCM chuẩn TLS 1.3 (96-bit CSPRNG Nonce, 128-bit Tag, Constant-Time, PBKDF2/HKDF)",
+    "0": "PASS (An toàn): AES-256-GCM chuẩn NIST SP 800-38D (96-bit CSPRNG Nonce, 128-bit Tag, Constant-Time, PBKDF2/HKDF)",
     "1": "Lỗ hổng #1: AES-ECB Electronic Codebook Pattern Leakage (CWE-327 — Lộ mẫu khối 16-byte trùng lặp)",
     "2": "Lỗ hổng #2: AES-CBC Static / Hardcoded / All-Zero IV (CWE-329 / CWE-1204 — Dùng lại IV cố định hoặc toàn 0)",
     "3": "Lỗ hổng #3: AES-CBC Predictable Sequential Counter IV (CWE-329 / BEAST CVE-2011-3389 — IV dự đoán được)",
@@ -138,7 +138,7 @@
       "mode": "AES-GCM",
       "cwe": "CWE-347",
       "cve_examples": "CVE-2020-13777 (GnuTLS), Wycheproof TagSizeTooSmall / ModifiedTag",
-      "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits for TLS)",
+      "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits)",
       "cvss_score": 8.2,
       "severity": "HIGH",
       "math_mechanism": "Cắt Tag xác thực xuống t ∈ {16, 32} bit cho phép giả mạo gói tin với xác suất 2^{-t} và thực hiện Key-Recovery qua Tag Forgery.",
@@ -216,7 +216,7 @@
     "acceptable_vectors": 0,
     "valid_vectors": 928
   },
-  "csv_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\data\\processed\\aes_tls_vulnerability_dataset.csv",
-  "npz_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\data\\processed\\aes_tls_dataset_tensors.npz",
+  "csv_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\data\\processed\\aes_vulnerability_dataset.csv",
+  "npz_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\data\\processed\\aes_dataset_tensors.npz",
   "catalog_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\data\\processed\\aes_10_vulnerabilities_catalog.json"
 }

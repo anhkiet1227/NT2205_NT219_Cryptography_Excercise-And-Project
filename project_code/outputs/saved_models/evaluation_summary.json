@@ -218,7 +218,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 0.447,
+      "train_time_sec": 0.603,
       "type": "Machine Learning"
     },
     "ML_HistGradientBoosting": {
@@ -429,7 +429,7 @@
           "f1": 0.9917
         }
       },
-      "train_time_sec": 1.696,
+      "train_time_sec": 2.232,
       "type": "Machine Learning"
     },
     "ML_SVM_RBF": {
@@ -640,7 +640,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 0.273,
+      "train_time_sec": 0.318,
       "type": "Machine Learning"
     },
     "DL_CryptoMLP": {
@@ -851,7 +851,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 3.943,
+      "train_time_sec": 15.148,
       "type": "Deep Learning"
     },
     "DL_Crypto1DCNN": {
@@ -1062,7 +1062,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 8.954,
+      "train_time_sec": 154.415,
       "type": "Deep Learning"
     },
     "DL_CryptoBiLSTM": {
@@ -1273,14 +1273,14 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 16.944,
+      "train_time_sec": 16.704,
       "type": "Deep Learning"
     }
   },
   "dl_histories": {
     "DL_CryptoMLP": {
       "train_loss": [
-        0.7187,
+        0.7188,
         0.1805,
         0.1563,
         0.1491,
@@ -1333,7 +1333,7 @@
       ],
       "train_acc": [
         0.9344,
-        0.999,
+        0.9994,
         1.0,
         1.0,
         1.0,
@@ -1386,59 +1386,59 @@
     },
     "DL_Crypto1DCNN": {
       "train_loss": [
-        0.4202,
-        0.1469,
-        0.1441,
-        0.1421,
+        0.4201,
+        0.1468,
+        0.144,
+        0.142,
         0.1416,
         0.1454,
-        0.1418,
-        0.1408,
-        0.1415,
+        0.1417,
+        0.1407,
+        0.1412,
         0.1441,
         0.1434,
-        0.1401,
+        0.1402,
         0.1395,
         0.1398,
-        0.1409,
+        0.1411,
         0.1404,
-        0.1393,
-        0.1391,
-        0.1389,
+        0.1394,
+        0.139,
+        0.139,
         0.1387,
         0.1386,
-        0.1385,
+        0.1384,
         0.1382,
-        0.1385
+        0.1386
       ],
       "val_loss": [
         0.144,
-        0.1372,
+        0.1371,
         0.1365,
         0.1356,
-        0.136,
+        0.1359,
         0.1364,
         0.135,
-        0.1356,
-        0.1361,
-        0.1373,
-        0.1358,
+        0.1354,
+        0.1363,
+        0.1371,
+        0.1359,
         0.1347,
-        0.1346,
-        0.1349,
+        0.1347,
         0.1351,
-        0.1346,
-        0.1343,
+        0.1351,
+        0.1347,
+        0.1344,
         0.1345,
-        0.1346,
+        0.1345,
         0.1343,
-        0.1343,
+        0.1344,
         0.1342,
         0.1346,
         0.1343
       ],
       "train_acc": [
-        0.95,
+        0.9503,
         1.0,
         1.0,
         1.0,
@@ -1502,11 +1502,11 @@
         0.1412,
         0.1411,
         0.1404,
-        0.1409,
+        0.141,
         0.1403,
         0.1392,
         0.1399,
-        0.1399,
+        0.14,
         0.139,
         0.1389,
         0.1382,
@@ -1538,7 +1538,7 @@
         0.1343,
         0.1346,
         0.1344,
-        0.1345,
+        0.1346,
         0.1343,
         0.1343,
         0.1343
@@ -1600,67 +1600,67 @@
   "feature_importance_ranking": [
     [
       "auth_tag_bit_length_norm",
-      0.1691
+      0.1681
     ],
     [
       "ciphertext_malleability_score",
-      0.111
+      0.1119
     ],
     [
       "iv_entropy",
-      0.0775
+      0.0783
     ],
     [
       "aead_mode_flag",
-      0.0654
+      0.0651
     ],
     [
       "wycheproof_anomaly_score",
-      0.0645
+      0.0649
     ],
     [
       "key_derivation_entropy_score",
-      0.0597
+      0.0601
     ],
     [
       "padding_oracle_error_leak_rate",
-      0.0518
+      0.0519
     ],
     [
       "tag_forgery_acceptance_rate",
-      0.0514
+      0.0518
     ],
     [
       "iv_hamming_dist_mean",
-      0.0494
+      0.0486
     ],
     [
       "iv_uniqueness_ratio",
-      0.0358
+      0.0365
     ],
     [
       "ciphertext_chi_square",
-      0.0345
+      0.0354
     ],
     [
       "tvla_welch_t_stat",
-      0.0328
+      0.0323
     ],
     [
       "padding_error_timing_delta_us",
-      0.0297
+      0.0296
     ],
     [
       "iv_sequential_autocorr",
-      0.0293
+      0.0294
     ],
     [
       "ciphertext_shannon_entropy",
-      0.029
+      0.0291
     ],
     [
       "iv_zero_byte_ratio",
-      0.0282
+      0.0276
     ],
     [
       "keystream_xor_leak_score",
@@ -1672,7 +1672,7 @@
     ],
     [
       "timing_std_us",
-      0.018
+      0.0167
     ],
     [
       "timing_p95_p05_spread_us",
@@ -1684,9 +1684,20 @@
     ],
     [
       "timing_skewness",
-      0.001
+      0.0011
     ]
   ],
+  "saved_model_files": {
+    "feature_scaler": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\feature_scaler.joblib",
+    "ML_RandomForest": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\ML_RandomForest.joblib",
+    "ML_HistGradientBoosting": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\ML_HistGradientBoosting.joblib",
+    "ML_SVM_RBF": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\ML_SVM_RBF.joblib",
+    "ml_models_bundle": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\ml_models.joblib",
+    "DL_CryptoMLP": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\DL_CryptoMLP.pt",
+    "DL_Crypto1DCNN": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\DL_Crypto1DCNN.pt",
+    "DL_CryptoBiLSTM": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\DL_CryptoBiLSTM.pt",
+    "dl_models_bundle": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\dl_models.pt"
+  },
   "chart_paths": {
     "model_comparison": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\1_model_comparison_bar.png",
     "confusion_matrices": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\2_confusion_matrices.png",

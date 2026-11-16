@@ -58,7 +58,7 @@ def train_and_evaluate_all(
     np.random.seed(seed)
     torch.manual_seed(seed)
 
-    npz_path = data_dir / "processed" / "aes_tls_dataset_tensors.npz"
+    npz_path = data_dir / "processed" / "aes_dataset_tensors.npz"
     if not npz_path.exists():
         raise FileNotFoundError(f"Chưa tìm thấy dataset tại {npz_path}. Hãy chạy build-data trước.")
 
@@ -131,7 +131,20 @@ def train_and_evaluate_all(
             f"Macro-F1={metrics['macro_f1']*100:.2f}%, ROC-AUC={metrics['roc_auc']:.4f} ({elapsed:.2f}s)"
         )
 
-    joblib.dump({"scaler": scaler, "models": trained_ml_models}, models_dir / "ml_models.joblib")
+    saved_model_files: Dict[str, str] = {}
+    scaler_path = models_dir / "feature_scaler.joblib"
+    joblib.dump(scaler, scaler_path)
+    saved_model_files["feature_scaler"] = str(scaler_path)
+
+    for mname, clf in trained_ml_models.items():
+        mpath = models_dir / f"{mname}.joblib"
+        joblib.dump(clf, mpath)
+        saved_model_files[mname] = str(mpath)
+        log_fn(f"  [Saved ML] {mpath}")
+
+    ml_bundle_path = models_dir / "ml_models.joblib"
+    joblib.dump({"scaler": scaler, "models": trained_ml_models}, ml_bundle_path)
+    saved_model_files["ml_models_bundle"] = str(ml_bundle_path)
 
     # =========================================================================
     # 2. Train Deep Learning Models (PyTorch)
@@ -253,6 +266,22 @@ def train_and_evaluate_all(
             f"Macro-F1={metrics['macro_f1']*100:.2f}%, ROC-AUC={metrics['roc_auc']:.4f} ({elapsed:.2f}s)"
         )
 
+    for dname, sdict in dl_state_dicts.items():
+        dpath = models_dir / f"{dname}.pt"
+        torch.save(
+            {
+                "model_name": dname,
+                "in_features": in_features,
+                "seq_len": seq_len,
+                "num_classes": num_classes,
+                "state_dict": sdict,
+            },
+            dpath,
+        )
+        saved_model_files[dname] = str(dpath)
+        log_fn(f"  [Saved DL] {dpath}")
+
+    dl_bundle_path = models_dir / "dl_models.pt"
     torch.save(
         {
             "in_features": in_features,
@@ -260,8 +289,9 @@ def train_and_evaluate_all(
             "num_classes": num_classes,
             "state_dicts": dl_state_dicts,
         },
-        models_dir / "dl_models.pt",
+        dl_bundle_path,
     )
+    saved_model_files["dl_models_bundle"] = str(dl_bundle_path)
 
     # =========================================================================
     # 3. Generate Diagnostic & Evaluation Charts
@@ -303,6 +333,7 @@ def train_and_evaluate_all(
         "models": results,
         "dl_histories": dl_histories,
         "feature_importance_ranking": ranked_features,
+        "saved_model_files": saved_model_files,
         "chart_paths": chart_paths,
     }
     summary_path = models_dir / "evaluation_summary.json"

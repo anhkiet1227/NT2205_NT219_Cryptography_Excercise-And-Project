@@ -1,36 +1,55 @@
-# Báo Cáo Tư Vấn An Ninh Mật Mã & Khuyến Nghị Khắc Phục (Track C)
-
-- **Hệ Thống Mục Tiêu**: `Web Privilege & Role Cookie Manager` (`Web Authorization Token`)
-- **Endpoint / Môi Trường**: `127.0.0.1:63532`
-- **Giao Thức & Thuật Toán**: `Signed-less Encrypted Session Cookie` | `AES-128-CBC (Unauthenticated Ciphertext — No HMAC / No AEAD)`
-- **Kết Luận Pentest (6 Models ML/DL Track A)**: **`FAIL`** — `VULN_10_CBC_UNAUTHENTICATED_BITFLIP` (Độ tự tin: **98.10%**)
-- **Tham Chiếu Tiêu Chuẩn**: `CWE-353 / CWE-345: Unauthenticated AES-CBC Ciphertext Malleability`
-
-### Tóm Tắt Hạng Mục Kiểm Thử Pentest
-- ❌ **PT-08 — AEAD Authentication Tag Strength & Forgery**: Đo được `TagNorm 0.00, Forge 0.0%` (Ngưỡng yêu cầu: `AEAD=1, TagNorm>=0.75, Forge<=5%`)
-- ❌ **PT-09 — KDF Key Entropy & Bit-Flip Malleability**: Đo được `KDF 0.96, Malleability 0.92` (Ngưỡng yêu cầu: `KDF >= 0.70 & Malleability <= 0.25`)
+Chào bạn, với tư cách là Chuyên gia Pentest Mật mã học, tôi xin đưa ra báo cáo phân tích kỹ thuật cho hệ thống **Web Privilege & Role Cookie Manager** như sau:
 
 ---
 
-## 1. Tại Sao Pentest FAIL — Lỗ Hổng #10: Unauthenticated AES-CBC Bit-Flipping (CWE-353)
-- **Chỉ số vi phạm**: `ciphertext_malleability_score = 0.920` (ngưỡng `<= 0.25`), `aead_mode_flag = 0.0`, `auth_tag_bit_length_norm = 0.00`.
-- **Cơ chế toán học**: AES-CBC chỉ mã hóa mà không xác thực tính toàn vẹn. Trong phép giải mã $P_i = D_K(C_i) \oplus C_{i-1}$, nếu kẻ tấn công sửa $C_{i-1}' = C_{i-1} \oplus \Delta$ (hoặc sửa $IV' = IV \oplus \Delta$), khối bản rõ $P_i$ bị biến đổi chính xác thành $P_i' = P_i \oplus \Delta$ (ví dụ lật `role=user` thành `role=admn`) mà ứng dụng không phát hiện giả mạo.
+### 1. Giải thích nguyên nhân Pentest FAIL
+Hệ thống thất bại do sử dụng chế độ mã hóa **AES-CBC mà không có cơ chế xác thực (MAC/AEAD)**.
 
-## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn
-- **CVSS v3.1**: **8.0 (HIGH)** | **CWE-353 / CWE-345** | Vi phạm **NIST SP 800-38D** & **OWASP A02:2021**.
+*   **Bản chất toán học:** Trong chế độ CBC, khối văn bản rõ $P_i$ được tính bằng $P_i = D_k(C_i) \oplus C_{i-1}$. Nếu kẻ tấn công thay đổi một bit trong khối mã hóa $C_{i-1}$, bit tương ứng trong $P_i$ sẽ bị lật ngược (bit-flip) sau khi giải mã. Vì không có HMAC để kiểm tra tính toàn vẹn, hệ thống sẽ chấp nhận dữ liệu đã bị sửa đổi mà không hề hay biết.
+*   **Vi phạm chỉ số:**
+    *   **AEAD Flag (0.0):** Hệ thống thiếu hoàn toàn lớp xác thực (Authentication Tag).
+    *   **Malleability (0.92):** Chỉ số này vượt xa ngưỡng an toàn (0.25), xác nhận khả năng thao túng dữ liệu trên đường truyền là cực kỳ cao.
+    *   **Tag Length Norm (0.0):** Không có tag xác thực, dẫn đến khả năng giả mạo (Forgery) là 100% nếu kẻ tấn công hiểu cấu trúc dữ liệu.
 
-## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code
-- Bắt buộc dùng **AEAD (`AESGCM`)** để mọi hành vi sửa đổi dù chỉ 1 bit trên ciphertext/nonce/AAD đều bị từ chối với lỗi xác thực Tag.
+### 2. Đánh giá rủi ro thực tế
+*   **Kịch bản tấn công:** Kẻ tấn công có thể thay đổi giá trị `role=user` thành `role=admn` (hoặc `root`) bằng cách tính toán XOR giữa giá trị cũ và giá trị mới, sau đó áp dụng lên IV hoặc khối mã hóa trước đó.
+*   **Ánh xạ tiêu chuẩn:**
+    *   **CWE-353 / CWE-345:** Thiếu xác thực dữ liệu.
+    *   **OWASP A02:2021 (Cryptographic Failures):** Lỗi nghiêm trọng trong việc bảo vệ tính toàn vẹn của dữ liệu nhạy cảm.
+    *   **CVSS v3.1:** **9.8 (Critical)** - AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H. (Khai thác từ xa, không cần đặc quyền, ảnh hưởng toàn vẹn hệ thống).
+    *   **NIST SP 800-38A:** Khuyến cáo không sử dụng CBC cho các ứng dụng yêu cầu tính toàn vẹn mà không có cơ chế xác thực đi kèm.
+
+### 3. Hướng dẫn sửa chữa & Mã nguồn vá lỗi
+
+**Giải pháp:** Chuyển sang sử dụng **AES-GCM (Galois/Counter Mode)**. Đây là chế độ AEAD (Authenticated Encryption with Associated Data) cung cấp cả tính bảo mật và tính toàn vẹn trong một thao tác duy nhất.
+
+#### Before (Vulnerable):
+```python
+# Dễ bị tấn công Bit-Flipping
+iv = os.urandom(16)
+ct = Cipher(algorithms.AES(app_key), modes.CBC(iv)).encryptor().update(padded_role)
+```
+
+#### After (Secure):
+Sử dụng thư viện `cryptography.hazmat.primitives.ciphers.aead.AESGCM`:
 
 ```python
-# [BEFORE - FAIL CWE-353]
-# ct = Cipher(algorithms.AES(app_key), modes.CBC(iv)).encryptor().update(padded_role)
-
-# [AFTER - PASS AEAD INTEGRITY PROTECTION]
 import os
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-def seal_role_cookie(app_key_32b: bytes, role_json: bytes) -> tuple[bytes, bytes]:
-    nonce = os.urandom(12)
-    return nonce, AESGCM(app_key_32b).encrypt(nonce, role_json, aad=b'auth-cookie-v2')
+# Khởi tạo AES-GCM
+aesgcm = AESGCM(app_key) # app_key phải là 16, 24 hoặc 32 bytes
+nonce = os.urandom(12)   # GCM khuyến nghị nonce 12 bytes
+
+# Mã hóa (tự động đính kèm Authentication Tag)
+ciphertext = aesgcm.encrypt(nonce, role_data.encode(), None)
+
+# Lưu trữ: nonce + ciphertext (để giải mã cần cả hai)
+# Khi giải mã, nếu dữ liệu bị thay đổi dù chỉ 1 bit, 
+# thư viện sẽ ném ra InvalidTag exception.
 ```
+
+**Khuyến nghị bổ sung:**
+1.  **Key Management:** Đảm bảo `app_key` được quản lý qua KMS hoặc biến môi trường an toàn, không hard-code.
+2.  **Padding:** AES-GCM không yêu cầu padding thủ công (như PKCS7 trong CBC), giúp loại bỏ hoàn toàn các lỗ hổng kiểu *Padding Oracle Attack*.
+3.  **Rotation:** Thiết lập chính sách xoay vòng khóa định kỳ để giảm thiểu rủi ro nếu khóa bị lộ.

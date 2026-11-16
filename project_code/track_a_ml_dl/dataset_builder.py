@@ -4,7 +4,7 @@ Downloads official C2SP/Google Wycheproof AES test vectors from the internet
 (aes_gcm_test.json, aes_cbc_pkcs5_test.json, aes_eax_test.json, aes_ccm_test.json,
 aes_cmac_test.json) and combines them with real AES cryptographic execution and
 side-channel telemetry across 11 classes:
-  - Class 0 (PASS): SECURE_AES_GCM_BASELINE (Compliant TLS 1.3 / NIST SP 800-38D)
+  - Class 0 (PASS): SECURE_AES_GCM_BASELINE (Compliant NIST SP 800-38D / OWASP AEAD Standard)
   - Classes 1..10 (FAIL): The 10 Most Common AES Vulnerabilities in real-world deployments.
 """
 
@@ -58,7 +58,7 @@ SHORT_CLASS_LABELS: Dict[int, str] = {
 }
 
 CLASS_DESCRIPTIONS: Dict[int, str] = {
-    0: "PASS (An toàn): AES-256-GCM chuẩn TLS 1.3 (96-bit CSPRNG Nonce, 128-bit Tag, Constant-Time, PBKDF2/HKDF)",
+    0: "PASS (An toàn): AES-256-GCM chuẩn NIST SP 800-38D (96-bit CSPRNG Nonce, 128-bit Tag, Constant-Time, PBKDF2/HKDF)",
     1: "Lỗ hổng #1: AES-ECB Electronic Codebook Pattern Leakage (CWE-327 — Lộ mẫu khối 16-byte trùng lặp)",
     2: "Lỗ hổng #2: AES-CBC Static / Hardcoded / All-Zero IV (CWE-329 / CWE-1204 — Dùng lại IV cố định hoặc toàn 0)",
     3: "Lỗ hổng #3: AES-CBC Predictable Sequential Counter IV (CWE-329 / BEAST CVE-2011-3389 — IV dự đoán được)",
@@ -179,7 +179,7 @@ AES_10_VULNERABILITIES_CATALOG: List[Dict[str, Any]] = [
         "mode": "AES-GCM",
         "cwe": "CWE-347",
         "cve_examples": "CVE-2020-13777 (GnuTLS), Wycheproof TagSizeTooSmall / ModifiedTag",
-        "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits for TLS)",
+        "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits)",
         "cvss_score": 8.2,
         "severity": "HIGH",
         "math_mechanism": "Cắt Tag xác thực xuống t ∈ {16, 32} bit cho phép giả mạo gói tin với xác suất 2^{-t} và thực hiện Key-Recovery qua Tag Forgery.",
@@ -648,7 +648,7 @@ def generate_single_sample(
         aesgcm = AESGCM(key)
         for msg in payloads:
             nonce = rng.bytes(12)
-            ct = aesgcm.encrypt(nonce, msg, b"TLS13-RECORD-AAD")
+            ct = aesgcm.encrypt(nonce, msg, b"AES-GCM-SECURE-AAD")
             ciphertexts.append(ct)
             ivs.append(nonce)
         aead_flag = 1.0
@@ -745,7 +745,7 @@ def generate_single_sample(
         nonce_pool = [rng.bytes(12) for _ in range(pool_size)]
         for idx, msg in enumerate(payloads):
             nonce = nonce_pool[(idx // 2) % pool_size]
-            ct = aesgcm.encrypt(nonce, msg, b"TLS-GCM-AAD")
+            ct = aesgcm.encrypt(nonce, msg, b"AES-GCM-REUSE-AAD")
             ciphertexts.append(ct)
             ivs.append(nonce)
         aead_flag = 1.0
@@ -887,10 +887,10 @@ def build_full_dataset(
     df["label"] = y
     df["class_name"] = [CLASS_LABELS[int(lbl)] for lbl in y]
     df["is_vulnerable"] = [int(lbl != 0) for lbl in y]
-    csv_path = proc_dir / "aes_tls_vulnerability_dataset.csv"
+    csv_path = proc_dir / "aes_vulnerability_dataset.csv"
     df.to_csv(csv_path, index=False)
 
-    npz_path = proc_dir / "aes_tls_dataset_tensors.npz"
+    npz_path = proc_dir / "aes_dataset_tensors.npz"
     np.savez_compressed(
         npz_path,
         X_tab=X_tab,
