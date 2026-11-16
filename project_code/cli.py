@@ -31,7 +31,7 @@ if str(BASE_DIR) not in sys.path:
 
 from track_a_ml_dl.dataset_builder import build_full_dataset
 from track_a_ml_dl.trainer_evaluator import train_and_evaluate_all
-from project_code.track_b_pentest.pentest_aes_server_and_auditor import (
+from track_b_pentest.pentest_aes_server_and_auditor import (
     AESSystemPentestAuditor,
     PENTEST_TARGETS,
 )

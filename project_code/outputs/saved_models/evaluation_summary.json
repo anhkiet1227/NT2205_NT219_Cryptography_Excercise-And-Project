@@ -218,7 +218,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 0.536,
+      "train_time_sec": 0.447,
       "type": "Machine Learning"
     },
     "ML_HistGradientBoosting": {
@@ -429,7 +429,7 @@
           "f1": 0.9917
         }
       },
-      "train_time_sec": 1.818,
+      "train_time_sec": 1.696,
       "type": "Machine Learning"
     },
     "ML_SVM_RBF": {
@@ -640,7 +640,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 0.317,
+      "train_time_sec": 0.273,
       "type": "Machine Learning"
     },
     "DL_CryptoMLP": {
@@ -851,7 +851,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 4.345,
+      "train_time_sec": 3.943,
       "type": "Deep Learning"
     },
     "DL_Crypto1DCNN": {
@@ -1062,7 +1062,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 9.527,
+      "train_time_sec": 8.954,
       "type": "Deep Learning"
     },
     "DL_CryptoBiLSTM": {
@@ -1273,7 +1273,7 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 17.952,
+      "train_time_sec": 16.944,
       "type": "Deep Learning"
     }
   },

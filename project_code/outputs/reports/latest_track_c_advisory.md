@@ -1,45 +1,36 @@
 # Báo Cáo Tư Vấn An Ninh Mật Mã & Khuyến Nghị Khắc Phục (Track C)
 
-- **Hệ Thống Mục Tiêu**: `High-Throughput Webhook & Event Bus Encryptor` (`Event-Driven Microservices`)
-- **Endpoint / Môi Trường**: `127.0.0.1:55570`
-- **Giao Thức & Thuật Toán**: `Async Webhook Payload Encryption (AES-GCM)` | `AES-128-GCM (Worker Pool Nonce Reuse / Wrap-Around)`
-- **Kết Luận Pentest (6 Models ML/DL Track A)**: **`FAIL`** — `VULN_06_GCM_NONCE_REUSE_FORBIDDEN` (Độ tự tin: **97.52%**)
-- **Tham Chiếu Tiêu Chuẩn**: `CWE-323: Reusing a Nonce, Key Pair in AES-GCM (Forbidden Attack)`
+- **Hệ Thống Mục Tiêu**: `Web Privilege & Role Cookie Manager` (`Web Authorization Token`)
+- **Endpoint / Môi Trường**: `127.0.0.1:63532`
+- **Giao Thức & Thuật Toán**: `Signed-less Encrypted Session Cookie` | `AES-128-CBC (Unauthenticated Ciphertext — No HMAC / No AEAD)`
+- **Kết Luận Pentest (6 Models ML/DL Track A)**: **`FAIL`** — `VULN_10_CBC_UNAUTHENTICATED_BITFLIP` (Độ tự tin: **98.10%**)
+- **Tham Chiếu Tiêu Chuẩn**: `CWE-353 / CWE-345: Unauthenticated AES-CBC Ciphertext Malleability`
 
 ### Tóm Tắt Hạng Mục Kiểm Thử Pentest
-- ❌ **PT-01 — Ciphertext Uniformity (Shannon Entropy)**: Đo được `7.750 bits/byte` (Ngưỡng yêu cầu: `>= 7.85 bits/byte`)
-- ❌ **PT-02 — ECB 16-Byte Block Pattern Leakage**: Đo được `65.61%` (Ngưỡng yêu cầu: `<= 5.00%`)
-- ❌ **PT-03 — IV/Nonce Uniqueness & Non-Zero Check**: Đo được `Unique 11.1%, Zero 0.0%` (Ngưỡng yêu cầu: `Unique >= 95%, Zero < 50%`)
-- ❌ **PT-07 — Keystream XOR Reuse (GCM Nonce / CTR Reset)**: Đo được `0.471` (Ngưỡng yêu cầu: `<= 0.45`)
+- ❌ **PT-08 — AEAD Authentication Tag Strength & Forgery**: Đo được `TagNorm 0.00, Forge 0.0%` (Ngưỡng yêu cầu: `AEAD=1, TagNorm>=0.75, Forge<=5%`)
+- ❌ **PT-09 — KDF Key Entropy & Bit-Flip Malleability**: Đo được `KDF 0.96, Malleability 0.92` (Ngưỡng yêu cầu: `KDF >= 0.70 & Malleability <= 0.25`)
 
 ---
 
-## 1. Tại Sao Pentest FAIL — Lỗ Hổng #6: AES-GCM Nonce Reuse / Forbidden Attack (CWE-323)
-- **Chỉ số vi phạm**: `iv_uniqueness_ratio = 11.11%` (bắt buộc `100%`), `keystream_xor_leak_score = 0.471`.
-- **Cơ chế toán học**: Khi 2 bản tin dùng chung `(Key, Nonce)` trong AES-GCM:
-  1. **Mất bí mật**: $C_1 \oplus C_2 = P_1 \oplus P_2$ (Two-Time Pad).
-  2. **Mất toàn vẹn (Forbidden Attack)**: $T_1 \oplus T_2 = \sum (C_{1,i} \oplus C_{2,i}) \cdot H^i$ trên $GF(2^{128})$ cho phép giải tìm khóa xác thực GHASH $H$ và giả mạo bất kỳ gói tin nào.
+## 1. Tại Sao Pentest FAIL — Lỗ Hổng #10: Unauthenticated AES-CBC Bit-Flipping (CWE-353)
+- **Chỉ số vi phạm**: `ciphertext_malleability_score = 0.920` (ngưỡng `<= 0.25`), `aead_mode_flag = 0.0`, `auth_tag_bit_length_norm = 0.00`.
+- **Cơ chế toán học**: AES-CBC chỉ mã hóa mà không xác thực tính toàn vẹn. Trong phép giải mã $P_i = D_K(C_i) \oplus C_{i-1}$, nếu kẻ tấn công sửa $C_{i-1}' = C_{i-1} \oplus \Delta$ (hoặc sửa $IV' = IV \oplus \Delta$), khối bản rõ $P_i$ bị biến đổi chính xác thành $P_i' = P_i \oplus \Delta$ (ví dụ lật `role=user` thành `role=admn`) mà ứng dụng không phát hiện giả mạo.
 
 ## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn
-- **CVSS v3.1**: **9.1 (CRITICAL)** | **CWE-323** | Vi phạm **NIST SP 800-38D §8**.
+- **CVSS v3.1**: **8.0 (HIGH)** | **CWE-353 / CWE-345** | Vi phạm **NIST SP 800-38D** & **OWASP A02:2021**.
 
 ## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code
-- Sinh Nonce bằng bộ đếm 64-bit đơn điệu kết hợp Static IV (`iv_base ^ seq_num`) hoặc chuyển sang **AES-GCM-SIV (RFC 8452)** chống tái sử dụng Nonce.
+- Bắt buộc dùng **AEAD (`AESGCM`)** để mọi hành vi sửa đổi dù chỉ 1 bit trên ciphertext/nonce/AAD đều bị từ chối với lỗi xác thực Tag.
 
 ```python
-# [AFTER - PASS MONOTONIC NONCE + KEY ROTATION]
+# [BEFORE - FAIL CWE-353]
+# ct = Cipher(algorithms.AES(app_key), modes.CBC(iv)).encryptor().update(padded_role)
+
+# [AFTER - PASS AEAD INTEGRITY PROTECTION]
+import os
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-class SafeGCMSender:
-    def __init__(self, key: bytes, salt_4b: bytes):
-        self.aesgcm = AESGCM(key)
-        self.salt = salt_4b
-        self.counter = 0
-
-    def encrypt(self, pt: bytes, aad: bytes) -> tuple[bytes, bytes]:
-        if self.counter >= (1 << 32):
-            raise RuntimeError('Key rotation required')
-        nonce = self.salt + self.counter.to_bytes(8, 'big')
-        self.counter += 1
-        return nonce, self.aesgcm.encrypt(nonce, pt, aad)
+def seal_role_cookie(app_key_32b: bytes, role_json: bytes) -> tuple[bytes, bytes]:
+    nonce = os.urandom(12)
+    return nonce, AESGCM(app_key_32b).encrypt(nonce, role_json, aad=b'auth-cookie-v2')
 ```
