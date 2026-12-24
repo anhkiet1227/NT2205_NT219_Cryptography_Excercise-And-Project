@@ -1,24 +1,27 @@
 {
   "dataset_splits": {
-    "total_samples": 4400,
-    "train_samples": 3080,
-    "val_samples": 660,
-    "test_samples": 660,
+    "total_samples": 2660,
+    "train_samples": 1540,
+    "val_samples": 330,
+    "test_samples": 330,
+    "ood_samples": 440,
+    "dataset_file": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/data/processed/measured/aes_dataset_tensors.npz",
+    "split_method": "per-service split fixed at generation",
     "num_classes": 11,
     "num_vulnerabilities": 10
   },
   "best_ml_model": "ML_RandomForest",
-  "best_dl_model": "DL_CryptoMLP",
+  "best_dl_model": "DL_Crypto1DCNN",
   "models": {
     "ML_RandomForest": {
-      "accuracy": 1.0,
-      "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0,
-      "roc_auc": 1.0,
+      "accuracy": 0.9697,
+      "macro_precision": 0.9773,
+      "macro_recall": 0.9697,
+      "macro_f1": 0.9688,
+      "roc_auc": 0.9979,
       "confusion_matrix": [
         [
-          60,
+          30,
           0,
           0,
           0,
@@ -32,7 +35,7 @@
         ],
         [
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -46,7 +49,7 @@
         [
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -60,7 +63,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -74,7 +77,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -88,7 +91,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -102,7 +105,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -116,7 +119,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0
@@ -130,8 +133,21 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
+          0
+        ],
+        [
+          10,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
           0
         ],
         [
@@ -144,28 +160,15 @@
           0,
           0,
           0,
-          60,
-          0
-        ],
-        [
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          60
+          30
         ]
       ],
       "per_class": {
         "SECURE_AES_GCM_BASELINE": {
-          "precision": 1.0,
+          "precision": 0.75,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.8571
         },
         "VULN_01_AES_ECB_PATTERN_LEAK": {
           "precision": 1.0,
@@ -209,8 +212,8 @@
         },
         "VULN_09_WEAK_KDF_HARDCODED_KEY": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.6667,
+          "f1": 0.8
         },
         "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": {
           "precision": 1.0,
@@ -218,19 +221,71 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 0.603,
-      "type": "Machine Learning"
+      "train_time_sec": 0.447,
+      "type": "Machine Learning",
+      "test_ci95": {
+        "accuracy": [
+          0.9485,
+          0.9879
+        ],
+        "macro_f1": [
+          0.9501,
+          0.9857
+        ]
+      },
+      "ood": {
+        "n": 440,
+        "accuracy": 0.9068,
+        "macro_f1": 0.8955,
+        "pass_fail_accuracy": 0.9795,
+        "ci95": {
+          "accuracy": [
+            0.8795,
+            0.9341
+          ],
+          "macro_f1": [
+            0.8705,
+            0.9196
+          ]
+        },
+        "per_class_f1": {
+          "SECURE_AES_GCM_BASELINE": 0.8966,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 1.0,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.4,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 1.0,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.9756,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.9877,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.7273,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 1.0,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9744,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.8889,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 1.0
+        }
+      }
     },
     "ML_HistGradientBoosting": {
-      "accuracy": 0.9985,
-      "macro_precision": 0.9985,
-      "macro_recall": 0.9985,
-      "macro_f1": 0.9985,
-      "roc_auc": 1.0,
+      "accuracy": 0.9636,
+      "macro_precision": 0.9643,
+      "macro_recall": 0.9636,
+      "macro_f1": 0.9636,
+      "roc_auc": 0.9984,
       "confusion_matrix": [
         [
-          60,
+          26,
           0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          30,
           0,
           0,
           0,
@@ -243,21 +298,8 @@
         ],
         [
           0,
-          60,
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          60,
+          30,
           0,
           0,
           0,
@@ -271,7 +313,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -285,7 +327,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -299,7 +341,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -313,7 +355,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -327,21 +369,8 @@
           0,
           0,
           0,
-          59,
+          30,
           0,
-          0,
-          1
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          60,
           0,
           0
         ],
@@ -354,8 +383,21 @@
           0,
           0,
           0,
+          30,
           0,
-          60,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          23,
           0
         ],
         [
@@ -363,20 +405,20 @@
           0,
           0,
           0,
+          1,
           0,
           0,
           0,
           0,
           0,
-          0,
-          60
+          29
         ]
       ],
       "per_class": {
         "SECURE_AES_GCM_BASELINE": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "precision": 0.7879,
+          "recall": 0.8667,
+          "f1": 0.8254
         },
         "VULN_01_AES_ECB_PATTERN_LEAK": {
           "precision": 1.0,
@@ -394,9 +436,9 @@
           "f1": 1.0
         },
         "VULN_04_CBC_PKCS7_PADDING_ORACLE": {
-          "precision": 1.0,
+          "precision": 0.9677,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.9836
         },
         "VULN_05_CBC_TIMING_SIDE_CHANNEL": {
           "precision": 1.0,
@@ -410,8 +452,8 @@
         },
         "VULN_07_CTR_KEYSTREAM_REUSE": {
           "precision": 1.0,
-          "recall": 0.9833,
-          "f1": 0.9916
+          "recall": 1.0,
+          "f1": 1.0
         },
         "VULN_08_GCM_TRUNCATED_WEAK_TAG": {
           "precision": 1.0,
@@ -419,28 +461,67 @@
           "f1": 1.0
         },
         "VULN_09_WEAK_KDF_HARDCODED_KEY": {
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "precision": 0.8519,
+          "recall": 0.7667,
+          "f1": 0.807
         },
         "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": {
-          "precision": 0.9836,
-          "recall": 1.0,
-          "f1": 0.9917
+          "precision": 1.0,
+          "recall": 0.9667,
+          "f1": 0.9831
         }
       },
-      "train_time_sec": 2.232,
-      "type": "Machine Learning"
+      "train_time_sec": 1.934,
+      "type": "Machine Learning",
+      "test_ci95": {
+        "accuracy": [
+          0.9394,
+          0.9818
+        ],
+        "macro_f1": [
+          0.9431,
+          0.9817
+        ]
+      },
+      "ood": {
+        "n": 440,
+        "accuracy": 0.8045,
+        "macro_f1": 0.7728,
+        "pass_fail_accuracy": 0.9659,
+        "ci95": {
+          "accuracy": [
+            0.7682,
+            0.8409
+          ],
+          "macro_f1": [
+            0.7379,
+            0.8045
+          ]
+        },
+        "per_class_f1": {
+          "SECURE_AES_GCM_BASELINE": 0.8387,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 1.0,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.4,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.7339,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.6897,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.9302,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.961,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 1.0,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.8732,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.8919,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.1818
+        }
+      }
     },
     "ML_SVM_RBF": {
-      "accuracy": 1.0,
-      "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0,
-      "roc_auc": 1.0,
+      "accuracy": 0.9636,
+      "macro_precision": 0.9716,
+      "macro_recall": 0.9636,
+      "macro_f1": 0.9628,
+      "roc_auc": 0.9962,
       "confusion_matrix": [
         [
-          60,
+          30,
           0,
           0,
           0,
@@ -454,7 +535,7 @@
         ],
         [
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -468,7 +549,7 @@
         [
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -481,8 +562,8 @@
         [
           0,
           0,
-          0,
-          60,
+          2,
+          28,
           0,
           0,
           0,
@@ -496,7 +577,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -510,7 +591,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -524,7 +605,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -538,7 +619,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0
@@ -552,8 +633,21 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
+          0
+        ],
+        [
+          10,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
           0
         ],
         [
@@ -566,28 +660,15 @@
           0,
           0,
           0,
-          60,
-          0
-        ],
-        [
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          60
+          30
         ]
       ],
       "per_class": {
         "SECURE_AES_GCM_BASELINE": {
-          "precision": 1.0,
+          "precision": 0.75,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.8571
         },
         "VULN_01_AES_ECB_PATTERN_LEAK": {
           "precision": 1.0,
@@ -595,14 +676,14 @@
           "f1": 1.0
         },
         "VULN_02_CBC_STATIC_ZERO_IV": {
-          "precision": 1.0,
+          "precision": 0.9375,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.9677
         },
         "VULN_03_CBC_PREDICTABLE_SEQ_IV": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.9333,
+          "f1": 0.9655
         },
         "VULN_04_CBC_PKCS7_PADDING_ORACLE": {
           "precision": 1.0,
@@ -631,8 +712,8 @@
         },
         "VULN_09_WEAK_KDF_HARDCODED_KEY": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.6667,
+          "f1": 0.8
         },
         "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": {
           "precision": 1.0,
@@ -640,18 +721,57 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 0.318,
-      "type": "Machine Learning"
+      "train_time_sec": 0.345,
+      "type": "Machine Learning",
+      "test_ci95": {
+        "accuracy": [
+          0.9424,
+          0.9818
+        ],
+        "macro_f1": [
+          0.9428,
+          0.9799
+        ]
+      },
+      "ood": {
+        "n": 440,
+        "accuracy": 0.8932,
+        "macro_f1": 0.8906,
+        "pass_fail_accuracy": 0.9477,
+        "ci95": {
+          "accuracy": [
+            0.8636,
+            0.9205
+          ],
+          "macro_f1": [
+            0.8612,
+            0.9169
+          ]
+        },
+        "per_class_f1": {
+          "SECURE_AES_GCM_BASELINE": 0.6849,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 1.0,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.6875,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 1.0,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 1.0,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.8947,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.8163,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 1.0,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.8247,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.8889,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 1.0
+        }
+      }
     },
     "DL_CryptoMLP": {
-      "accuracy": 1.0,
-      "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0,
-      "roc_auc": 1.0,
+      "accuracy": 0.9636,
+      "macro_precision": 0.9716,
+      "macro_recall": 0.9636,
+      "macro_f1": 0.9628,
+      "roc_auc": 0.9944,
       "confusion_matrix": [
         [
-          60,
+          30,
           0,
           0,
           0,
@@ -665,7 +785,7 @@
         ],
         [
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -679,7 +799,7 @@
         [
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -692,8 +812,8 @@
         [
           0,
           0,
-          0,
-          60,
+          2,
+          28,
           0,
           0,
           0,
@@ -707,7 +827,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -721,7 +841,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -735,7 +855,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -749,7 +869,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0
@@ -763,8 +883,21 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
+          0
+        ],
+        [
+          10,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20,
           0
         ],
         [
@@ -777,28 +910,15 @@
           0,
           0,
           0,
-          60,
-          0
-        ],
-        [
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          60
+          30
         ]
       ],
       "per_class": {
         "SECURE_AES_GCM_BASELINE": {
-          "precision": 1.0,
+          "precision": 0.75,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.8571
         },
         "VULN_01_AES_ECB_PATTERN_LEAK": {
           "precision": 1.0,
@@ -806,14 +926,14 @@
           "f1": 1.0
         },
         "VULN_02_CBC_STATIC_ZERO_IV": {
-          "precision": 1.0,
+          "precision": 0.9375,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.9677
         },
         "VULN_03_CBC_PREDICTABLE_SEQ_IV": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.9333,
+          "f1": 0.9655
         },
         "VULN_04_CBC_PKCS7_PADDING_ORACLE": {
           "precision": 1.0,
@@ -842,8 +962,8 @@
         },
         "VULN_09_WEAK_KDF_HARDCODED_KEY": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.6667,
+          "f1": 0.8
         },
         "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": {
           "precision": 1.0,
@@ -851,18 +971,57 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 15.148,
-      "type": "Deep Learning"
+      "train_time_sec": 3.436,
+      "type": "Deep Learning",
+      "test_ci95": {
+        "accuracy": [
+          0.9424,
+          0.9818
+        ],
+        "macro_f1": [
+          0.9428,
+          0.9799
+        ]
+      },
+      "ood": {
+        "n": 440,
+        "accuracy": 0.9205,
+        "macro_f1": 0.921,
+        "pass_fail_accuracy": 0.9705,
+        "ci95": {
+          "accuracy": [
+            0.8932,
+            0.9455
+          ],
+          "macro_f1": [
+            0.8969,
+            0.9436
+          ]
+        },
+        "per_class_f1": {
+          "SECURE_AES_GCM_BASELINE": 0.8434,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 1.0,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.7857,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 1.0,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 1.0,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.9041,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.8101,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 1.0,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.8989,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.8889,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 1.0
+        }
+      }
     },
     "DL_Crypto1DCNN": {
-      "accuracy": 1.0,
-      "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0,
-      "roc_auc": 1.0,
+      "accuracy": 0.9697,
+      "macro_precision": 0.9761,
+      "macro_recall": 0.9697,
+      "macro_f1": 0.9691,
+      "roc_auc": 0.9919,
       "confusion_matrix": [
         [
-          60,
+          30,
           0,
           0,
           0,
@@ -876,7 +1035,7 @@
         ],
         [
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -890,8 +1049,21 @@
         [
           0,
           0,
-          60,
+          30,
           0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          29,
           0,
           0,
           0,
@@ -904,21 +1076,8 @@
           0,
           0,
           0,
-          60,
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          60,
+          30,
           0,
           0,
           0,
@@ -932,7 +1091,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -946,7 +1105,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -960,7 +1119,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0
@@ -974,8 +1133,21 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
+          0
+        ],
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          21,
           0
         ],
         [
@@ -988,33 +1160,20 @@
           0,
           0,
           0,
-          60,
-          0
-        ],
-        [
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          60
+          30
         ]
       ],
       "per_class": {
         "SECURE_AES_GCM_BASELINE": {
-          "precision": 1.0,
+          "precision": 0.7692,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.8696
         },
         "VULN_01_AES_ECB_PATTERN_LEAK": {
-          "precision": 1.0,
+          "precision": 0.9677,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.9836
         },
         "VULN_02_CBC_STATIC_ZERO_IV": {
           "precision": 1.0,
@@ -1023,8 +1182,8 @@
         },
         "VULN_03_CBC_PREDICTABLE_SEQ_IV": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.9667,
+          "f1": 0.9831
         },
         "VULN_04_CBC_PKCS7_PADDING_ORACLE": {
           "precision": 1.0,
@@ -1053,8 +1212,8 @@
         },
         "VULN_09_WEAK_KDF_HARDCODED_KEY": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.7,
+          "f1": 0.8235
         },
         "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": {
           "precision": 1.0,
@@ -1062,18 +1221,57 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 154.415,
-      "type": "Deep Learning"
+      "train_time_sec": 5.879,
+      "type": "Deep Learning",
+      "test_ci95": {
+        "accuracy": [
+          0.9514,
+          0.9879
+        ],
+        "macro_f1": [
+          0.9488,
+          0.9847
+        ]
+      },
+      "ood": {
+        "n": 440,
+        "accuracy": 0.8886,
+        "macro_f1": 0.8787,
+        "pass_fail_accuracy": 0.9591,
+        "ci95": {
+          "accuracy": [
+            0.8591,
+            0.9182
+          ],
+          "macro_f1": [
+            0.8507,
+            0.9067
+          ]
+        },
+        "per_class_f1": {
+          "SECURE_AES_GCM_BASELINE": 0.7857,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 1.0,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.3922,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 1.0,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 1.0,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.9873,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.6916,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 1.0,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9195,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.8889,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 1.0
+        }
+      }
     },
     "DL_CryptoBiLSTM": {
-      "accuracy": 1.0,
-      "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0,
-      "roc_auc": 1.0,
+      "accuracy": 0.9697,
+      "macro_precision": 0.9761,
+      "macro_recall": 0.9697,
+      "macro_f1": 0.9691,
+      "roc_auc": 0.9949,
       "confusion_matrix": [
         [
-          60,
+          30,
           0,
           0,
           0,
@@ -1087,7 +1285,7 @@
         ],
         [
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -1101,7 +1299,7 @@
         [
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -1114,8 +1312,8 @@
         [
           0,
           0,
-          0,
-          60,
+          1,
+          29,
           0,
           0,
           0,
@@ -1129,7 +1327,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -1143,7 +1341,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -1157,7 +1355,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0,
@@ -1171,7 +1369,7 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
           0,
           0
@@ -1185,8 +1383,21 @@
           0,
           0,
           0,
-          60,
+          30,
           0,
+          0
+        ],
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          21,
           0
         ],
         [
@@ -1199,28 +1410,15 @@
           0,
           0,
           0,
-          60,
-          0
-        ],
-        [
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          60
+          30
         ]
       ],
       "per_class": {
         "SECURE_AES_GCM_BASELINE": {
-          "precision": 1.0,
+          "precision": 0.7692,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.8696
         },
         "VULN_01_AES_ECB_PATTERN_LEAK": {
           "precision": 1.0,
@@ -1228,14 +1426,14 @@
           "f1": 1.0
         },
         "VULN_02_CBC_STATIC_ZERO_IV": {
-          "precision": 1.0,
+          "precision": 0.9677,
           "recall": 1.0,
-          "f1": 1.0
+          "f1": 0.9836
         },
         "VULN_03_CBC_PREDICTABLE_SEQ_IV": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.9667,
+          "f1": 0.9831
         },
         "VULN_04_CBC_PKCS7_PADDING_ORACLE": {
           "precision": 1.0,
@@ -1264,8 +1462,8 @@
         },
         "VULN_09_WEAK_KDF_HARDCODED_KEY": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0
+          "recall": 0.7,
+          "f1": 0.8235
         },
         "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": {
           "precision": 1.0,
@@ -1273,436 +1471,475 @@
           "f1": 1.0
         }
       },
-      "train_time_sec": 16.704,
-      "type": "Deep Learning"
+      "train_time_sec": 11.235,
+      "type": "Deep Learning",
+      "test_ci95": {
+        "accuracy": [
+          0.9514,
+          0.9879
+        ],
+        "macro_f1": [
+          0.9484,
+          0.9845
+        ]
+      },
+      "ood": {
+        "n": 440,
+        "accuracy": 0.9136,
+        "macro_f1": 0.9107,
+        "pass_fail_accuracy": 0.9659,
+        "ci95": {
+          "accuracy": [
+            0.8864,
+            0.9386
+          ],
+          "macro_f1": [
+            0.8846,
+            0.9354
+          ]
+        },
+        "per_class_f1": {
+          "SECURE_AES_GCM_BASELINE": 0.8148,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 1.0,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.6557,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.9756,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 1.0,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.9873,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.7755,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 1.0,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9195,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.8889,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 1.0
+        }
+      }
     }
   },
   "dl_histories": {
     "DL_CryptoMLP": {
       "train_loss": [
-        0.7188,
-        0.1805,
-        0.1563,
-        0.1491,
-        0.1439,
-        0.1433,
-        0.1419,
-        0.1411,
-        0.1412,
-        0.1399,
-        0.1396,
-        0.1392,
-        0.1381,
-        0.1377,
-        0.1383,
-        0.1388,
-        0.1376,
-        0.1379,
-        0.1379,
-        0.1377,
-        0.1374,
-        0.1373,
-        0.1371,
-        0.137
+        1.077,
+        0.3961,
+        0.2641,
+        0.2425,
+        0.2261,
+        0.2167,
+        0.2171,
+        0.2131,
+        0.2134,
+        0.2132,
+        0.2137,
+        0.2141,
+        0.2105,
+        0.2108,
+        0.2132,
+        0.2162,
+        0.2076,
+        0.2084,
+        0.2084,
+        0.2085,
+        0.2076,
+        0.2095,
+        0.2067,
+        0.2092
       ],
       "val_loss": [
-        0.1708,
-        0.1372,
-        0.1372,
-        0.1374,
-        0.1364,
-        0.1364,
-        0.1359,
-        0.1357,
-        0.1358,
-        0.1355,
-        0.1352,
-        0.1353,
-        0.135,
-        0.1347,
-        0.1351,
-        0.1351,
-        0.135,
-        0.135,
-        0.1352,
-        0.1349,
-        0.1353,
-        0.1347,
-        0.1347,
-        0.1349
+        0.4838,
+        0.2414,
+        0.2137,
+        0.206,
+        0.2042,
+        0.201,
+        0.2012,
+        0.2013,
+        0.1995,
+        0.2012,
+        0.2014,
+        0.2039,
+        0.2024,
+        0.2027,
+        0.2057,
+        0.2082,
+        0.2041,
+        0.2073,
+        0.2071,
+        0.2061,
+        0.207,
+        0.2086,
+        0.2075,
+        0.2061
       ],
       "train_acc": [
-        0.9344,
-        0.9994,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
+        0.8714,
+        0.9662,
+        0.9701,
+        0.9721,
+        0.9714,
+        0.9708,
+        0.9714,
+        0.9708,
+        0.9708,
+        0.9714,
+        0.9714,
+        0.9714,
+        0.9721,
+        0.9708,
+        0.9714,
+        0.9701,
+        0.9714,
+        0.9714,
+        0.9721,
+        0.9708,
+        0.9714,
+        0.9701,
+        0.9714,
+        0.9714
       ],
       "val_acc": [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758
       ]
     },
     "DL_Crypto1DCNN": {
       "train_loss": [
-        0.4201,
-        0.1468,
-        0.144,
-        0.142,
-        0.1416,
-        0.1454,
-        0.1417,
-        0.1407,
-        0.1412,
-        0.1441,
-        0.1434,
-        0.1402,
-        0.1395,
-        0.1398,
-        0.1411,
-        0.1404,
-        0.1394,
-        0.139,
-        0.139,
-        0.1387,
-        0.1386,
-        0.1384,
-        0.1382,
-        0.1386
+        0.7008,
+        0.2279,
+        0.218,
+        0.2161,
+        0.2125,
+        0.213,
+        0.2082,
+        0.2014,
+        0.1936,
+        0.1901,
+        0.1793,
+        0.1733,
+        0.1726,
+        0.1583,
+        0.151,
+        0.1501,
+        0.1534,
+        0.154,
+        0.1492,
+        0.1505,
+        0.1483,
+        0.148,
+        0.1478,
+        0.1472
       ],
       "val_loss": [
-        0.144,
-        0.1371,
-        0.1365,
-        0.1356,
-        0.1359,
-        0.1364,
-        0.135,
-        0.1354,
-        0.1363,
-        0.1371,
-        0.1359,
-        0.1347,
-        0.1347,
-        0.1351,
-        0.1351,
-        0.1347,
-        0.1344,
-        0.1345,
-        0.1345,
-        0.1343,
-        0.1344,
-        0.1342,
-        0.1346,
-        0.1343
+        0.2936,
+        0.2013,
+        0.2043,
+        0.2085,
+        0.2031,
+        0.2108,
+        0.207,
+        0.2068,
+        0.2123,
+        0.2092,
+        0.2136,
+        0.2212,
+        0.2186,
+        0.2426,
+        0.2297,
+        0.275,
+        0.234,
+        0.2453,
+        0.2351,
+        0.2693,
+        0.2303,
+        0.2318,
+        0.2348,
+        0.2283
       ],
       "train_acc": [
-        0.9503,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
+        0.8935,
+        0.9714,
+        0.9714,
+        0.9727,
+        0.9682,
+        0.9721,
+        0.974,
+        0.976,
+        0.9799,
+        0.9799,
+        0.9851,
+        0.9903,
+        0.9857,
+        0.9955,
+        0.9994,
+        0.9994,
+        0.9987,
+        0.9987,
+        0.9994,
+        0.9994,
         1.0,
         1.0,
         1.0,
         1.0
       ],
       "val_acc": [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9727,
+        0.9758,
+        0.9727,
+        0.9727,
+        0.9758,
+        0.9636,
+        0.9727,
+        0.9636,
+        0.9485,
+        0.9667,
+        0.9364,
+        0.9697,
+        0.9364,
+        0.9636,
+        0.9758,
+        0.9606,
+        0.9485,
+        0.9636,
+        0.9606,
+        0.9636,
+        0.9606
       ]
     },
     "DL_CryptoBiLSTM": {
       "train_loss": [
-        0.5052,
-        0.151,
-        0.1453,
-        0.1445,
-        0.1445,
-        0.1421,
-        0.1413,
-        0.1412,
-        0.1411,
-        0.1404,
-        0.141,
-        0.1403,
-        0.1392,
-        0.1399,
-        0.14,
-        0.139,
-        0.1389,
-        0.1382,
-        0.1389,
-        0.1388,
-        0.1386,
-        0.1384,
-        0.1384,
-        0.1382
+        0.8848,
+        0.2682,
+        0.2238,
+        0.2155,
+        0.2133,
+        0.2243,
+        0.2152,
+        0.2126,
+        0.2107,
+        0.2124,
+        0.2072,
+        0.209,
+        0.2099,
+        0.2104,
+        0.2086,
+        0.2069,
+        0.2083,
+        0.207,
+        0.2072,
+        0.2053,
+        0.2027,
+        0.203,
+        0.2036,
+        0.2052
       ],
       "val_loss": [
-        0.1464,
-        0.1401,
-        0.1384,
-        0.138,
-        0.1366,
-        0.136,
-        0.1354,
-        0.1351,
-        0.1352,
-        0.1354,
-        0.1349,
-        0.1348,
-        0.1348,
-        0.1352,
-        0.1349,
-        0.1348,
-        0.1344,
-        0.1343,
-        0.1346,
-        0.1344,
-        0.1346,
-        0.1343,
-        0.1343,
-        0.1343
+        0.4831,
+        0.2209,
+        0.203,
+        0.2023,
+        0.219,
+        0.2071,
+        0.21,
+        0.2095,
+        0.204,
+        0.2055,
+        0.2048,
+        0.2076,
+        0.2022,
+        0.2005,
+        0.1982,
+        0.2012,
+        0.2051,
+        0.2034,
+        0.201,
+        0.2018,
+        0.2027,
+        0.2022,
+        0.2023,
+        0.2031
       ],
       "train_acc": [
-        0.9435,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
+        0.8578,
+        0.9701,
+        0.9695,
+        0.9714,
+        0.9688,
+        0.9701,
+        0.9714,
+        0.9714,
+        0.9701,
+        0.9721,
+        0.9708,
+        0.9721,
+        0.9708,
+        0.9701,
+        0.9714,
+        0.9721,
+        0.9688,
+        0.9714,
+        0.9734,
+        0.9714,
+        0.9734,
+        0.9747,
+        0.9727,
+        0.9734
       ],
       "val_acc": [
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9758,
+        0.9606,
+        0.9758,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9758,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9727,
+        0.9697,
+        0.9727,
+        0.9727,
+        0.9727
       ]
     }
   },
   "feature_importance_ranking": [
     [
       "auth_tag_bit_length_norm",
-      0.1681
-    ],
-    [
-      "ciphertext_malleability_score",
-      0.1119
+      0.1204
     ],
     [
       "iv_entropy",
-      0.0783
+      0.0946
     ],
     [
       "aead_mode_flag",
-      0.0651
-    ],
-    [
-      "wycheproof_anomaly_score",
-      0.0649
-    ],
-    [
-      "key_derivation_entropy_score",
-      0.0601
-    ],
-    [
-      "padding_oracle_error_leak_rate",
-      0.0519
-    ],
-    [
-      "tag_forgery_acceptance_rate",
-      0.0518
-    ],
-    [
-      "iv_hamming_dist_mean",
-      0.0486
-    ],
-    [
-      "iv_uniqueness_ratio",
-      0.0365
-    ],
-    [
-      "ciphertext_chi_square",
-      0.0354
-    ],
-    [
-      "tvla_welch_t_stat",
-      0.0323
-    ],
-    [
-      "padding_error_timing_delta_us",
-      0.0296
+      0.0606
     ],
     [
       "iv_sequential_autocorr",
-      0.0294
-    ],
-    [
-      "ciphertext_shannon_entropy",
-      0.0291
-    ],
-    [
-      "iv_zero_byte_ratio",
-      0.0276
-    ],
-    [
-      "keystream_xor_leak_score",
-      0.0267
-    ],
-    [
-      "ecb_block_collision_rate",
-      0.025
-    ],
-    [
-      "timing_std_us",
-      0.0167
-    ],
-    [
-      "timing_p95_p05_spread_us",
-      0.0081
+      0.0556
     ],
     [
       "timing_mean_us",
-      0.0019
+      0.0531
+    ],
+    [
+      "padding_oracle_error_leak_rate",
+      0.0525
+    ],
+    [
+      "iv_uniqueness_ratio",
+      0.0524
+    ],
+    [
+      "wycheproof_anomaly_score",
+      0.0523
+    ],
+    [
+      "ciphertext_malleability_score",
+      0.0426
+    ],
+    [
+      "ciphertext_shannon_entropy",
+      0.0425
+    ],
+    [
+      "iv_hamming_dist_mean",
+      0.0422
+    ],
+    [
+      "key_derivation_entropy_score",
+      0.0409
+    ],
+    [
+      "keystream_xor_leak_score",
+      0.0404
+    ],
+    [
+      "ciphertext_chi_square",
+      0.039
+    ],
+    [
+      "ecb_block_collision_rate",
+      0.0383
+    ],
+    [
+      "padding_error_timing_delta_us",
+      0.0376
+    ],
+    [
+      "tvla_welch_t_stat",
+      0.0375
+    ],
+    [
+      "iv_zero_byte_ratio",
+      0.0361
+    ],
+    [
+      "timing_p95_p05_spread_us",
+      0.0275
+    ],
+    [
+      "timing_std_us",
+      0.0196
     ],
     [
       "timing_skewness",
-      0.0011
+      0.0143
+    ],
+    [
+      "tag_forgery_acceptance_rate",
+      0.0
     ]
   ],
   "saved_model_files": {
-    "feature_scaler": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\feature_scaler.joblib",
-    "ML_RandomForest": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\ML_RandomForest.joblib",
-    "ML_HistGradientBoosting": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\ML_HistGradientBoosting.joblib",
-    "ML_SVM_RBF": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\ML_SVM_RBF.joblib",
-    "ml_models_bundle": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\ml_models.joblib",
-    "DL_CryptoMLP": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\DL_CryptoMLP.pt",
-    "DL_Crypto1DCNN": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\DL_Crypto1DCNN.pt",
-    "DL_CryptoBiLSTM": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\DL_CryptoBiLSTM.pt",
-    "dl_models_bundle": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\saved_models\\dl_models.pt"
+    "feature_scaler": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/feature_scaler.joblib",
+    "ML_RandomForest": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/ML_RandomForest.joblib",
+    "ML_HistGradientBoosting": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/ML_HistGradientBoosting.joblib",
+    "ML_SVM_RBF": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/ML_SVM_RBF.joblib",
+    "ml_models_bundle": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/ml_models.joblib",
+    "DL_CryptoMLP": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/DL_CryptoMLP.pt",
+    "DL_Crypto1DCNN": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/DL_Crypto1DCNN.pt",
+    "DL_CryptoBiLSTM": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/DL_CryptoBiLSTM.pt",
+    "dl_models_bundle": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/saved_models/dl_models.pt"
   },
   "chart_paths": {
-    "model_comparison": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\1_model_comparison_bar.png",
-    "confusion_matrices": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\2_confusion_matrices.png",
-    "roc_curves": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\3_roc_curves_multiclass.png",
-    "dl_training_curves": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\4_dl_training_curves.png",
-    "feature_importance_tvla": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\5_feature_importance_and_tvla.png"
+    "model_comparison": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/charts/1_model_comparison_bar.png",
+    "confusion_matrices": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/charts/2_confusion_matrices.png",
+    "roc_curves": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/charts/3_roc_curves_multiclass.png",
+    "dl_training_curves": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/charts/4_dl_training_curves.png",
+    "feature_importance_tvla": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/charts/5_feature_importance_and_tvla.png"
   }
 }

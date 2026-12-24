@@ -49,6 +49,7 @@ def train_and_evaluate_all(
     batch_size: int = 64,
     seed: int = 42,
     log_fn=print,
+    dataset: str = "measured",
 ) -> Dict[str, Any]:
     """
     Train all 3 Machine Learning models and 3 Deep Learning models on the
@@ -58,7 +59,8 @@ def train_and_evaluate_all(
     np.random.seed(seed)
     torch.manual_seed(seed)
 
-    npz_path = data_dir / "processed" / "aes_dataset_tensors.npz"
+    npz_path = resolve_dataset_path(data_dir, dataset)
+    log_fn(f"[Track A] Dataset: {npz_path}")
     if not npz_path.exists():
         raise FileNotFoundError(f"Chưa tìm thấy dataset tại {npz_path}. Hãy chạy build-data trước.")
 
@@ -67,19 +69,31 @@ def train_and_evaluate_all(
     X_seq: np.ndarray = data["X_seq"].astype(np.float32)
     y: np.ndarray = data["y"].astype(np.int64)
 
-    # Split 70% Train, 15% Validation, 15% Test (Stratified across all 11 classes)
-    idx_all = np.arange(len(y))
-    idx_train, idx_temp, y_train, y_temp = train_test_split(
-        idx_all, y, test_size=0.30, stratify=y, random_state=seed
-    )
-    idx_val, idx_test, y_val, y_test = train_test_split(
-        idx_temp, y_temp, test_size=0.50, stratify=y_temp, random_state=seed
-    )
+    idx_ood = None
+    if "split" in data.files:
+        # Measured dataset: the split was fixed per service when the data was generated.
+        split = data["split"]
+        idx_train, idx_val, idx_test = (np.where(split == s)[0] for s in ("train", "val", "test"))
+        idx_ood = np.where(split == "ood")[0]
+        y_train, y_val, y_test = y[idx_train], y[idx_val], y[idx_test]
+    else:
+        # Legacy synthetic dataset: split 70% Train, 15% Validation, 15% Test (stratified)
+        idx_all = np.arange(len(y))
+        idx_train, idx_temp, y_train, y_temp = train_test_split(
+            idx_all, y, test_size=0.30, stratify=y, random_state=seed
+        )
+        idx_val, idx_test, y_val, y_test = train_test_split(
+            idx_temp, y_temp, test_size=0.50, stratify=y_temp, random_state=seed
+        )
+    X_tab_ood = None
 
     scaler = StandardScaler()
     X_tab_train = scaler.fit_transform(X_tab[idx_train])
     X_tab_val = scaler.transform(X_tab[idx_val])
     X_tab_test = scaler.transform(X_tab[idx_test])
+    if idx_ood is not None and len(idx_ood):
+        X_tab_ood = scaler.transform(X_tab[idx_ood])
+        y_ood = y[idx_ood]
 
     X_seq_train = X_seq[idx_train]
     X_seq_val = X_seq[idx_val]
@@ -121,6 +135,10 @@ def train_and_evaluate_all(
         metrics = _compute_classification_metrics(y_test, preds, probs)
         metrics["train_time_sec"] = round(elapsed, 3)
         metrics["type"] = "Machine Learning"
+        metrics["test_ci95"] = _bootstrap_ci(y_test, preds, seed)
+        if X_tab_ood is not None:
+            ood_pred = np.argmax(clf.predict_proba(X_tab_ood), axis=1)
+            metrics["ood"] = _ood_metrics(y_ood, ood_pred, seed)
 
         results[name] = metrics
         test_probs_dict[name] = probs
@@ -257,6 +275,12 @@ def train_and_evaluate_all(
         metrics = _compute_classification_metrics(y_test, preds_np, probs_np)
         metrics["train_time_sec"] = round(elapsed, 3)
         metrics["type"] = "Deep Learning"
+        metrics["test_ci95"] = _bootstrap_ci(y_test, preds_np, seed)
+        if X_tab_ood is not None:
+            with torch.no_grad():
+                lo = model(torch.tensor(X_tab_ood, dtype=torch.float32).to(device),
+                           torch.tensor(X_seq[idx_ood], dtype=torch.float32).to(device))
+            metrics["ood"] = _ood_metrics(y_ood, lo.argmax(dim=1).cpu().numpy(), seed)
 
         results[name] = metrics
         test_probs_dict[name] = probs_np
@@ -325,6 +349,9 @@ def train_and_evaluate_all(
             "train_samples": int(len(y_train)),
             "val_samples": int(len(y_val)),
             "test_samples": int(len(y_test)),
+            "ood_samples": int(len(idx_ood)) if idx_ood is not None else 0,
+            "dataset_file": str(npz_path),
+            "split_method": "per-service split fixed at generation" if idx_ood is not None else "stratified row split",
             "num_classes": int(num_classes),
             "num_vulnerabilities": 10,
         },
@@ -340,6 +367,38 @@ def train_and_evaluate_all(
     summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     log_fn(f"[Track A] Đã lưu báo cáo đánh giá tại: {summary_path}")
     return summary
+
+
+def resolve_dataset_path(data_dir: Path, dataset: str = "measured") -> Path:
+    """measured -> data/processed/measured/ (black-box measurements); synthetic -> legacy file."""
+    if dataset == "measured":
+        return data_dir / "processed" / "measured" / "aes_dataset_tensors.npz"
+    return data_dir / "processed" / "aes_dataset_tensors.npz"
+
+
+def _bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, seed: int, n_boot: int = 1000) -> Dict[str, List[float]]:
+    """95% percentile bootstrap interval for accuracy and macro-F1 (resampling test samples)."""
+    rng = np.random.default_rng(seed)
+    n = len(y_true)
+    accs, f1s = [], []
+    for _ in range(n_boot):
+        i = rng.integers(0, n, n)
+        accs.append(float(np.mean(y_true[i] == y_pred[i])))
+        f1s.append(float(precision_recall_fscore_support(y_true[i], y_pred[i], average="macro", zero_division=0)[2]))
+    q = lambda v: [round(float(np.percentile(v, 2.5)), 4), round(float(np.percentile(v, 97.5)), 4)]
+    return {"accuracy": q(accs), "macro_f1": q(f1s)}
+
+
+def _ood_metrics(y_true: np.ndarray, y_pred: np.ndarray, seed: int) -> Dict[str, Any]:
+    _, _, f1, _ = precision_recall_fscore_support(y_true, y_pred, labels=list(CLASS_LABELS.keys()), average=None, zero_division=0)
+    return {
+        "n": int(len(y_true)),
+        "accuracy": round(float(np.mean(y_true == y_pred)), 4),
+        "macro_f1": round(float(precision_recall_fscore_support(y_true, y_pred, average="macro", zero_division=0)[2]), 4),
+        "pass_fail_accuracy": round(float(np.mean((y_true != 0) == (y_pred != 0))), 4),
+        "ci95": _bootstrap_ci(y_true, y_pred, seed),
+        "per_class_f1": {CLASS_LABELS[c]: round(float(f1[c]), 4) for c in CLASS_LABELS},
+    }
 
 
 def _compute_classification_metrics(

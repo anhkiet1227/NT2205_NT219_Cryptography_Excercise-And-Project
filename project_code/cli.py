@@ -30,7 +30,8 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from track_a_ml_dl.dataset_builder import build_full_dataset
-from track_a_ml_dl.trainer_evaluator import train_and_evaluate_all
+from track_a_ml_dl.measured_dataset import build_measured_dataset
+from track_a_ml_dl.trainer_evaluator import resolve_dataset_path, train_and_evaluate_all
 from track_b_pentest.pentest_aes_server_and_auditor import (
     AESSystemPentestAuditor,
     PENTEST_TARGETS,
@@ -39,6 +40,13 @@ from track_c_llm_advisor.llm_security_advisor import generate_vulnerability_advi
 
 
 def cmd_build_data(args: argparse.Namespace) -> None:
+    if args.dataset == "measured":
+        print("=" * 82)
+        print(" [TRACK A - STEP 1] ĐO DATASET TỪ SERVICE AES HỘP ĐEN (127.0.0.1)")
+        print("=" * 82)
+        meta = build_measured_dataset(DATA_DIR, samples_per_class=args.measured_per_class, seed=args.seed)
+        print(f" -> {meta['total_samples']} mẫu đo thật, {meta['total_requests']:,} request, {meta['elapsed_s']} s")
+        return
     print("=" * 82)
     print(" [TRACK A - STEP 1] TẢI GOOGLE WYCHEPROOF & XÂY DỰNG DATASET 10 LỖ HỔNG AES (+1 PASS)")
     print("=" * 82)
@@ -58,7 +66,7 @@ def cmd_train(args: argparse.Namespace) -> None:
     print("\n" + "=" * 82)
     print(" [TRACK A - STEP 2] HUẤN LUYỆN & KIỂM THỬ 6 MÔ HÌNH ML / DL (11 LỚP)")
     print("=" * 82)
-    npz_path = DATA_DIR / "processed" / "aes_dataset_tensors.npz"
+    npz_path = resolve_dataset_path(DATA_DIR, args.dataset)
     if not npz_path.exists():
         cmd_build_data(args)
 
@@ -68,6 +76,7 @@ def cmd_train(args: argparse.Namespace) -> None:
         epochs=args.epochs,
         batch_size=args.batch_size,
         seed=args.seed,
+        dataset=args.dataset,
     )
     print("\n--- TÓM TẮT KẾT QUẢ ĐÁNH GIÁ TRÊN TẬP TEST ---")
     print(f"{'Model Name':<28} | {'Type':<17} | {'Accuracy':<10} | {'Macro-F1':<10} | {'ROC-AUC':<8}")
@@ -154,6 +163,10 @@ def main() -> None:
         p.add_argument("--epochs", type=int, default=24, help="Số epochs cho các mô hình Deep Learning")
         p.add_argument("--batch-size", type=int, default=64, help="Batch size cho Deep Learning")
         p.add_argument("--seed", type=int, default=42, help="Random seed")
+        p.add_argument("--dataset", choices=["measured", "synthetic"], default="measured",
+                       help="measured: đo từ service hộp đen (mặc định); synthetic: dataset giả lập cũ")
+        p.add_argument("--measured-per-class", type=int, default=200, help="Số service mỗi lớp khi đo dataset")
+        p.add_argument("--rebuild", action="store_true", help="Lệnh all: đo lại dataset dù đã có")
         p.add_argument("--profile", type=str, default="all", help="Target ID cần pentest (0..13 hoặc 'all')")
         p.add_argument("--provider", type=str, default="auto", choices=["auto", "gemini", "openai", "ollama", "expert_kb"])
         p.add_argument("--api-key", type=str, default="", help="API Key cho Gemini/OpenAI (tùy chọn, ưu tiên .env)")
@@ -174,6 +187,9 @@ def main() -> None:
         args.provider = "auto"
         args.api_key = ""
         args.model_name = ""
+        args.dataset = "measured"
+        args.measured_per_class = 200
+        args.rebuild = False
 
     if args.command == "build-data":
         cmd_build_data(args)
@@ -186,7 +202,8 @@ def main() -> None:
     elif args.command == "gui":
         cmd_gui()
     elif args.command == "all":
-        cmd_build_data(args)
+        if args.rebuild or args.dataset == "synthetic" or not resolve_dataset_path(DATA_DIR, args.dataset).exists():
+            cmd_build_data(args)
         cmd_train(args)
         cmd_audit(args)
         cmd_advise(args)

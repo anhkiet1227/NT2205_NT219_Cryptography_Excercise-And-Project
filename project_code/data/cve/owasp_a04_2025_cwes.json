@@ -1,0 +1,143 @@
+{
+  "category": "A04:2025 Cryptographic Failures",
+  "previous_name": "A02:2021 Cryptographic Failures",
+  "source_url": "https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/",
+  "source_markdown": "https://github.com/OWASP/Top10/blob/d4d000ec89ef2b2eb87de0eb7dcfa8c05f8dd966/2025/docs/en/A04_2025-Cryptographic_Failures.md",
+  "source_commit": "d4d000ec89ef2b2eb87de0eb7dcfa8c05f8dd966",
+  "source_markdown_sha256": "43d7da6637dc9d7ad7d9f7a017afc36123beb96c13d4e35d986f89bca341eaad",
+  "accessed": "2026-12-24",
+  "owasp_reported": {
+    "cwes_mapped": 32,
+    "total_cves": 2185
+  },
+  "cwes": [
+    {
+      "id": "CWE-261",
+      "name": "Weak Encoding for Password"
+    },
+    {
+      "id": "CWE-296",
+      "name": "Improper Following of a Certificate's Chain of Trust"
+    },
+    {
+      "id": "CWE-319",
+      "name": "Cleartext Transmission of Sensitive Information"
+    },
+    {
+      "id": "CWE-320",
+      "name": "Key Management Errors (Prohibited)"
+    },
+    {
+      "id": "CWE-321",
+      "name": "Use of Hard-coded Cryptographic Key"
+    },
+    {
+      "id": "CWE-322",
+      "name": "Key Exchange without Entity Authentication"
+    },
+    {
+      "id": "CWE-323",
+      "name": "Reusing a Nonce, Key Pair in Encryption"
+    },
+    {
+      "id": "CWE-324",
+      "name": "Use of a Key Past its Expiration Date"
+    },
+    {
+      "id": "CWE-325",
+      "name": "Missing Required Cryptographic Step"
+    },
+    {
+      "id": "CWE-326",
+      "name": "Inadequate Encryption Strength"
+    },
+    {
+      "id": "CWE-327",
+      "name": "Use of a Broken or Risky Cryptographic Algorithm"
+    },
+    {
+      "id": "CWE-328",
+      "name": "Reversible One-Way Hash"
+    },
+    {
+      "id": "CWE-329",
+      "name": "Not Using a Random IV with CBC Mode"
+    },
+    {
+      "id": "CWE-330",
+      "name": "Use of Insufficiently Random Values"
+    },
+    {
+      "id": "CWE-331",
+      "name": "Insufficient Entropy"
+    },
+    {
+      "id": "CWE-332",
+      "name": "Insufficient Entropy in PRNG"
+    },
+    {
+      "id": "CWE-334",
+      "name": "Small Space of Random Values"
+    },
+    {
+      "id": "CWE-335",
+      "name": "Incorrect Usage of Seeds in Pseudo-Random Number Generator(PRNG)"
+    },
+    {
+      "id": "CWE-336",
+      "name": "Same Seed in Pseudo-Random Number Generator (PRNG)"
+    },
+    {
+      "id": "CWE-337",
+      "name": "Predictable Seed in Pseudo-Random Number Generator (PRNG)"
+    },
+    {
+      "id": "CWE-338",
+      "name": "Use of Cryptographically Weak Pseudo-Random Number Generator(PRNG)"
+    },
+    {
+      "id": "CWE-340",
+      "name": "Generation of Predictable Numbers or Identifiers"
+    },
+    {
+      "id": "CWE-342",
+      "name": "Predictable Exact Value from Previous Values"
+    },
+    {
+      "id": "CWE-347",
+      "name": "Improper Verification of Cryptographic Signature"
+    },
+    {
+      "id": "CWE-523",
+      "name": "Unprotected Transport of Credentials"
+    },
+    {
+      "id": "CWE-757",
+      "name": "Selection of Less-Secure Algorithm During Negotiation('Algorithm Downgrade')"
+    },
+    {
+      "id": "CWE-759",
+      "name": "Use of a One-Way Hash without a Salt"
+    },
+    {
+      "id": "CWE-760",
+      "name": "Use of a One-Way Hash with a Predictable Salt"
+    },
+    {
+      "id": "CWE-780",
+      "name": "Use of RSA Algorithm without OAEP"
+    },
+    {
+      "id": "CWE-916",
+      "name": "Use of Password Hash With Insufficient Computational Effort"
+    },
+    {
+      "id": "CWE-1240",
+      "name": "Use of a Cryptographic Primitive with a Risky Implementation"
+    },
+    {
+      "id": "CWE-1241",
+      "name": "Use of Predictable Algorithm in Random Number Generator"
+    }
+  ]
+}

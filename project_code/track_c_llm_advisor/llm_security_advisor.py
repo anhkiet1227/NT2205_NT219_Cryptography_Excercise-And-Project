@@ -7,12 +7,13 @@ explains why a target passed or failed, and delivers concrete remediation guidan
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 
 import requests
+
+from track_b_pentest.cve_refs import findings_markdown
 
 PROJECT_CODE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_ENV_PATH = PROJECT_CODE_DIR / ".env"
@@ -99,6 +100,9 @@ def build_llm_advisor_prompt(audit_report: Dict[str, Any]) -> str:
     checklist = audit_report.get("pentest_checklist", [])
     verdict = audit_report.get("pentest_verdict", det.get("pentest_status", "FAIL"))
 
+    findings = audit_report.get("findings", [])
+    findings_text = findings_markdown(findings)
+    rule_name = audit_report.get("rule_detected_class_name", det.get("consensus_class_name"))
     failed_items = [f"- {c['check_id']} ({c['name']}): đo={c['metric']} | chuẩn={c['threshold']}" for c in checklist if c["status"] == "FAIL"]
     failed_text = "\n".join(failed_items) if failed_items else "- Không có hạng mục nào vi phạm."
 
@@ -109,7 +113,7 @@ def build_llm_advisor_prompt(audit_report: Dict[str, Any]) -> str:
     else:
         task_block = """### Yêu cầu đầu ra (Hệ thống bị FAIL — Phát hiện lỗ hổng AES):
 1. **Giải thích nguyên nhân tại sao Pentest FAIL**: Chỉ rõ các hạng mục/chỉ số đo đạc vi phạm ngưỡng và bản chất toán học của lỗ hổng bị khai thác.
-2. **Đánh giá rủi ro thực tế trong ngữ cảnh hệ thống**: Kịch bản tấn công cụ thể vào hệ thống đang pentest + ánh xạ chuẩn (CWE, CVSS v3.1, NIST SP 800-38A/D/132, OWASP A02:2021).
+2. **Đánh giá rủi ro thực tế trong ngữ cảnh hệ thống**: Kịch bản tấn công cụ thể vào hệ thống đang pentest + ánh xạ chuẩn (CWE, CVSS v3.1, NIST SP 800-38A/D/132, OWASP A04:2025 (A02:2021 cũ)).
 3. **Hướng dẫn sửa chữa & Mã nguồn vá lỗi (Before vs After)**: Cung cấp các bước khắc phục cụ thể kèm đoạn code Python `cryptography` an toàn thay thế đoạn code hiện tại."""
 
     return f"""Bạn là Chuyên gia Pentest Mật mã học (Cryptographic Security Auditor). Hãy phân tích báo cáo Pentest tự động bên dưới bằng tiếng Việt rõ ràng, súc tích, chính xác kỹ thuật.
@@ -119,18 +123,20 @@ def build_llm_advisor_prompt(audit_report: Dict[str, Any]) -> str:
 - Ngữ cảnh / Lĩnh vực: {prof.get('domain', 'Enterprise Application')}
 - Giao thức / Kiến trúc: {prof.get('protocol')}
 - Thuật toán cấu hình: {prof.get('cipher_suite')}
-- CWE Tham chiếu: {prof.get('cwe_id')}
-- Đoạn mã hiện tại:
+- Đoạn mã do chủ hệ thống cung cấp (chỉ để gợi ý bản vá; kết luận lấy từ bằng chứng bên dưới):
 ```python
 {prof.get('code_snippet')}
 ```
 
-### 2. Kết quả Pentest & Chẩn đoán của 6 Model ML/DL (Track A + Track B)
-- **KẾT LUẬN PENTEST**: **{verdict}**
-- **Lớp phân loại đồng thuận**: **{det.get('consensus_class_name')}** (Confidence: **{det.get('consensus_confidence', 0)*100:.2f}%**)
-- Tỷ lệ đồng thuận model: {det.get('pass_models_count', 0)} PASS / {det.get('fail_models_count', 0)} FAIL
-- Các hạng mục Pentest FAIL:
+### 2. Kết quả Pentest (Track B, kết luận theo luật bằng chứng)
+- **KẾT LUẬN PENTEST**: **{verdict}** — lớp lỗi chính: **{rule_name}**
+- Findings, bằng chứng đo được và CVE thật cùng loại (đã đối chiếu NVD):
+{findings_text}
+- Model ML/DL Track A (chỉ tham khảo): **{det.get('consensus_class_name')}** ({det.get('consensus_confidence', 0)*100:.2f}%), {det.get('pass_models_count', 0)} PASS / {det.get('fail_models_count', 0)} FAIL; khớp với luật: {audit_report.get('model_rule_agreement')}
+- Các hạng mục checklist FAIL:
 {failed_text}
+
+Quy tắc: chỉ trích dẫn CVE có trong danh sách trên, không thêm CVE khác. Nếu model và luật mâu thuẫn, nói rõ là cần người kiểm tra.
 
 ### 3. Telemetry Mật mã & Kênh kề đo đạc trực tiếp
 - Shannon Entropy: {feat.get('ciphertext_shannon_entropy')} bits/byte | ECB Block Collision: {feat.get('ecb_block_collision_rate', 0)*100:.2f}%
@@ -265,9 +271,10 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
     prof = audit_report["server_profile"]
     feat = audit_report["telemetry_features"]
     checklist = audit_report.get("pentest_checklist", [])
-    cls_id = int(det["consensus_class_id"])
-    cls_name = det["consensus_class_name"]
+    cls_id = int(audit_report.get("rule_detected_class_id", det["consensus_class_id"]))
+    cls_name = audit_report.get("rule_detected_class_name", det["consensus_class_name"])
     conf = det["consensus_confidence"] * 100.0
+    findings = audit_report.get("findings", [])
     verdict = audit_report.get("pentest_verdict", "PASS" if cls_id == 0 else "FAIL")
 
     failed_lines = "\n".join(
@@ -276,23 +283,25 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
         if c["status"] == "FAIL"
     )
     if not failed_lines:
-        failed_lines = "- ✅ Toàn bộ 9/9 hạng mục kiểm thử Pentest đều đạt ngưỡng an toàn."
+        failed_lines = f"- ✅ Toàn bộ {len(checklist)}/{len(checklist)} hạng mục đều đạt ngưỡng."
 
     header = (
         f"# Báo Cáo Tư Vấn An Ninh Mật Mã & Khuyến Nghị Khắc Phục (Track C)\n\n"
         f"- **Hệ Thống Mục Tiêu**: `{prof.get('system_name', prof.get('name'))}` (`{prof.get('domain', 'Application')}`)\n"
         f"- **Endpoint / Môi Trường**: `{audit_report.get('endpoint')}`\n"
         f"- **Giao Thức & Thuật Toán**: `{prof.get('protocol')}` | `{prof.get('cipher_suite')}`\n"
-        f"- **Kết Luận Pentest (6 Models ML/DL Track A)**: **`{verdict}`** — `{cls_name}` (Độ tự tin: **{conf:.2f}%**)\n"
-        f"- **Tham Chiếu Tiêu Chuẩn**: `{prof.get('cwe_id')}`\n\n"
-        f"### Tóm Tắt Hạng Mục Kiểm Thử Pentest\n{failed_lines}\n\n---\n\n"
+        f"- **Kết Luận Pentest (luật bằng chứng Track B)**: **`{verdict}`** — `{cls_name}`\n"
+        f"- **Model Track A (tham khảo)**: `{det['consensus_class_name']}` ({conf:.2f}%)"
+        f"{' — mâu thuẫn với luật, CẦN NGƯỜI KIỂM TRA' if audit_report.get('needs_human_review') else ''}\n\n"
+        f"### Findings, Bằng Chứng & CVE Tham Chiếu\n{findings_markdown(findings)}\n"
+        f"### Checklist Ngưỡng Đặc Trưng (tham khảo, không dùng để kết luận)\n{failed_lines}\n\n---\n\n"
     )
 
     if cls_id == 0:
         return header + (
             f"## 1. Xác Nhận Hệ Thống Đạt Chuẩn An Toàn (PASS)\n"
-            f"Mô hình AI Pentest ở Track A xác nhận triển khai mật mã của **{prof.get('system_name', 'Hệ thống')}** "
-            f"đạt chuẩn an toàn trên toàn bộ dữ liệu thu thập được:\n"
+            f"Không probe nào của Track B tìm thấy bằng chứng lỗi trên **{prof.get('system_name', 'Hệ thống')}**. "
+            f"Các chỉ số đo được:\n"
             f"- **Độ ngẫu nhiên bản mã (`ciphertext_shannon_entropy`)**: `{feat['ciphertext_shannon_entropy']:.3f} bits/byte` (Gần mức lý tưởng `8.000`).\n"
             f"- **Tỷ lệ trùng lặp khối 16-byte (`ecb_block_collision_rate`)**: `{feat['ecb_block_collision_rate']*100:.2f}%` (Không rò rỉ mẫu khối).\n"
             f"- **Tính duy nhất Nonce (`iv_uniqueness_ratio`)**: `{feat['iv_uniqueness_ratio']*100:.2f}%` với khoảng cách Hamming `{feat['iv_hamming_dist_mean']:.3f}` (Chuẩn CSPRNG).\n"
@@ -310,7 +319,7 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
             f"- **Chỉ số vi phạm**: `ecb_block_collision_rate = {feat['ecb_block_collision_rate']*100:.2f}%` (ngưỡng an toàn `<= 5%`), `iv_uniqueness_ratio = {feat['iv_uniqueness_ratio']*100:.1f}%`.\n"
             f"- **Cơ chế toán học**: Chế độ Electronic Codebook (ECB) mã hóa từng khối 128-bit độc lập $C_i = E_K(P_i)$ không dùng IV. Khi dữ liệu trong `{prof.get('domain', 'hệ thống')}` có header hoặc khối lặp lại ($P_i = P_j$), các khối mã tương ứng trùng khít nhau ($C_i = C_j$), làm lộ cấu trúc dữ liệu nhạy cảm và cho phép hoán vị/chèn lại khối mã.\n\n"
             f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
-            f"- **CVSS v3.1**: **7.5 (HIGH)** | **CWE-327** | Vi phạm **NIST SP 800-38A §5.1** & **OWASP A02:2021**.\n\n"
+            f"- **CVSS v3.1**: **7.5 (HIGH)** | **CWE-327** | Vi phạm **NIST SP 800-38A §5.1** & **OWASP A04:2025 (A02:2021 cũ)**.\n\n"
             f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
             f"- **Hành động bắt buộc**: Loại bỏ hoàn toàn `modes.ECB()`, chuyển sang **AES-256-GCM (AEAD)** kèm 96-bit CSPRNG Nonce và AAD.\n\n"
             f"```python\n"
@@ -486,7 +495,7 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
             f"- **Chỉ số vi phạm**: `key_derivation_entropy_score = {feat['key_derivation_entropy_score']:.3f}` (ngưỡng an toàn `>= 0.70`).\n"
             f"- **Cơ chế toán học**: Khóa AES được dẫn xuất bằng `MD5(password)` hoặc zero-padding trực tiếp từ chuỗi mật khẩu người dùng, không có Salt ngẫu nhiên và không có hệ số lặp KDF chậm. Không gian khóa giảm từ $2^{{128}}$ xuống còn vài triệu mật khẩu phổ biến, dễ dàng bị brute-force GPU hoặc Rainbow Table.\n\n"
             f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
-            f"- **CVSS v3.1**: **8.1 (HIGH)** | **CWE-326 / CWE-916 / CWE-321** | Vi phạm **NIST SP 800-132** & **OWASP Password/Key Storage**.\n\n"
+            f"- **CVSS v3.1**: **8.1 (HIGH)** | **CWE-326 / CWE-916 / CWE-321** | Vi phạm **NIST SP 800-132** & **OWASP A04:2025 (A02:2021 cũ)**.\n\n"
             f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
             f"- Thay bằng **Argon2id** hoặc **PBKDF2-HMAC-SHA256** với tối thiểu **600,000 vòng lặp** và **Salt ngẫu nhiên 128-bit** lưu kèm mỗi file/bản ghi.\n\n"
             f"```python\n"
@@ -510,7 +519,7 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
         f"- **Chỉ số vi phạm**: `ciphertext_malleability_score = {feat['ciphertext_malleability_score']:.3f}` (ngưỡng `<= 0.25`), `aead_mode_flag = {feat['aead_mode_flag']}`, `auth_tag_bit_length_norm = {feat['auth_tag_bit_length_norm']:.2f}`.\n"
         f"- **Cơ chế toán học**: AES-CBC chỉ mã hóa mà không xác thực tính toàn vẹn. Trong phép giải mã $P_i = D_K(C_i) \\oplus C_{{i-1}}$, nếu kẻ tấn công sửa $C_{{i-1}}' = C_{{i-1}} \\oplus \\Delta$ (hoặc sửa $IV' = IV \\oplus \\Delta$), khối bản rõ $P_i$ bị biến đổi chính xác thành $P_i' = P_i \\oplus \\Delta$ (ví dụ lật `role=user` thành `role=admn`) mà ứng dụng không phát hiện giả mạo.\n\n"
         f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
-        f"- **CVSS v3.1**: **8.0 (HIGH)** | **CWE-353 / CWE-345** | Vi phạm **NIST SP 800-38D** & **OWASP A02:2021**.\n\n"
+        f"- **CVSS v3.1**: **8.0 (HIGH)** | **CWE-353 / CWE-345** | Vi phạm **NIST SP 800-38D** & **OWASP A04:2025 (A02:2021 cũ)**.\n\n"
         f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
         f"- Bắt buộc dùng **AEAD (`AESGCM`)** để mọi hành vi sửa đổi dù chỉ 1 bit trên ciphertext/nonce/AAD đều bị từ chối với lỗi xác thực Tag.\n\n"
         f"```python\n"

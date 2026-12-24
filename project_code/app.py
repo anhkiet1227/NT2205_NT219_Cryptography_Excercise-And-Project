@@ -25,13 +25,16 @@ OUTPUT_DIR = BASE_DIR / "outputs"
 MODELS_DIR = OUTPUT_DIR / "saved_models"
 CHARTS_DIR = OUTPUT_DIR / "charts"
 REPORTS_DIR = OUTPUT_DIR / "reports"
+MEASURED_DIR = PROC_DIR / "measured"
+CVE_DIR = DATA_DIR / "cve"
 
 from track_a_ml_dl.dataset_builder import (
     AES_10_VULNERABILITIES_CATALOG,
     FEATURE_NAMES,
-    build_full_dataset,
 )
-from track_a_ml_dl.trainer_evaluator import train_and_evaluate_all
+from track_a_ml_dl.measured_dataset import build_measured_dataset
+from track_a_ml_dl.trainer_evaluator import resolve_dataset_path, train_and_evaluate_all
+from track_b_pentest.cve_refs import OWASP_LABEL, OWASP_URL, cve_refs_for_class, findings_markdown
 from track_b_pentest.pentest_aes_server_and_auditor import (
     AESSystemPentestAuditor,
     PENTEST_TARGETS,
@@ -42,6 +45,10 @@ from track_c_llm_advisor.llm_security_advisor import (
     load_env_config,
     save_env_config,
 )
+
+N_TARGETS = len(PENTEST_TARGETS)
+N_PASS_TARGETS = sum(1 for t in PENTEST_TARGETS.values() if t["expected_verdict"] == "PASS")
+N_FAIL_TARGETS = N_TARGETS - N_PASS_TARGETS
 
 st.set_page_config(
     page_title="AES-Pentest AI | ML/DL + System Pentest + Gemini Advisor",
@@ -59,10 +66,11 @@ def render_header() -> None:
                     box-shadow: 0 4px 14px rgba(15,23,42,0.18);">
             <h2 style="margin:0; color:white;">🛡️ Hệ Thống Phân Tích & Pentest Lỗ Hổng Triển Khai AES (3-Track AI Platform)</h2>
             <p style="margin:0.4rem 0 0 0; opacity:0.94; font-size:0.95rem;">
-                <b>Đồ án Môn học Mật mã học (NT2205 / NT219)</b> — Học viên: <b>Võ Anh Kiệt (MSHV: 26848109)</b> |
+                <b>Đồ án Môn học Mật mã học (NT2205 / NT219)</b> — Học viên: <b>Võ Anh Kiệt (MSHV: 26848109)</b>,
+                <b>Trần Đặng Hồng Loan (MSHV: 250202010)</b> |
                 <b>Trường ĐH Công nghệ Thông tin — ĐHQG-HCM (UIT - VNUHCM)</b><br/>
-                <b>Track A:</b> Dataset Google Wycheproof &amp; 6 Model ML/DL trên 10 Lỗ Hổng AES Phổ Biến (+1 PASS) &nbsp;|&nbsp;
-                <b>Track B:</b> Pentest 14 Hệ Thống Đa Ngữ Cảnh (PASS / FAIL) &nbsp;|&nbsp;
+                <b>Track A:</b> Dataset đo từ service AES hộp đen &amp; 6 Model ML/DL (tham khảo) &nbsp;|&nbsp;
+                <b>Track B:</b> Sinh input → gửi service → kiểm tra lỗi, kết luận theo bằng chứng (OWASP A04:2025) &nbsp;|&nbsp;
                 <b>Track C:</b> LLM Advisor (Google AI Studio <code>.env</code>)
             </p>
         </div>
@@ -90,14 +98,14 @@ def render_sidebar() -> Dict[str, str]:
     with st.sidebar:
         st.header("⚙️ Bảng Trạng Thái Pipeline")
 
-        has_data = (PROC_DIR / "aes_dataset_tensors.npz").exists()
+        has_data = resolve_dataset_path(DATA_DIR).exists()
         has_models = (MODELS_DIR / "ml_models.joblib").exists() and (MODELS_DIR / "dl_models.pt").exists()
         has_audit = (REPORTS_DIR / "latest_audit_report.json").exists()
         has_key = bool(env_cfg.get("GEMINI_API_KEY", "").strip())
 
         st.markdown(
             f"""
-            - **Track A (Dataset 11 lớp):** {'✅ Sẵn sàng' if has_data else '⚠️ Chưa tạo'}
+            - **Track A (Dataset đo thật):** {'✅ Sẵn sàng' if has_data else '⚠️ Chưa tạo'}
             - **Track A (6 Models ML/DL):** {'✅ Đã huấn luyện' if has_models else '⚠️ Chưa train'}
             - **Track B (Pentest Report):** {'✅ Có báo cáo' if has_audit else 'ℹ️ Chưa chạy'}
             - **Track C (.env Gemini Key):** {'✅ Đã nạp key' if has_key else '🟡 Chế độ Offline Expert'}
@@ -129,30 +137,82 @@ def render_sidebar() -> Dict[str, str]:
         st.divider()
         st.info(
             "💡 **Kiến trúc 3 Track:**\n"
-            "1. **Track A**: Train/Test 3 ML + 3 DL nhận diện **10 lỗ hổng AES phổ biến nhất** & trạng thái an toàn.\n"
-            "2. **Track B**: Pentest **14 hệ thống thực tế** (API, DB, Cloud S3, Cookie, IoT, VPN, DRM, Backup) với kết quả **PASS / FAIL**.\n"
-            "3. **Track C**: LLM giải thích lý do **PASS/FAIL** và khuyến nghị bản vá code."
+            "1. **Track B**: Probe gửi input vào service AES hộp đen (127.0.0.1), kết luận **PASS / FAIL** theo bằng chứng, gắn CWE + CVE đã đối chiếu NVD.\n"
+            "2. **Track A**: 3 ML + 3 DL học trên đặc trưng đo được, cho ý kiến tham khảo; mâu thuẫn với luật thì báo cần người xem.\n"
+            "3. **Track C**: LLM giải thích finding và đề xuất bản vá, chỉ trích CVE trong danh sách đã kiểm tra."
         )
     return env_cfg
 
 
 def render_track_a_data_tab() -> None:
-    st.subheader("1.1. Danh Mục 10 Lỗ Hổng AES Phổ Biến Nhất (+1 Lớp Chuẩn An Toàn PASS)")
+    st.subheader("1.1. 10 Lớp Lỗi AES (+1 Lớp An Toàn) — CWE & CVE Đã Đối Chiếu NVD")
     st.markdown(
-        "Dataset của **Track A** kết hợp dữ liệu kiểm thử chuẩn quốc tế **Google / C2SP Wycheproof** "
-        "(tải trực tuyến từ GitHub) cùng tín hiệu thực thi mật mã AES và kênh kề thời gian trên **11 lớp** "
-        "(**Class 0: PASS An toàn** và **Classes 1..10: 10 lỗ hổng AES phổ biến nhất**)."
+        f"Mỗi lớp lỗi gắn với CWE thuộc [{OWASP_LABEL}]({OWASP_URL}) và 2–3 CVE thật cùng loại, "
+        "lấy từ NVD (`data/cve/aes_class_cve_mapping.json`). Dataset Track A **không gán đặc trưng theo nhãn**: "
+        "mỗi mẫu là một service AES hộp đen chạy trên 127.0.0.1, đặc trưng là giá trị probe đo được."
     )
 
-    col_act1, col_act2, col_act3 = st.columns([1.1, 1.0, 1.2])
-    with col_act1:
-        samples_per_class = st.slider("Số mẫu mỗi lớp (Samples / Class)", 150, 600, 400, 50)
-    with col_act2:
+    catalog_rows = [{"Class": "0 [PASS]", "Mã": "PASS-00", "Tên": "SECURE_AES_GCM_BASELINE", "Mode": "AES-GCM",
+                     "CWE": "-", "CVE (NVD)": "-", "Cơ chế / chỉ báo": "Nonce 96-bit ngẫu nhiên, tag 128-bit, lỗi đồng nhất."}]
+    for item in AES_10_VULNERABILITIES_CATALOG:
+        refs = cve_refs_for_class(item["class_id"])
+        catalog_rows.append({
+            "Class": f"{item['class_id']} [FAIL]", "Mã": item["vuln_id"], "Tên": item["title"], "Mode": item["mode"],
+            "CWE": item["cwe"], "CVE (NVD)": ", ".join(r["cve_id"] for r in refs),
+            "Cơ chế / chỉ báo": item["math_mechanism"],
+        })
+    st.dataframe(pd.DataFrame(catalog_rows), width="stretch", hide_index=True, height=420)
+    with st.expander("🔗 Link NVD của từng CVE", expanded=False):
+        for item in AES_10_VULNERABILITIES_CATALOG:
+            refs = cve_refs_for_class(item["class_id"])
+            st.markdown(f"**{item['vuln_id']} — {item['title']}**: " + "; ".join(
+                f"[{r['cve_id']}]({r['link']}) ({', '.join(r['nvd_cwes'])}, CVSS {r['cvss_score']})" for r in refs))
+
+    cve_stats = _load_json_if_exists(CVE_DIR / "cve_stats.json")
+    if cve_stats:
+        st.divider()
+        st.subheader("1.2. Dataset CVE Theo OWASP A04:2025 (NVD API 2.0)")
+        a04, aes = cve_stats["a04_all"], cve_stats["a04_aes_related"]
+        c1, c2, c3 = st.columns(3)
+        c1.metric("CVE thuộc 32 CWE của A04:2025", f"{a04['total']:,}")
+        c2.metric("Trong đó liên quan AES/IV/nonce/KDF", f"{aes['total']:,}")
+        c3.metric("Ngày tải", cve_stats["generated_at"][:10])
+        g1, g2 = st.columns(2)
+        with g1:
+            df_cwe = pd.DataFrame(list(a04["by_a04_cwe"].items())[:12], columns=["CWE", "Số CVE"])
+            st.plotly_chart(px.bar(df_cwe, x="CWE", y="Số CVE", title="CWE nhiều CVE nhất (A04:2025)").update_layout(height=320),
+                            width="stretch")
+        with g2:
+            df_year = pd.DataFrame(list(a04["by_year"].items()), columns=["Năm", "Số CVE"])
+            st.plotly_chart(px.bar(df_year, x="Năm", y="Số CVE", title="Số CVE theo năm công bố").update_layout(height=320),
+                            width="stretch")
+        st.caption("Nguồn và giới hạn: `docs/DATA_SOURCES.md`.")
+
+    conf = _load_json_if_exists(REPORTS_DIR / "conformance_results.json")
+    if conf:
+        st.divider()
+        st.subheader("1.3. Kiểm Tra Implementation AES Bằng Vector Chuẩn (NIST CAVP + Wycheproof)")
+        k = conf["nist_cavp_kat_aes"]
+        rows = [{"Bộ vector": "NIST CAVP KAT_AES (ECB+CBC)", "Biến thể service": "lõi AES", "Valid đúng": f"{k['passed']}/{k['total']}",
+                 "Invalid bị từ chối": "-", "Bỏ qua": 0}]
+        for key, label in (("wycheproof_aes_gcm", "Wycheproof AES-GCM"), ("wycheproof_aes_cbc_pkcs5", "Wycheproof AES-CBC-PKCS5")):
+            for v, r in conf[key]["variants"].items():
+                rows.append({"Bộ vector": label, "Biến thể service": v, "Valid đúng": f"{r['valid_ok']}/{r['valid_total']}",
+                             "Invalid bị từ chối": f"{r['invalid_rejected']}/{r['invalid_total']}", "Bỏ qua": r["skipped_unsupported"]})
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        st.info(conf["interpretation"])
+
+    st.divider()
+    st.subheader("1.4. Dataset Đo Từ Service Hộp Đen")
+    col_a, col_b, col_c = st.columns([1.1, 1.0, 1.2])
+    with col_a:
+        per_class = st.slider("Số service mỗi lớp", 20, 300, 200, 10)
+    with col_b:
         seed_val = st.number_input("Random Seed", min_value=1, max_value=9999, value=42, step=1)
-    with col_act3:
+    with col_c:
         st.write("")
         st.write("")
-        if st.button("🚀 Tải Wycheproof & Tạo / Làm Mới Dataset Track A", type="primary", width="stretch"):
+        if st.button("🚀 Đo lại dataset (vài phút)", type="primary", width="stretch"):
             log_box = st.empty()
             logs = []
 
@@ -160,88 +220,35 @@ def render_track_a_data_tab() -> None:
                 logs.append(msg)
                 log_box.code("\n".join(logs[-8:]), language="text")
 
-            with st.spinner("Đang tải Google Wycheproof & xây dựng bộ dữ liệu 11 lớp..."):
-                meta = build_full_dataset(data_dir=DATA_DIR, samples_per_class=samples_per_class, seed=int(seed_val), log_fn=_log)
-            st.success(
-                f"Đã tạo xong Dataset: **{meta['total_samples']:,} mẫu** "
-                f"({meta['num_classes']} lớp, {meta['num_features']} đặc trưng, "
-                f"{meta['wycheproof_summary']['total_vectors']:,} vector Wycheproof)!"
-            )
+            with st.spinner("Đang audit các service AES hộp đen trên 127.0.0.1..."):
+                meta = build_measured_dataset(DATA_DIR, samples_per_class=per_class, seed=int(seed_val), log_fn=_log)
+            st.success(f"Đã đo xong {meta['total_samples']:,} service ({meta['total_requests']:,} request, {meta['elapsed_s']} s).")
             st.cache_data.clear()
 
-    # Show 10 Vulnerabilities Catalog
-    catalog_rows = [
-        {
-            "Class": "0 [PASS]",
-            "Mã Lỗ Hổng": "PASS-00",
-            "Tên Chuẩn / Lỗ Hổng": "SECURE_AES_GCM_BASELINE (An toàn chuẩn NIST SP 800-38D)",
-            "Mode": "AES-256-GCM",
-            "CWE": "NONE",
-            "CVSS": "0.0 (SAFE)",
-            "Cơ Chế Toán Học / Chỉ Báo Chính": "96-bit CSPRNG Nonce duy nhất, 128-bit Tag, Constant-Time, PBKDF2/HKDF.",
-        }
-    ]
-    for item in AES_10_VULNERABILITIES_CATALOG:
-        catalog_rows.append(
-            {
-                "Class": f"{item['class_id']} [FAIL]",
-                "Mã Lỗ Hổng": item["vuln_id"],
-                "Tên Chuẩn / Lỗ Hổng": item["title"],
-                "Mode": item["mode"],
-                "CWE": item["cwe"],
-                "CVSS": f"{item['cvss_score']} ({item['severity']})",
-                "Cơ Chế Toán Học / Chỉ Báo Chính": item["math_mechanism"],
-            }
-        )
-    st.dataframe(pd.DataFrame(catalog_rows), width="stretch", hide_index=True, height=420)
-
-    meta = _load_json_if_exists(PROC_DIR / "dataset_metadata.json")
-    csv_path = PROC_DIR / "aes_vulnerability_dataset.csv"
+    meta = _load_json_if_exists(MEASURED_DIR / "dataset_metadata.json")
+    csv_path = MEASURED_DIR / "aes_vulnerability_dataset.csv"
     if not meta or not csv_path.exists():
-        st.warning("⚠️ Chưa có Dataset trong `project_code/data/processed/`. Hãy bấm nút tạo Dataset ở trên.")
+        st.warning("⚠️ Chưa có dataset đo thật trong `data/processed/measured/`. Bấm nút đo dataset ở trên.")
         return
-
-    st.divider()
-    st.subheader("1.2. Thống Kê Dataset & Bộ Kiểm Thử Google / C2SP Wycheproof")
+    counts = meta["counts_by_split_and_label"]
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Tổng số mẫu (Samples)", f"{meta['total_samples']:,}")
-    m2.metric("Số lớp (1 PASS + 10 Lỗi)", f"{meta.get('num_classes', len(meta['classes']))}")
-    m3.metric("Đặc trưng + Chuỗi 1D", f"{meta['num_features']} + {meta['seq_length']}-step")
-    m4.metric("Vector Wycheproof", f"{meta['wycheproof_summary']['total_vectors']:,}")
-
-    wp_rows = []
-    for fname, info in meta["wycheproof_summary"]["files"].items():
-        wp_rows.append(
-            {
-                "Tệp Wycheproof": fname,
-                "Thuật toán": info["algorithm"],
-                "Tổng Vectors": info["numberOfTests"],
-                "Valid": info["valid"],
-                "Invalid (Test Biên/Lỗi)": info["invalid"],
-                "Acceptable": info["acceptable"],
-            }
-        )
-    c_wp, c_dist = st.columns([1.05, 1.15])
-    with c_wp:
-        st.markdown("**Nguồn Vector Chuẩn Quốc Tế Google Wycheproof:**")
-        st.dataframe(pd.DataFrame(wp_rows), width="stretch", hide_index=True)
+    m1.metric("Tổng số service", f"{meta['total_samples']:,}")
+    m2.metric("Train / Val / Test", " / ".join(str(sum(counts[s].values())) for s in ("train", "val", "test")))
+    m3.metric("OOD / Multi-bug", f"{sum(counts['ood'].values())} / {sum(counts['multi'].values())}")
+    m4.metric("Request đã gửi", f"{meta['total_requests']:,}")
+    st.caption(f"Sinh lúc {meta['generated_at']} ở commit `{meta['generator_commit'][:7]}`, seed {meta['seed']}, {meta['elapsed_s']} s.")
+    with st.expander("Biến thể giữ riêng cho tập OOD (không có trong train)", expanded=False):
+        for k_, v_ in meta["ood_rules"].items():
+            st.markdown(f"- Lớp {k_}: {v_}")
 
     df = _load_dataset_csv(str(csv_path), csv_path.stat().st_mtime)
-    with c_dist:
-        st.markdown("**Khám Phá Phân Phối Đặc Trưng Theo 11 Lớp:**")
-        feat_choice = st.selectbox("Chọn đặc trưng để trực quan hóa:", FEATURE_NAMES, index=2)
-        fig_box = px.box(
-            df,
-            x="class_name",
-            y=feat_choice,
-            color="is_vulnerable",
-            color_discrete_map={0: "#10b981", 1: "#ef4444"},
-            title=f"Phân phối `{feat_choice}` qua 11 lớp (Xanh = PASS, Đỏ = 10 Lỗi AES)",
-        )
-        fig_box.update_layout(height=330, showlegend=False, xaxis_tickangle=-28, margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_box, width="stretch")
-
-    with st.expander("🔍 Xem mẫu dữ liệu thô (22 Đặc trưng + Nhãn 11 lớp)", expanded=False):
+    feat_choice = st.selectbox("Chọn đặc trưng để xem phân phối (tập train):", FEATURE_NAMES, index=2)
+    fig_box = px.box(df[df["split"] == "train"], x="class_name", y=feat_choice, color="is_vulnerable",
+                     color_discrete_map={0: "#10b981", 1: "#ef4444"},
+                     title=f"Phân phối `{feat_choice}` đo được theo lớp (Xanh = PASS, Đỏ = lỗi)")
+    fig_box.update_layout(height=360, showlegend=False, xaxis_tickangle=-28, margin=dict(l=10, r=10, t=40, b=10))
+    st.plotly_chart(fig_box, width="stretch")
+    with st.expander("🔍 Xem mẫu dữ liệu thô", expanded=False):
         st.dataframe(df.head(60), width="stretch", height=300)
 
 
@@ -256,9 +263,9 @@ def render_track_a_models_tab() -> None:
         st.write("")
         st.write("")
         if st.button("🔥 Train & Test 6 Mô Hình Track A", type="primary", width="stretch"):
-            if not (PROC_DIR / "aes_dataset_tensors.npz").exists():
-                st.warning("Chưa có Dataset, đang tự động xây dựng Dataset trước...")
-                build_full_dataset(DATA_DIR, samples_per_class=400, seed=42)
+            if not resolve_dataset_path(DATA_DIR).exists():
+                st.error("Chưa có dataset đo thật. Hãy đo dataset ở Tab 1 trước.")
+                st.stop()
             log_box = st.empty()
             logs = []
 
@@ -286,8 +293,10 @@ def render_track_a_models_tab() -> None:
         return
 
     splits = summary["dataset_splits"]
+    st.caption(f"Dataset: `{Path(splits.get('dataset_file', '')).name}` — chia: {splits.get('split_method', 'stratified row split')}. "
+               "Model chỉ để tham khảo; kết luận PASS/FAIL của pentest lấy từ luật bằng chứng Track B.")
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Train / Val / Test", f"{splits['train_samples']} / {splits['val_samples']} / {splits['test_samples']}")
+    k1.metric("Train / Val / Test / OOD", f"{splits['train_samples']} / {splits['val_samples']} / {splits['test_samples']} / {splits.get('ood_samples', 0)}")
     k2.metric("Best ML Model", summary["best_ml_model"].replace("ML_", ""))
     k3.metric("Best DL Model", summary["best_dl_model"].replace("DL_", ""))
     best_f1 = max(m["macro_f1"] for m in summary["models"].values())
@@ -303,6 +312,9 @@ def render_track_a_models_tab() -> None:
                 "Macro Precision (%)": round(mres["macro_precision"] * 100, 2),
                 "Macro Recall (%)": round(mres["macro_recall"] * 100, 2),
                 "Macro F1 (%)": round(mres["macro_f1"] * 100, 2),
+                "CI95 Acc test": (f"[{mres['test_ci95']['accuracy'][0]*100:.1f}, {mres['test_ci95']['accuracy'][1]*100:.1f}]"
+                                  if mres.get("test_ci95") else "-"),
+                "OOD Acc (%)": round(mres["ood"]["accuracy"] * 100, 2) if mres.get("ood") else None,
                 "ROC-AUC": mres["roc_auc"],
                 "Thời Gian Train (s)": mres["train_time_sec"],
             }
@@ -337,8 +349,13 @@ def render_track_a_models_tab() -> None:
             color_discrete_sequence=["#2563eb", "#10b981"],
             title="Đối Sánh Accuracy & Macro-F1 Trên Tập Test (11 Lớp)",
         )
-        fig_cmp.update_layout(yaxis_range=[80, 102], height=430, xaxis_tickangle=-15)
+        fig_cmp.update_layout(yaxis_range=[0, 102], height=430, xaxis_tickangle=-15)
         st.plotly_chart(fig_cmp, width="stretch")
+
+    base_md = REPORTS_DIR / "track_a_baselines.md"
+    if base_md.exists():
+        with st.expander("📏 So sánh với baseline: luật Track B, nhãn xáo trộn, chỉ ciphertext, ablation", expanded=True):
+            st.markdown(base_md.read_text(encoding="utf-8"))
 
     st.divider()
     st.subheader("2.2. Biểu Đồ Đánh Giá Chuyên Sâu (Confusion Matrix, ROC-AUC, Learning Curves & TVLA)")
@@ -375,30 +392,34 @@ def _display_pentest_report(report: Dict[str, Any]) -> None:
     det = report["track_a_detection"]
     prof = report["server_profile"]
     verdict = report.get("pentest_verdict", det.get("pentest_status", "FAIL"))
+    findings = report.get("findings", [])
+    n_checks = len(report.get("pentest_checklist", []))
+    rule_name = report.get("rule_detected_class_name", det["consensus_class_name"])
 
     if verdict == "PASS":
-        st.success(
-            f"✅ **KẾT QUẢ PENTEST: PASS (AN TOÀN)** — Hệ thống `{prof.get('system_name')}` đạt chuẩn bảo mật AES!  \n"
-            f"Dự đoán đồng thuận: **{det['consensus_class_name']}** ({det['consensus_confidence']*100:.2f}%) | "
-            f"Model Vote: **{det['pass_models_count']}/6 PASS**"
-        )
+        st.success(f"✅ **KẾT QUẢ PENTEST: PASS** — `{prof.get('system_name')}`: không probe nào tìm thấy bằng chứng lỗi.")
+    elif verdict == "FAIL":
+        st.error(f"🚨 **KẾT QUẢ PENTEST: FAIL** — `{prof.get('system_name')}`: lỗi chính **{rule_name}**, "
+                 f"{len(findings)} finding có bằng chứng.")
     else:
-        st.error(
-            f"🚨 **KẾT QUẢ PENTEST: FAIL (PHÁT HIỆN LỖ HỔNG)** — Hệ thống `{prof.get('system_name')}` không vượt qua kiểm thử!  \n"
-            f"Lỗ hổng phát hiện: **{det['consensus_class_name']}** ({det['consensus_confidence']*100:.2f}%) | "
-            f"Model Vote: **{det['fail_models_count']}/6 FAIL** | "
-            f"Hạng mục vi phạm: **{report.get('failed_checks_count', 0)}/9**"
-        )
+        st.warning(f"⚠️ **KẾT QUẢ PENTEST: {verdict}** — audit chưa đủ dữ liệu để kết luận.")
+    if report.get("needs_human_review"):
+        st.warning(f"🧑‍🔬 Model Track A (`{det['consensus_class_name']}`) mâu thuẫn với luật bằng chứng: **cần người kiểm tra**.")
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Verdict Hệ Thống", verdict)
-    c2.metric("Độ Tự Tin Ensemble", f"{det['consensus_confidence']*100:.2f}%")
-    c3.metric("Checklist Pentest", f"{report.get('passed_checks_count', 0)} / 9 PASS")
-    c4.metric("CWE / Chuẩn", str(prof.get("cwe_id", "N/A")).split(":")[0][:26])
+    c1.metric("Verdict (luật bằng chứng)", verdict)
+    c2.metric("Số request đã gửi", f"{report.get('requests_used', 0):,}")
+    c3.metric("Checklist ngưỡng", f"{report.get('passed_checks_count', 0)} / {n_checks} PASS")
+    c4.metric("Model Track A (tham khảo)", f"{det['consensus_confidence']*100:.1f}%")
+
+    st.markdown("**Findings, bằng chứng & CVE tham chiếu:**")
+    st.markdown(findings_markdown(findings))
+    if report.get("evidence_log_path"):
+        st.caption(f"Log request/response đầy đủ: `{report['evidence_log_path']}`")
 
     col_chk, col_votes = st.columns([1.1, 1.0])
     with col_chk:
-        st.markdown("**9 Hạng Mục Kiểm Thử Pentest (Active Probes):**")
+        st.markdown("**Checklist ngưỡng đặc trưng (tham khảo, không dùng để kết luận):**")
         chk_df = pd.DataFrame(report.get("pentest_checklist", []))
         if not chk_df.empty:
             chk_df = chk_df.rename(
@@ -437,11 +458,11 @@ def _display_pentest_report(report: Dict[str, Any]) -> None:
 
 
 def render_track_b_tab() -> None:
-    st.subheader("3.1. Ứng Dụng Model Track A Để Pentest 14 Hệ Thống Đa Ngữ Cảnh (PASS & FAIL)")
+    st.subheader(f"3.1. Pentest {N_TARGETS} Service AES Hộp Đen (Sinh Input → Gửi → Kiểm Tra Lỗi)")
     st.markdown(
-        "Track B thoát khỏi ngữ cảnh chỉ là TLS, triển khai **14 hệ thống thực tế** (API Gateway, PostgreSQL TDE, "
-        "Mobile Vault, Cloud S3, Web Cookie, Hospital DB, Financial Bus, SSO, VPN, Webhook, IoT Firmware, DRM License, "
-        "Backup Archive, Role Cookie) gồm **4 kịch bản chuẩn PASS** và **10 kịch bản lỗi FAIL** tương ứng 10 lỗ hổng AES."
+        f"Mỗi target là một service AES thật chạy trên 127.0.0.1, chỉ mở API công khai (encrypt/decrypt). "
+        f"Bộ probe sinh input, gửi vào service và kiểm tra phản hồi; kết luận theo bằng chứng. "
+        f"Có **{N_PASS_TARGETS} target an toàn** và **{N_FAIL_TARGETS} target có lỗi** (bên kiểm tra không được biết trước)."
     )
 
     models_ready = (MODELS_DIR / "ml_models.joblib").exists() and (MODELS_DIR / "dl_models.pt").exists()
@@ -451,7 +472,7 @@ def render_track_b_tab() -> None:
 
     mode_tab1, mode_tab2 = st.tabs(
         [
-            "🎯 Pentest 14 Hệ Thống Thực Tế (Socket Testbed)",
+            f"🎯 Pentest {N_TARGETS} Target (Socket Testbed)",
             "🧪 Phòng Lab Pentest Tùy Chỉnh (Interactive What-If)",
         ]
     )
@@ -482,31 +503,32 @@ def render_track_b_tab() -> None:
         b_col1, b_col2 = st.columns(2)
         with b_col1:
             if st.button("🚀 Chạy Live Pentest Trên Mục Tiêu Này", type="primary", width="stretch"):
-                with st.spinner(f"Đang khởi chạy Server mục tiêu & thực thi 9 bài test Pentest qua TCP Socket..."):
+                with st.spinner("Đang khởi chạy service mục tiêu & chạy các probe qua TCP..."):
                     auditor = AESSystemPentestAuditor(models_dir=MODELS_DIR, output_dir=OUTPUT_DIR)
                     rep = auditor.audit_profile_in_testbed(selected_pid)
                     st.session_state["latest_audit_report"] = rep
                 st.toast("Pentest hoàn tất! Đã cập nhật kết quả sang Track C.", icon="🛡️")
 
         with b_col2:
-            if st.button("📊 Chạy Batch Pentest Toàn Bộ 14 Hệ Thống (4 PASS + 10 FAIL)", width="stretch"):
-                with st.spinner("Đang Pentest tự động toàn bộ 14 hệ thống (4 PASS + 10 FAIL)..."):
+            if st.button(f"📊 Pentest toàn bộ {N_TARGETS} target", width="stretch"):
+                with st.spinner(f"Đang pentest {N_TARGETS} target..."):
                     auditor = AESSystemPentestAuditor(models_dir=MODELS_DIR, output_dir=OUTPUT_DIR)
                     batch_summary = auditor.audit_all_profiles()
                     st.session_state["batch_pentest_summary"] = batch_summary
                     if batch_summary.get("reports"):
                         st.session_state["latest_audit_report"] = batch_summary["reports"][-1]
                 st.success(
-                    f"Hoàn tất Batch Pentest 14 hệ thống! PASS/FAIL đúng: "
+                    f"Xong {batch_summary['total_profiles_audited']} target. PASS/FAIL đúng (luật): "
                     f"**{batch_summary['verdict_pass_fail_matches']}/{batch_summary['total_profiles_audited']}** | "
-                    f"Phân loại đúng lớp lỗi: **{batch_summary['correct_detections']}/{batch_summary['total_profiles_audited']}**"
+                    f"Đúng lớp lỗi — luật: **{batch_summary['rule_correct_detections']}**, "
+                    f"model: **{batch_summary['model_correct_detections']}**"
                 )
 
         batch_summary = st.session_state.get("batch_pentest_summary") or _load_json_if_exists(
             REPORTS_DIR / "all_profiles_audit_summary.json"
         )
         if batch_summary and batch_summary.get("reports"):
-            with st.expander("📋 Bảng Tổng Hợp Kết Quả Pentest 14 Hệ Thống (4 PASS + 10 FAIL)", expanded=True):
+            with st.expander(f"📋 Tổng hợp kết quả {len(batch_summary['reports'])} target", expanded=True):
                 s_rows = []
                 for r in batch_summary["reports"]:
                     sp = r["server_profile"]
@@ -517,11 +539,12 @@ def render_track_b_tab() -> None:
                             "Hệ Thống": sp["system_name"],
                             "Lĩnh Vực": sp["domain"],
                             "Kỳ Vọng": sp["expected_verdict"],
-                            "Pentest AI": r["pentest_verdict"],
-                            "Lớp Dự Đoán": det["consensus_class_name"],
-                            "Confidence (%)": round(det["consensus_confidence"] * 100, 2),
-                            "Checks PASS": f"{r['passed_checks_count']}/9",
-                            "Khớp": "✅" if det["consensus_class_id"] == sp["expected_class_id"] else "⚠️",
+                            "Verdict (luật)": r["pentest_verdict"],
+                            "Findings": ", ".join(f["finding_id"] for f in r.get("findings", [])) or "-",
+                            "CVE tham chiếu": ", ".join(c["cve_id"] for f in r.get("findings", [])[:1] for c in f.get("cve_refs", [])[:2]) or "-",
+                            "Luật đúng lớp": "✅" if r.get("rule_detected_class_id") == sp["expected_class_id"] else "⚠️",
+                            "Model (tham khảo)": det["consensus_class_name"],
+                            "Cần người xem": "⚠️" if r.get("needs_human_review") else "",
                         }
                     )
                 st.dataframe(pd.DataFrame(s_rows), width="stretch", hide_index=True, height=340)
@@ -530,7 +553,7 @@ def render_track_b_tab() -> None:
                     st.image(str(matrix_img), width="stretch")
 
     with mode_tab2:
-        st.markdown("Tùy chỉnh tham số cấu hình mật mã bất kỳ để xem **6 model Track A** đánh giá **PASS** hay **FAIL**:")
+        st.markdown("Tùy chỉnh cấu hình: app dựng một service AES thật theo cấu hình này rồi audit hộp đen như các target khác.")
         c_s1, c_s2, c_s3 = st.columns(3)
         with c_s1:
             custom_name = st.text_input("Tên hệ thống mô phỏng", value="Payment Microservice Custom Lab")
@@ -550,7 +573,7 @@ def render_track_b_tab() -> None:
             bitflip_vuln = st.checkbox("Không xác thực MAC (Cho phép CBC Bit-Flip)", value=False)
 
         if st.button("🧪 Thực Thi Pentest Mô Phỏng Ngay", type="primary"):
-            with st.spinner("Đang thực thi mã hóa AES thực tế & chạy 6 mô hình ML/DL Track A..."):
+            with st.spinner("Đang dựng service theo cấu hình & chạy probe..."):
                 auditor = AESSystemPentestAuditor(models_dir=MODELS_DIR, output_dir=OUTPUT_DIR)
                 rep = auditor.run_custom_pentest_simulation(
                     system_name=custom_name,
@@ -581,7 +604,7 @@ def render_track_b_tab() -> None:
 def render_track_c_tab(env_cfg: Dict[str, str]) -> None:
     st.subheader("4.1. Track C: LLM Security Advisor Phân Tích Kết Quả Pentest (PASS / FAIL)")
     st.markdown(
-        "Sau khi **Track B** hoàn tất Pentest, **Track C** đọc báo cáo telemetry và chẩn đoán từ Track A:  \n"
+        "Sau khi **Track B** hoàn tất Pentest, **Track C** đọc finding, bằng chứng và CVE tham chiếu (đã đối chiếu NVD):  \n"
         "- Nếu kết quả là **PASS**: Xác nhận hệ thống an toàn và đề xuất các nguyên tắc duy trì bảo mật.  \n"
         "- Nếu kết quả là **FAIL**: Giải thích nguyên nhân toán học, chỉ số vi phạm và sinh hướng dẫn + bản vá code chi tiết.  \n"
         "Hỗ trợ gọi **Google AI Studio** qua file `.env` (chạy model nhẹ & rẻ như `gemini-3.1-flash-lite`) hoặc **Built-in Expert Engine** khi offline."
@@ -601,10 +624,10 @@ def render_track_c_tab(env_cfg: Dict[str, str]) -> None:
     c_sum1, c_sum2, c_sum3 = st.columns([1.4, 0.8, 0.8])
     c_sum1.info(f"**Mục tiêu đang phân tích:** `{prof.get('system_name')}` ({prof.get('domain')})")
     if verdict == "PASS":
-        c_sum2.success(f"**Trạng thái Pentest:** `PASS`")
+        c_sum2.success("**Trạng thái Pentest:** `PASS`")
     else:
-        c_sum2.error(f"**Trạng thái Pentest:** `FAIL`")
-    c_sum3.metric("Phân loại AI", det["consensus_class_name"].split("_", 2)[-1][:22])
+        c_sum2.error(f"**Trạng thái Pentest:** `{verdict}`")
+    c_sum3.metric("Lớp lỗi (luật)", latest_rep.get("rule_detected_class_name", det["consensus_class_name"]).split("_", 2)[-1][:22])
 
     c_prov, c_mod, c_go = st.columns([1.0, 1.1, 1.1])
     with c_prov:
