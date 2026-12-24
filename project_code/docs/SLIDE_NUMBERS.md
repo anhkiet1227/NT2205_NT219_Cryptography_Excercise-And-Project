@@ -106,7 +106,38 @@ Bỏ từng nhóm đặc trưng (RF):
 - bỏ `kdf`: test 91.8%, OOD 79.5%
 - bỏ `ciphertext_stats`: test 97.3%, OOD 85.9%
 
-## 7. Giới hạn cần nói rõ khi trình bày
+## 7. Track A: dự đoán bit khóa S-AES bằng neural network
+
+Nguồn: `outputs/reports/saes_experiments.json` (chi tiết: `saes_experiments.md`)
+
+- S-AES (Musa et al. 2003), 16-bit block, 16-bit key; known plaintext: input P||C bits, label = 16 key bits
+- Mỗi lần: {'train': 100000, 'val': 20000, 'test': 20000}, seed [11, 22, 33], commit `c5c0cff`, 380.2 s
+- Mức ngẫu nhiên: 50%
+
+| Vòng | Split | Phương pháp | Bit đúng (TB seed) | CI95 (seed đầu) | Đúng cả 16 bit |
+|---|---|---|---|---|---|
+| 1 | iid | linear | 49.99% | [49.93–50.28] | 0.003% |
+| 1 | iid | majority_bit | 50.03% | [49.88–50.22] | 0.000% |
+| 1 | iid | mlp | 54.02% | [53.70–54.06] | 0.007% |
+| 1 | iid | mlp_random_labels | 50.00% | [49.78–50.14] | 0.000% |
+| 1 | key | linear | 49.96% | [49.79–50.13] | 0.002% |
+| 1 | key | majority_bit | 49.83% | [49.55–49.91] | 0.000% |
+| 1 | key | mlp | 54.04% | [53.77–54.11] | 0.008% |
+| 1 | key | mlp_random_labels | 50.04% | [49.95–50.28] | 0.002% |
+| 2 | iid | linear | 49.96% | [49.77–50.11] | 0.002% |
+| 2 | iid | majority_bit | 50.10% | [50.02–50.35] | 0.003% |
+| 2 | iid | mlp | 50.01% | [49.92–50.24] | 0.002% |
+| 2 | iid | mlp_random_labels | 50.11% | [49.87–50.21] | 0.000% |
+| 2 | key | linear | 50.04% | [49.82–50.17] | 0.002% |
+| 2 | key | majority_bit | 49.86% | [49.73–50.08] | 0.000% |
+| 2 | key | mlp | 49.92% | [49.73–50.09] | 0.000% |
+| 2 | key | mlp_random_labels | 49.83% | [49.74–50.07] | 0.000% |
+
+Đường học (MLP, split theo khóa): 1 vòng/10,000 mẫu: 51.30%, 1 vòng/30,000 mẫu: 51.93%, 1 vòng/100,000 mẫu: 53.93%, 1 vòng/300,000 mẫu: 55.16%, 2 vòng/10,000 mẫu: 49.99%, 2 vòng/30,000 mẫu: 49.90%, 2 vòng/100,000 mẫu: 49.90%, 2 vòng/300,000 mẫu: 49.87%
+
+Vét cạn 2^16 khóa: 1 vòng, 1 cặp: khóa đúng trong ứng viên 100%, TB 1.76 ứng viên; 1 vòng, 2 cặp: khóa đúng trong ứng viên 100%, TB 1.00 ứng viên; 2 vòng, 1 cặp: khóa đúng trong ứng viên 100%, TB 2.12 ứng viên; 2 vòng, 2 cặp: khóa đúng trong ứng viên 100%, TB 1.00 ứng viên
+
+## 8. Giới hạn cần nói rõ khi trình bày
 
 - Service là service lab do nhóm viết, lỗi cài sẵn; chưa thử trên hệ thống thật bên ngoài.
 - Lớp KDF yếu chỉ bắt được khi mật khẩu nằm trong từ điển của auditor (cố ý chỉ phủ một phần).

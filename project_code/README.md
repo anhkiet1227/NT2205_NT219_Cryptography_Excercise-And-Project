@@ -4,7 +4,8 @@
 - **Giảng viên:** TS. Nguyễn Ngọc Tự
 - **Nhóm:** Võ Anh Kiệt (MSHV `26848109`), Trần Đặng Hồng Loan (MSHV `250202010`)
 - **Phân công:** Kiệt — Track A (dataset, 6 model ML/DL), Track C, giao diện Streamlit ban đầu.
-  Loan — Track B (service hộp đen, bộ probe, luật bằng chứng), dataset CVE, dataset đo thật và phần đánh giá.
+  Loan — Track B (service hộp đen, bộ probe, luật bằng chứng), dataset CVE, dataset đo thật, phần đánh giá
+  và thí nghiệm S-AES (Track A phân tích mật mã).
 
 ## Bài toán
 
@@ -22,7 +23,8 @@ Cách làm: **sinh input → gửi vào service → kiểm tra phản hồi**. M
 | Track B — probe | `track_b_pentest/probes.py` | 10 probe P0–P9: ECB, IV/nonce, keystream reuse, sửa bit, tag cắt ngắn + giả mạo, padding oracle (khôi phục 1 byte), timing (TVLA/Welch t), từ điển KDF, test kiểu Wycheproof. Kết luận PASS / CONDITIONAL / FAIL theo luật bằng chứng. |
 | Kiểm tra implementation | `track_b_pentest/conformance.py` | Chạy NIST CAVP KAT và Wycheproof qua lõi AES của service. |
 | Dataset CVE | `data/cve/` | CVE trên NVD thuộc 32 CWE của A04:2025, ánh xạ 10 lớp lỗi → CWE → CVE có link. |
-| Track A — model | `track_a_ml_dl/` | Dataset đo từ 2.660 service hộp đen, 6 model ML/DL, baseline, OOD. Model chỉ để tham khảo. |
+| Track A — phân tích mật mã | `track_a_cryptanalysis/` | S-AES (kiểm bằng ví dụ của Musa et al. 2003) và thí nghiệm neural network dự đoán bit khóa: split theo khóa, đối chứng nhãn xáo trộn, baseline tuyến tính và vét cạn 2^16 khóa. |
+| Bộ phân loại tham khảo | `track_a_ml_dl/` | Dataset đo từ 2.660 service hộp đen, 6 model ML/DL, baseline, OOD. Model chỉ để tham khảo (tên thư mục giữ từ bản giữa kỳ). |
 | Track C — advisor | `track_c_llm_advisor/` | Giải thích finding, đề xuất bản vá; chỉ trích CVE trong danh sách đã kiểm tra. Không có API key thì dùng engine offline. |
 | Giao diện | `app.py`, `cli.py` | Streamlit và dòng lệnh. |
 
@@ -75,6 +77,7 @@ python -m track_a_ml_dl.baselines                        # baseline, nhãn xáo 
 python cli.py audit --profile all                        # pentest 14 target
 python track_b_pentest/run_probe_matrix.py --per-class 20 --seed 2026   # luật trên biến thể ngẫu nhiên
 python track_b_pentest/conformance.py                    # NIST CAVP + Wycheproof
+python -m track_a_cryptanalysis.saes_experiment          # Track A: S-AES (khoảng 40 phút; --quick để thử)
 python data/cve/fetch_nvd_cves.py --offline              # dựng lại dataset CVE từ cache
 python data/cve/build_class_mapping.py                   # ánh xạ lớp -> CVE
 python docs/make_slide_numbers.py                        # sinh lại docs/SLIDE_NUMBERS.md
