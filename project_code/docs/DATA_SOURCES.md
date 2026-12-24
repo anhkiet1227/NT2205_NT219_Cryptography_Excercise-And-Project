@@ -75,3 +75,16 @@ có CWE khớp lớp hoặc có ghi chú.
   `SERVICE_WEAK_PASSWORDS` là chuỗi phổ biến, không phải bí mật thật.
 - Từ điển của auditor: `AUDITOR_PASSWORD_DICTIONARY` trong `track_b_pentest/probes.py`
   (mật khẩu phổ biến công khai). Cố ý chỉ phủ một phần danh sách của service.
+
+## 6. Dataset đo từ service hộp đen (Track A, `data/processed/measured/`)
+
+- Sinh bằng `python -m track_a_ml_dl.measured_dataset` (chạy trong `project_code/`), seed 42,
+  code ở commit `5a6fc41`. Chạy ngày 2026-12-24 trên Intel i5-8500, 3 tiến trình, 338 s,
+  1.684.145 request tới service trên 127.0.0.1.
+- 2.660 mẫu, mỗi mẫu là một service khác nhau: train 1.540, val 330, test 330
+  (140/30/30 mỗi lớp), OOD 440 (40 mỗi lớp), multi 20 (2 lỗi cùng lúc).
+- Đặc trưng là giá trị probe đo được. Nhãn chỉ dùng làm đáp án.
+- OOD: các biến thể không có trong train (xem `ood_rules` trong `dataset_metadata.json`).
+- `logs/`: 57 log request/response mẫu (gzip) để kiểm tra lại bằng tay.
+- Phần timing phụ thuộc máy, nên chạy lại sẽ không ra từng byte giống hệt; SHA-256 trong
+  metadata là của lần chạy này.

@@ -1,0 +1,201 @@
+[
+  {
+    "vuln_id": "VULN-01",
+    "class_id": 1,
+    "code_name": "VULN_01_AES_ECB_PATTERN_LEAK",
+    "title": "AES-ECB Electronic Codebook Pattern Leakage",
+    "mode": "AES-ECB",
+    "cwe": "CWE-327",
+    "cve_examples": "CVE-2020-11500, CVE-2022-28382, CVE-2002-1697",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2020-11500",
+      "https://nvd.nist.gov/vuln/detail/CVE-2022-28382",
+      "https://nvd.nist.gov/vuln/detail/CVE-2002-1697"
+    ],
+    "nist_violation": "NIST SP 800-38A Section 5.1 (Deterministic Block Encoding)",
+    "cvss_score": 7.5,
+    "severity": "HIGH",
+    "math_mechanism": "C_i = E_K(P_i). Do không có IV liên kết khối, nếu P_i = P_j thì C_i = C_j (bảo toàn mẫu khối 16-byte).",
+    "key_indicator": "ecb_block_collision_rate > 0.15 & iv_entropy == 0"
+  },
+  {
+    "vuln_id": "VULN-02",
+    "class_id": 2,
+    "code_name": "VULN_02_CBC_STATIC_ZERO_IV",
+    "title": "AES-CBC Static / Hardcoded / All-Zero IV",
+    "mode": "AES-CBC",
+    "cwe": "CWE-329 / CWE-1204",
+    "cve_examples": "CVE-2025-0714, CVE-2023-48056, CVE-2025-1241",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-0714",
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-48056",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-1241"
+    ],
+    "nist_violation": "NIST SP 800-38A Appendix C (IV Unpredictability & Uniqueness)",
+    "cvss_score": 7.4,
+    "severity": "HIGH",
+    "math_mechanism": "C_1 = E_K(P_1 ⊕ IV_const). Mọi bản tin có chung tiền tố P_1 sẽ tạo ra khối mã C_1 giống hệt nhau.",
+    "key_indicator": "iv_uniqueness_ratio <= 0.15 hoặc iv_zero_byte_ratio >= 0.85"
+  },
+  {
+    "vuln_id": "VULN-03",
+    "class_id": 3,
+    "code_name": "VULN_03_CBC_PREDICTABLE_SEQ_IV",
+    "title": "AES-CBC Predictable / Sequential Counter IV (BEAST)",
+    "mode": "AES-CBC",
+    "cwe": "CWE-329",
+    "cve_examples": "CVE-2022-46397, CVE-2011-3389",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2022-46397",
+      "https://nvd.nist.gov/vuln/detail/CVE-2011-3389"
+    ],
+    "nist_violation": "NIST SP 800-38A Appendix C (Requires CSPRNG or Encrypted IV)",
+    "cvss_score": 7.4,
+    "severity": "HIGH",
+    "math_mechanism": "IV_{k+1} = IV_k + Δ. Kẻ tấn công chọn P_1' = P_guess ⊕ IV_old ⊕ IV_{k+1} để kiểm tra C_1' == C_1 (Chosen-Plaintext).",
+    "key_indicator": "iv_sequential_autocorr > 0.80 & iv_hamming_dist_mean < 0.18"
+  },
+  {
+    "vuln_id": "VULN-04",
+    "class_id": 4,
+    "code_name": "VULN_04_CBC_PKCS7_PADDING_ORACLE",
+    "title": "AES-CBC PKCS#7 Explicit Padding Oracle (Vaudenay)",
+    "mode": "AES-CBC",
+    "cwe": "CWE-209 / CWE-203",
+    "cve_examples": "CVE-2010-3332, CVE-2016-2107, CVE-2026-29146",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2010-3332",
+      "https://nvd.nist.gov/vuln/detail/CVE-2016-2107",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-29146"
+    ],
+    "nist_violation": "RFC 8446 / NIST SP 800-52r2 (Uniform Decryption Failure Alert)",
+    "cvss_score": 8.6,
+    "severity": "HIGH",
+    "math_mechanism": "P_i' = D_K(C_i) ⊕ C_{i-1}'. Server trả lỗi khác nhau khi P_i' có hậu tố PKCS#7 hợp lệ (0x01..0x10), làm lộ D_K(C_i) từng byte.",
+    "key_indicator": "padding_oracle_error_leak_rate > 0.70"
+  },
+  {
+    "vuln_id": "VULN-05",
+    "class_id": 5,
+    "code_name": "VULN_05_CBC_TIMING_SIDE_CHANNEL",
+    "title": "AES-CBC MAC-then-Encrypt Timing Side-Channel (Lucky13)",
+    "mode": "AES-CBC + HMAC",
+    "cwe": "CWE-208 / CWE-385",
+    "cve_examples": "CVE-2013-0169, CVE-2018-10844, CVE-2026-32935",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2013-0169",
+      "https://nvd.nist.gov/vuln/detail/CVE-2018-10844",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-32935"
+    ],
+    "nist_violation": "NIST SP 800-52r2 / RFC 7366 (Requires Encrypt-then-MAC & Constant-Time)",
+    "cvss_score": 7.4,
+    "severity": "HIGH",
+    "math_mechanism": "Thoát sớm khi sai Padding trước khi băm HMAC hoặc số vòng nén SHA-256 phụ thuộc độ dài bản rõ sau khi bỏ padding.",
+    "key_indicator": "tvla_welch_t_stat > 4.5 & padding_error_timing_delta_us > 12.0"
+  },
+  {
+    "vuln_id": "VULN-06",
+    "class_id": 6,
+    "code_name": "VULN_06_GCM_NONCE_REUSE_FORBIDDEN",
+    "title": "AES-GCM Nonce Reuse (Two-Time Pad & Forbidden Attack)",
+    "mode": "AES-GCM",
+    "cwe": "CWE-323",
+    "cve_examples": "CVE-2026-81019, CVE-2026-59099, CVE-2016-0270",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-81019",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-59099",
+      "https://nvd.nist.gov/vuln/detail/CVE-2016-0270"
+    ],
+    "nist_violation": "NIST SP 800-38D Section 8 (Uniqueness Requirement on IV/Nonce)",
+    "cvss_score": 9.1,
+    "severity": "CRITICAL",
+    "math_mechanism": "C_1 ⊕ C_2 = P_1 ⊕ P_2 và T_1 ⊕ T_2 = Σ (C_{1,i} ⊕ C_{2,i})·H^i trên GF(2^128), giải phương trình đa thức thu hồi khóa xác thực H.",
+    "key_indicator": "aead_mode_flag == 1 & iv_uniqueness_ratio < 0.70 & keystream_xor_leak_score > 0.50"
+  },
+  {
+    "vuln_id": "VULN-07",
+    "class_id": 7,
+    "code_name": "VULN_07_CTR_KEYSTREAM_REUSE",
+    "title": "AES-CTR Counter Reset / Keystream Reuse",
+    "mode": "AES-CTR",
+    "cwe": "CWE-323",
+    "cve_examples": "CVE-2023-22912, CVE-2026-56369, CVE-2017-13077",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-22912",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-56369",
+      "https://nvd.nist.gov/vuln/detail/CVE-2017-13077"
+    ],
+    "nist_violation": "NIST SP 800-38A Appendix B (Counter Uniqueness Across Messages)",
+    "cvss_score": 8.8,
+    "severity": "HIGH",
+    "math_mechanism": "C_i = P_i ⊕ E_K(Nonce || Ctr). Khi Counter khởi tạo lại từ 0 dưới cùng khóa K, luồng khóa E_K lặp lại hoàn toàn.",
+    "key_indicator": "aead_mode_flag == 0 & keystream_xor_leak_score > 0.65 & ciphertext_malleability_score > 0.75"
+  },
+  {
+    "vuln_id": "VULN-08",
+    "class_id": 8,
+    "code_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
+    "title": "AES-GCM Truncated / Unverified Authentication Tag",
+    "mode": "AES-GCM",
+    "cwe": "CWE-347 / CWE-354",
+    "cve_examples": "CVE-2023-37464, CVE-2026-32313, CVE-2025-54887",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-37464",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-32313",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-54887"
+    ],
+    "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits)",
+    "cvss_score": 8.2,
+    "severity": "HIGH",
+    "math_mechanism": "Cắt Tag xác thực xuống t ∈ {16, 32} bit cho phép giả mạo gói tin với xác suất 2^{-t} và thực hiện Key-Recovery qua Tag Forgery.",
+    "key_indicator": "auth_tag_bit_length_norm < 0.50 & tag_forgery_acceptance_rate > 0.20"
+  },
+  {
+    "vuln_id": "VULN-09",
+    "class_id": 9,
+    "code_name": "VULN_09_WEAK_KDF_HARDCODED_KEY",
+    "title": "AES Weak Key Derivation / Low-Entropy Unsalted Key",
+    "mode": "AES-CBC / AES-GCM (Weak KDF)",
+    "cwe": "CWE-916 / CWE-321 / CWE-326",
+    "cve_examples": "CVE-2026-118991, CVE-2026-8881, CVE-2020-13777",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-118991",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-8881",
+      "https://nvd.nist.gov/vuln/detail/CVE-2020-13777"
+    ],
+    "nist_violation": "NIST SP 800-132 (PBKDF2 Salt >= 128-bit & Iteration Count)",
+    "cvss_score": 8.1,
+    "severity": "HIGH",
+    "math_mechanism": "K = PadZero(ASCII_Password) hoặc SHA256(pwd) không có Salt/PBKDF2 khiến không gian khóa thực tế giảm từ 2^128 xuống < 2^35.",
+    "key_indicator": "key_derivation_entropy_score < 0.35"
+  },
+  {
+    "vuln_id": "VULN-10",
+    "class_id": 10,
+    "code_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
+    "title": "Unauthenticated AES-CBC Ciphertext Malleability (Bit-Flipping)",
+    "mode": "AES-CBC (No MAC)",
+    "cwe": "CWE-353 / CWE-345",
+    "cve_examples": "CVE-2025-30156, CVE-2025-68931, CVE-2026-149853",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-30156",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-68931",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-149853"
+    ],
+    "nist_violation": "NIST SP 800-38D / OWASP Authenticated Encryption Requirement",
+    "cvss_score": 8.0,
+    "severity": "HIGH",
+    "math_mechanism": "P_i = D_K(C_i) ⊕ C_{i-1}. Khi sửa C_{i-1}' = C_{i-1} ⊕ Δ, bản rõ khối kế tiếp bị biến đổi chính xác thành P_i' = P_i ⊕ Δ mà không bị phát hiện.",
+    "key_indicator": "ciphertext_malleability_score > 0.75 & aead_mode_flag == 0 & padding_oracle_error_leak_rate < 0.25"
+  }
+]
