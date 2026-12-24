@@ -132,7 +132,7 @@ def build_llm_advisor_prompt(audit_report: Dict[str, Any]) -> str:
 - **KẾT LUẬN PENTEST**: **{verdict}** — lớp lỗi chính: **{rule_name}**
 - Findings, bằng chứng đo được và CVE thật cùng loại (đã đối chiếu NVD):
 {findings_text}
-- Model ML/DL Track A (chỉ tham khảo): **{det.get('consensus_class_name')}** ({det.get('consensus_confidence', 0)*100:.2f}%), {det.get('pass_models_count', 0)} PASS / {det.get('fail_models_count', 0)} FAIL; khớp với luật: {audit_report.get('model_rule_agreement')}
+- Model ML/DL (chỉ tham khảo): **{det.get('consensus_class_name')}** ({det.get('consensus_confidence', 0)*100:.2f}%), {det.get('pass_models_count', 0)} PASS / {det.get('fail_models_count', 0)} FAIL; khớp với luật: {audit_report.get('model_rule_agreement')}
 - Các hạng mục checklist FAIL:
 {failed_text}
 
@@ -291,7 +291,7 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
         f"- **Endpoint / Môi Trường**: `{audit_report.get('endpoint')}`\n"
         f"- **Giao Thức & Thuật Toán**: `{prof.get('protocol')}` | `{prof.get('cipher_suite')}`\n"
         f"- **Kết Luận Pentest (luật bằng chứng Track B)**: **`{verdict}`** — `{cls_name}`\n"
-        f"- **Model Track A (tham khảo)**: `{det['consensus_class_name']}` ({conf:.2f}%)"
+        f"- **Model ML/DL (tham khảo)**: `{det['consensus_class_name']}` ({conf:.2f}%)"
         f"{' — mâu thuẫn với luật, CẦN NGƯỜI KIỂM TRA' if audit_report.get('needs_human_review') else ''}\n\n"
         f"### Findings, Bằng Chứng & CVE Tham Chiếu\n{findings_markdown(findings)}\n"
         f"### Checklist Ngưỡng Đặc Trưng (tham khảo, không dùng để kết luận)\n{failed_lines}\n\n---\n\n"
