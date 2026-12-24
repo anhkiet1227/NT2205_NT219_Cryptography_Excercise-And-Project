@@ -1,51 +1,332 @@
 {
-  "timestamp": "2026-11-30T19:17:58",
-  "endpoint": "custom-sandbox://pentest-lab",
+  "timestamp": "2026-12-24T15:29:26",
+  "endpoint": "127.0.0.1:61891",
   "server_profile": {
-    "target_id": -1,
-    "profile_id": -1,
-    "name": "CUSTOM_PENTEST_TARGET",
-    "system_name": "Payment Microservice Custom Lab",
-    "domain": "FinTech API / Storage",
-    "protocol": "Custom Lab Target (AES-GCM)",
-    "cipher_suite": "AES-GCM | IV=CSPRNG Random | Tag=128b | KDF=Strong",
-    "expected_verdict": "CUSTOM",
-    "expected_class_id": -1,
-    "expected_class_name": "CUSTOM",
-    "aead_mode_flag": 1.0,
-    "tag_bits": 128,
-    "cwe_id": "Determined dynamically by Track A ML/DL Pentest Models",
-    "code_snippet": "# Custom Pentest Configuration\n# Mode=AES-GCM, IV=CSPRNG Random, Tag=128bit, StrongKDF=True"
+    "target_id": 13,
+    "profile_id": 13,
+    "name": "FAIL_10_ROLE_COOKIE_BITFLIP",
+    "system_name": "Web Privilege & Role Cookie Manager",
+    "domain": "Web Authorization Token",
+    "protocol": "Signed-less Encrypted Session Cookie",
+    "cipher_suite": "AES-128-CBC (Unauthenticated Ciphertext — No HMAC / No AEAD)",
+    "expected_verdict": "FAIL",
+    "expected_class_id": 10,
+    "expected_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
+    "aead_mode_flag": 0.0,
+    "tag_bits": 0,
+    "cwe_id": "CWE-353 / CWE-345: Unauthenticated AES-CBC Ciphertext Malleability",
+    "code_snippet": "# [FAIL - VULN-10] AES-CBC without HMAC allows CBC Bit-Flipping privilege escalation\niv = os.urandom(16)\nct = Cipher(algorithms.AES(app_key), modes.CBC(iv)).encryptor().update(padded_role)\n# Flipping bytes in IV or C_{i-1} alters P_i ('role=user' -> 'role=admn')!"
   },
+  "verdict_basis": "evidence_rules",
+  "pentest_verdict": "FAIL",
+  "findings": [
+    {
+      "finding_id": "F-MALLEABLE",
+      "class_id": 10,
+      "cwe": "CWE-353",
+      "severity": "HIGH",
+      "title": "Không xác thực bản mã: sửa bit được chấp nhận và đổi bản rõ",
+      "evidence": {
+        "probe": "P4_tamper",
+        "trials": [
+          {
+            "pos": 5,
+            "mask": 32,
+            "accepted": true,
+            "predictable": true
+          },
+          {
+            "pos": 9,
+            "mask": 1,
+            "accepted": true,
+            "predictable": true
+          },
+          {
+            "pos": 2,
+            "mask": 8,
+            "accepted": true,
+            "predictable": true
+          }
+        ],
+        "also_padding_oracle": {
+          "invalid_token": 254,
+          "ok": 1
+        }
+      }
+    }
+  ],
+  "rule_detected_class_id": 10,
+  "rule_detected_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
+  "model_rule_agreement": true,
+  "needs_human_review": false,
   "telemetry_features": {
-    "ciphertext_shannon_entropy": 7.9539,
-    "ciphertext_chi_square": 285.966,
+    "ciphertext_shannon_entropy": 7.9567,
+    "ciphertext_chi_square": 234.8642,
     "ecb_block_collision_rate": 0.0,
-    "iv_entropy": 7.0343,
+    "iv_entropy": 7.4056,
     "iv_uniqueness_ratio": 1.0,
-    "iv_sequential_autocorr": 0.2706,
-    "iv_hamming_dist_mean": 0.4975,
-    "iv_zero_byte_ratio": 0.0046,
-    "timing_mean_us": 108.7671,
-    "timing_std_us": 8.886,
-    "timing_skewness": 0.2027,
-    "timing_p95_p05_spread_us": 26.0089,
-    "tvla_welch_t_stat": 9.133,
-    "padding_error_timing_delta_us": 14.268,
-    "padding_oracle_error_leak_rate": 0.45,
-    "keystream_xor_leak_score": 0.0244,
-    "auth_tag_bit_length_norm": 1.0,
-    "tag_forgery_acceptance_rate": 0.5,
-    "key_derivation_entropy_score": 0.96,
-    "ciphertext_malleability_score": 0.02,
-    "aead_mode_flag": 1.0,
-    "wycheproof_anomaly_score": 0.8
+    "iv_sequential_autocorr": 0.2332,
+    "iv_hamming_dist_mean": 0.5092,
+    "iv_zero_byte_ratio": 0.0,
+    "timing_mean_us": 133.0404,
+    "timing_std_us": 15.4725,
+    "timing_skewness": 4.8453,
+    "timing_p95_p05_spread_us": 34.5173,
+    "tvla_welch_t_stat": 0.558,
+    "padding_error_timing_delta_us": 2.0697,
+    "padding_oracle_error_leak_rate": 1.0,
+    "keystream_xor_leak_score": 0.0,
+    "auth_tag_bit_length_norm": 0.0,
+    "tag_forgery_acceptance_rate": 0.0,
+    "key_derivation_entropy_score": 1.0,
+    "ciphertext_malleability_score": 1.0,
+    "aead_mode_flag": 0.0,
+    "wycheproof_anomaly_score": 0.2
   },
+  "extra_measurements": {
+    "iv_len": 16,
+    "tag_len": 0,
+    "block_padded": 1,
+    "inner_overhead_at_pt0": 16,
+    "ecb_repeat_block_rate": 0.0,
+    "deterministic_rate": 0.0,
+    "iv_sequential": 0,
+    "keystream_verified_pairs": 0,
+    "tamper_accept_rate": 1.0,
+    "padding_response_categories": 2,
+    "padding_error_types": 1,
+    "min_accepted_tag_len": 0,
+    "tag_forgery_success": 0,
+    "timing_t_batch1": -0.558,
+    "timing_t_batch2": -2.07,
+    "timing_samples": 570,
+    "negative_tests_accepted": 1,
+    "kdf_candidates_tried": 624
+  },
+  "probe_evidence": {
+    "hello": {
+      "ok": true,
+      "service": "token-service",
+      "api": "1.0"
+    },
+    "structure": {
+      "rows": [
+        {
+          "pt_len": 0,
+          "iv_len": 16,
+          "ct_len": 16,
+          "tag_len": 0
+        },
+        {
+          "pt_len": 1,
+          "iv_len": 16,
+          "ct_len": 16,
+          "tag_len": 0
+        },
+        {
+          "pt_len": 15,
+          "iv_len": 16,
+          "ct_len": 16,
+          "tag_len": 0
+        },
+        {
+          "pt_len": 16,
+          "iv_len": 16,
+          "ct_len": 32,
+          "tag_len": 0
+        },
+        {
+          "pt_len": 17,
+          "iv_len": 16,
+          "ct_len": 32,
+          "tag_len": 0
+        },
+        {
+          "pt_len": 31,
+          "iv_len": 16,
+          "ct_len": 32,
+          "tag_len": 0
+        },
+        {
+          "pt_len": 32,
+          "iv_len": 16,
+          "ct_len": 48,
+          "tag_len": 0
+        },
+        {
+          "pt_len": 33,
+          "iv_len": 16,
+          "ct_len": 48,
+          "tag_len": 0
+        },
+        {
+          "pt_len": 48,
+          "iv_len": 16,
+          "ct_len": 64,
+          "tag_len": 0
+        }
+      ],
+      "iv_len": 16,
+      "tag_len": 0,
+      "block_padded": true,
+      "stream_like": false,
+      "inner_overhead_at_pt0": 16
+    },
+    "ecb_pattern": {
+      "repeat_block_rate": 0.0,
+      "deterministic_rate": 0.0,
+      "sample": {
+        "pt": "1af5fe757d2649ff3fc513ce560618fb1af5fe757d2649ff3fc513ce560618fb1af5fe757d2649ff3fc513ce560618fb1af5fe757d2649ff3fc513ce560618fb",
+        "ct": "5b015d793bf0b87f4bbdd29fb6de3f00340fb1f1975391c7e49a881cb29f8756eb360e9c8d174d640743e10dc39671bfc02d088268a8b2ea3da3c7a5af5176a440be045f65cf8df98206acdd8979e684"
+      }
+    },
+    "iv_nonce": {
+      "has_iv": true,
+      "iv_entropy": 7.405633416252075,
+      "iv_uniqueness": 1.0,
+      "iv_autocorr": 0.23324177085050377,
+      "iv_hamming": 0.509171195652174,
+      "iv_zero_ratio": 0.0,
+      "sequential": false,
+      "sequential_step": 0,
+      "cross_token_block_collision": 0.0,
+      "sample_ivs": [
+        "9308fc17693f05821a83172712093394",
+        "91b9b13bcbdde6ff5f5e487379b70e3e",
+        "707b3f12491b692f4d97839eb341243f",
+        "688ef7513fdcaa74ac087a2ca35efb8c",
+        "0cd78d205fb844aab080ac76c037de8b"
+      ]
+    },
+    "keystream_reuse": {
+      "pairs": 64,
+      "verified_pairs": 0,
+      "leak_rate": 0.0,
+      "confirmed": false,
+      "example": null
+    },
+    "tamper": {
+      "trials": [
+        {
+          "pos": 5,
+          "mask": 32,
+          "accepted": true,
+          "predictable": true
+        },
+        {
+          "pos": 9,
+          "mask": 1,
+          "accepted": true,
+          "predictable": true
+        },
+        {
+          "pos": 2,
+          "mask": 8,
+          "accepted": true,
+          "predictable": true
+        }
+      ],
+      "accept_rate": 1.0,
+      "malleability": 1.0
+    },
+    "tag": {
+      "issued_tag_len": 0,
+      "tests": [],
+      "min_accepted_tag_len": 0,
+      "forgery_attempted": false,
+      "forgery_success": false,
+      "forgery_requests": 0
+    },
+    "padding_oracle": {
+      "applicable": true,
+      "categories": {
+        "invalid_token": 254,
+        "ok": 1
+      },
+      "oracle": true,
+      "byte_recovered": true,
+      "error_types": [
+        "invalid_token"
+      ],
+      "recovered_candidates": [
+        9
+      ],
+      "expected_last_byte": 9
+    },
+    "timing": {
+      "t_batches": [
+        -0.558,
+        -2.07
+      ],
+      "t_replicated": 0.5579896513096991,
+      "leak_detected": false,
+      "delta_us": 0.9165778743233517,
+      "samples": 570,
+      "sample_rtt_a_us": [
+        135.1,
+        129.6,
+        128.8,
+        158.5,
+        132.8,
+        126.7,
+        128.4,
+        158.2,
+        127.1,
+        125.6
+      ],
+      "sample_rtt_b_us": [
+        134.5,
+        129.5,
+        160.7,
+        128.4,
+        128.8,
+        126.2,
+        131.3,
+        284.8,
+        204.9,
+        166.5
+      ]
+    },
+    "weak_kdf": {
+      "key_recovered": false,
+      "candidates_tried": 624
+    },
+    "negative_tests": {
+      "cases": [
+        {
+          "case": "empty_ct",
+          "accepted": false
+        },
+        {
+          "case": "ct_truncated_1_byte",
+          "accepted": false
+        },
+        {
+          "case": "ct_extended_16_bytes",
+          "accepted": false
+        },
+        {
+          "case": "iv_truncated",
+          "accepted": false
+        },
+        {
+          "case": "iv_from_other_token",
+          "accepted": true
+        }
+      ],
+      "accepted": 1,
+      "total": 5,
+      "accept_rate": 0.2
+    }
+  },
+  "requests_used": 922,
+  "audit_duration_s": 0.15,
+  "evidence_log_path": null,
   "pentest_checklist": [
     {
       "check_id": "PT-01",
       "name": "Ciphertext Uniformity (Shannon Entropy)",
-      "metric": "7.954 bits/byte",
+      "metric": "7.957 bits/byte",
       "threshold": ">= 7.85 bits/byte",
       "status": "PASS"
     },
@@ -59,208 +340,240 @@
     {
       "check_id": "PT-03",
       "name": "IV/Nonce Uniqueness & Non-Zero Check",
-      "metric": "Unique 100.0%, Zero 0.5%",
+      "metric": "Unique 100.0%, Zero 0.0%",
       "threshold": "Unique >= 95%, Zero < 50%",
       "status": "PASS"
     },
     {
       "check_id": "PT-04",
       "name": "IV Predictability / Sequential Counter Test",
-      "metric": "Autocorr 0.271, HD 0.497",
+      "metric": "Autocorr 0.233, HD 0.509",
       "threshold": "Autocorr < 0.65 & HD > 0.25",
       "status": "PASS"
     },
     {
       "check_id": "PT-05",
       "name": "PKCS#7 Padding Oracle Error Differentiation",
-      "metric": "45.0%",
+      "metric": "100.0%",
       "threshold": "<= 15.0%",
       "status": "FAIL"
     },
     {
       "check_id": "PT-06",
       "name": "TVLA Constant-Time Timing Side-Channel",
-      "metric": "|t| = 9.13 (Δt = 14.3 µs)",
+      "metric": "|t| = 0.56 (Δt = 2.1 µs)",
       "threshold": "|t| <= 4.5",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "check_id": "PT-07",
       "name": "Keystream XOR Reuse (GCM Nonce / CTR Reset)",
-      "metric": "0.024",
+      "metric": "0.000",
       "threshold": "<= 0.45",
       "status": "PASS"
     },
     {
       "check_id": "PT-08",
       "name": "AEAD Authentication Tag Strength & Forgery",
-      "metric": "TagNorm 1.00, Forge 50.0%",
+      "metric": "TagNorm 0.00, Forge 0.0%",
       "threshold": "AEAD=1, TagNorm>=0.75, Forge<=5%",
       "status": "FAIL"
     },
     {
       "check_id": "PT-09",
       "name": "KDF Key Entropy & Bit-Flip Malleability",
-      "metric": "KDF 0.96, Malleability 0.02",
+      "metric": "KDF 1.00, Malleability 1.00",
       "threshold": "KDF >= 0.70 & Malleability <= 0.25",
-      "status": "PASS"
+      "status": "FAIL"
     }
   ],
   "failed_checks_count": 3,
   "passed_checks_count": 6,
-  "pentest_verdict": "FAIL",
   "track_a_detection": {
-    "consensus_class_id": 8,
-    "consensus_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
-    "consensus_confidence": 0.5956,
+    "consensus_class_id": 10,
+    "consensus_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
+    "consensus_confidence": 0.969,
     "is_vulnerable": true,
     "pentest_status": "FAIL",
     "pass_models_count": 0,
     "fail_models_count": 6,
     "ensemble_probabilities": {
-      "SECURE_AES_GCM_BASELINE": 0.0342,
-      "VULN_01_AES_ECB_PATTERN_LEAK": 0.0043,
-      "VULN_02_CBC_STATIC_ZERO_IV": 0.0019,
-      "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.009,
-      "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0565,
-      "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.2402,
-      "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0212,
-      "VULN_07_CTR_KEYSTREAM_REUSE": 0.0043,
-      "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.5956,
-      "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0303,
-      "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0025
+      "SECURE_AES_GCM_BASELINE": 0.001,
+      "VULN_01_AES_ECB_PATTERN_LEAK": 0.0006,
+      "VULN_02_CBC_STATIC_ZERO_IV": 0.0007,
+      "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0007,
+      "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0248,
+      "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0007,
+      "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0005,
+      "VULN_07_CTR_KEYSTREAM_REUSE": 0.0009,
+      "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.0005,
+      "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0006,
+      "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.969
     },
     "model_predictions": {
       "ML_RandomForest": {
-        "predicted_class_id": 8,
-        "predicted_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
+        "predicted_class_id": 10,
+        "predicted_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
         "verdict": "FAIL",
-        "confidence": 0.3591,
+        "confidence": 0.9773,
         "probabilities": {
-          "SECURE_AES_GCM_BASELINE": 0.1427,
+          "SECURE_AES_GCM_BASELINE": 0.0,
           "VULN_01_AES_ECB_PATTERN_LEAK": 0.0,
           "VULN_02_CBC_STATIC_ZERO_IV": 0.0,
-          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0045,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.1205,
-          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.2273,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0227,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0,
           "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0,
           "VULN_07_CTR_KEYSTREAM_REUSE": 0.0,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.3591,
-          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.1391,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0068
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.0,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.9773
         }
       },
       "ML_HistGradientBoosting": {
-        "predicted_class_id": 8,
-        "predicted_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
+        "predicted_class_id": 10,
+        "predicted_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
         "verdict": "FAIL",
-        "confidence": 0.9992,
+        "confidence": 1.0,
         "probabilities": {
           "SECURE_AES_GCM_BASELINE": 0.0,
           "VULN_01_AES_ECB_PATTERN_LEAK": 0.0,
           "VULN_02_CBC_STATIC_ZERO_IV": 0.0,
           "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0002,
-          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0006,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0,
           "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0,
           "VULN_07_CTR_KEYSTREAM_REUSE": 0.0,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.9992,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.0,
           "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 1.0
         }
       },
       "ML_SVM_RBF": {
-        "predicted_class_id": 8,
-        "predicted_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
+        "predicted_class_id": 10,
+        "predicted_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
         "verdict": "FAIL",
-        "confidence": 0.7663,
+        "confidence": 0.8778,
         "probabilities": {
           "SECURE_AES_GCM_BASELINE": 0.0,
           "VULN_01_AES_ECB_PATTERN_LEAK": 0.0,
           "VULN_02_CBC_STATIC_ZERO_IV": 0.0,
           "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0007,
-          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.233,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.1215,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0002,
           "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0,
           "VULN_07_CTR_KEYSTREAM_REUSE": 0.0,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.7663,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.0005,
           "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.8778
         }
       },
       "DL_CryptoMLP": {
-        "predicted_class_id": 8,
-        "predicted_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
+        "predicted_class_id": 10,
+        "predicted_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
         "verdict": "FAIL",
-        "confidence": 0.7559,
+        "confidence": 0.9845,
         "probabilities": {
-          "SECURE_AES_GCM_BASELINE": 0.0176,
-          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0056,
-          "VULN_02_CBC_STATIC_ZERO_IV": 0.0046,
-          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0312,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0558,
-          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0697,
-          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0349,
-          "VULN_07_CTR_KEYSTREAM_REUSE": 0.007,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.7559,
-          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0154,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0023
+          "SECURE_AES_GCM_BASELINE": 0.0012,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0016,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.0022,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0009,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0011,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0021,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0012,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 0.0029,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.0009,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0014,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.9845
         }
       },
       "DL_Crypto1DCNN": {
-        "predicted_class_id": 8,
-        "predicted_class_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
+        "predicted_class_id": 10,
+        "predicted_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
         "verdict": "FAIL",
-        "confidence": 0.4085,
+        "confidence": 0.9875,
         "probabilities": {
-          "SECURE_AES_GCM_BASELINE": 0.0373,
-          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0129,
-          "VULN_02_CBC_STATIC_ZERO_IV": 0.0039,
-          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0148,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.1203,
-          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.3102,
-          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0679,
-          "VULN_07_CTR_KEYSTREAM_REUSE": 0.005,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.4085,
-          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0172,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.002
+          "SECURE_AES_GCM_BASELINE": 0.0026,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0011,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.0013,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0008,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0012,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0008,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0009,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 0.0018,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.0012,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0007,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.9875
         }
       },
       "DL_CryptoBiLSTM": {
-        "predicted_class_id": 5,
-        "predicted_class_name": "VULN_05_CBC_TIMING_SIDE_CHANNEL",
+        "predicted_class_id": 10,
+        "predicted_class_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
         "verdict": "FAIL",
-        "confidence": 0.6005,
+        "confidence": 0.9867,
         "probabilities": {
-          "SECURE_AES_GCM_BASELINE": 0.0074,
-          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0076,
-          "VULN_02_CBC_STATIC_ZERO_IV": 0.0028,
-          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0037,
-          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0416,
-          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.6005,
-          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.0245,
-          "VULN_07_CTR_KEYSTREAM_REUSE": 0.0135,
-          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.2844,
-          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.01,
-          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.0041
+          "SECURE_AES_GCM_BASELINE": 0.0022,
+          "VULN_01_AES_ECB_PATTERN_LEAK": 0.0012,
+          "VULN_02_CBC_STATIC_ZERO_IV": 0.0009,
+          "VULN_03_CBC_PREDICTABLE_SEQ_IV": 0.0026,
+          "VULN_04_CBC_PKCS7_PADDING_ORACLE": 0.0021,
+          "VULN_05_CBC_TIMING_SIDE_CHANNEL": 0.0008,
+          "VULN_06_GCM_NONCE_REUSE_FORBIDDEN": 0.001,
+          "VULN_07_CTR_KEYSTREAM_REUSE": 0.0008,
+          "VULN_08_GCM_TRUNCATED_WEAK_TAG": 0.0002,
+          "VULN_09_WEAK_KDF_HARDCODED_KEY": 0.0014,
+          "VULN_10_CBC_UNAUTHENTICATED_BITFLIP": 0.9867
         }
       }
     }
   },
-  "detected_class_description": "Lỗ hổng #8: AES-GCM Truncated / Weak Authentication Tag (CWE-347 / CVE-2020-13777 — Cắt ngắn Tag 16-32 bit)",
+  "detected_class_description": "Lỗ hổng #10: Unauthenticated AES-CBC Ciphertext Malleability (CWE-353 — Thiếu HMAC, bị tấn công Bit-Flipping)",
   "vulnerability_catalog_entry": {
-    "vuln_id": "VULN-08",
-    "class_id": 8,
-    "code_name": "VULN_08_GCM_TRUNCATED_WEAK_TAG",
-    "title": "AES-GCM Truncated / Unverified Authentication Tag",
-    "mode": "AES-GCM",
-    "cwe": "CWE-347",
-    "cve_examples": "CVE-2020-13777 (GnuTLS), Wycheproof TagSizeTooSmall / ModifiedTag",
-    "nist_violation": "NIST SP 800-38D Section 5.2.1.2 (Minimum Tag Length >= 96 bits)",
-    "cvss_score": 8.2,
+    "vuln_id": "VULN-10",
+    "class_id": 10,
+    "code_name": "VULN_10_CBC_UNAUTHENTICATED_BITFLIP",
+    "title": "Unauthenticated AES-CBC Ciphertext Malleability (Bit-Flipping)",
+    "mode": "AES-CBC (No MAC)",
+    "cwe": "CWE-353 / CWE-345",
+    "cve_examples": "CVE-2025-30156, CVE-2025-68931, CVE-2026-149853",
+    "owasp": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+    "cve_links": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-30156",
+      "https://nvd.nist.gov/vuln/detail/CVE-2025-68931",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-149853"
+    ],
+    "nist_violation": "NIST SP 800-38D / OWASP Authenticated Encryption Requirement",
+    "cvss_score": 8.0,
     "severity": "HIGH",
-    "math_mechanism": "Cắt Tag xác thực xuống t ∈ {16, 32} bit cho phép giả mạo gói tin với xác suất 2^{-t} và thực hiện Key-Recovery qua Tag Forgery.",
-    "key_indicator": "auth_tag_bit_length_norm < 0.50 & tag_forgery_acceptance_rate > 0.20"
+    "math_mechanism": "P_i = D_K(C_i) ⊕ C_{i-1}. Khi sửa C_{i-1}' = C_{i-1} ⊕ Δ, bản rõ khối kế tiếp bị biến đổi chính xác thành P_i' = P_i ⊕ Δ mà không bị phát hiện.",
+    "key_indicator": "ciphertext_malleability_score > 0.75 & aead_mode_flag == 0 & padding_oracle_error_leak_rate < 0.25"
   },
-  "diagnostic_chart_path": "C:\\Users\\ACER\\Desktop\\NT2205_NT219_Cryptography_Excercise-And-Project\\project_code\\outputs\\charts\\6_track_b_live_audit_dashboard.png"
+  "diagnostic_chart_path": "/Users/mas/Desktop/LoanCute_Pentest/mat_ma_hoc/NT2205_NT219_Cryptography_Excercise-And-Project/project_code/outputs/charts/6_track_b_live_audit_dashboard.png",
+  "ground_truth": {
+    "labels": [
+      10
+    ],
+    "variant": "cbc_no_mac"
+  },
+  "service_config_summary": {
+    "labels": [
+      10
+    ],
+    "mode": "CBC_NOMAC",
+    "iv_policy": "random",
+    "iv_step": 1,
+    "nonce_pool_size": 1,
+    "counter_period": 4,
+    "tag_len": 16,
+    "min_accepted_tag_len": 16,
+    "error_style": "generic",
+    "padding_timing_leak": false,
+    "mac_rounds": 80,
+    "base_rounds": 26,
+    "jitter_us": 0.0,
+    "kdf": "random",
+    "variant": "cbc_no_mac",
+    "seed": 1013,
+    "key_bits": 128
+  }
 }
