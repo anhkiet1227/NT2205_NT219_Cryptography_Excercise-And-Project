@@ -108,7 +108,23 @@ def main() -> str:
     L += ["", "Bỏ từng nhóm đặc trưng (RF):", ""]
     for g, r in bl["ablation_drop_group"].items():
         L.append(f"- bỏ `{g}`: test {pct(r['test']['accuracy'])}, OOD {pct(r['ood']['accuracy'])}")
-    L += ["", "## 7. Giới hạn cần nói rõ khi trình bày", "",
+    # 7. Track A cryptanalysis (S-AES)
+    sa = load("outputs/reports/saes_experiments.json")
+    L += ["", "## 7. Track A: dự đoán bit khóa S-AES bằng neural network", "",
+          "Nguồn: `outputs/reports/saes_experiments.json` (chi tiết: `saes_experiments.md`)", "",
+          f"- {sa['cipher']}; {sa['attack_model']}",
+          f"- Mỗi lần: {sa['sizes']}, seed {sa['seeds']}, commit `{sa['commit'][:7]}`, {sa['seconds']} s",
+          "- Mức ngẫu nhiên: 50%", "",
+          "| Vòng | Split | Phương pháp | Bit đúng (TB seed) | CI95 (seed đầu) | Đúng cả 16 bit |", "|---|---|---|---|---|---|"]
+    for r in sa["summary"]["rows"]:
+        L.append(f"| {r['rounds']} | {r['split']} | {r['method']} | {100 * r['bit_accuracy_mean']:.2f}% | "
+                 f"[{100 * r['ci95_seed0'][0]:.2f}–{100 * r['ci95_seed0'][1]:.2f}] | {100 * r['full_key_success_mean']:.3f}% |")
+    L += ["", "Đường học (MLP, split theo khóa): " + ", ".join(
+        f"{e['rounds']} vòng/{e['train_size']:,} mẫu: {100 * e['bit_accuracy']:.2f}%" for e in sa["learning_curve"]), "",
+          "Vét cạn 2^16 khóa: " + "; ".join(
+        f"{b['rounds']} vòng, {b['pairs']} cặp: khóa đúng trong ứng viên {100 * b['true_key_in_candidates']:.0f}%, "
+        f"TB {b['mean_candidates']:.2f} ứng viên" for b in sa["brute_force"])]
+    L += ["", "## 8. Giới hạn cần nói rõ khi trình bày", "",
           "- Service là service lab do nhóm viết, lỗi cài sẵn; chưa thử trên hệ thống thật bên ngoài.",
           "- Lớp KDF yếu chỉ bắt được khi mật khẩu nằm trong từ điển của auditor (cố ý chỉ phủ một phần).",
           "- Kết quả timing phụ thuộc máy và tải; ngưỡng TVLA 4.5 cố định từ trước.",
