@@ -69,9 +69,9 @@ def render_header() -> None:
                 <b>Đồ án Môn học Mật mã học (NT2205 / NT219)</b> — Học viên: <b>Võ Anh Kiệt (MSHV: 26848109)</b>,
                 <b>Trần Đặng Hồng Loan (MSHV: 250202010)</b> |
                 <b>Trường ĐH Công nghệ Thông tin — ĐHQG-HCM (UIT - VNUHCM)</b><br/>
-                <b>Track A:</b> Dataset đo từ service AES hộp đen &amp; 6 Model ML/DL (tham khảo) &nbsp;|&nbsp;
+                <b>Track A:</b> Phân tích mật mã S-AES bằng neural network &nbsp;|&nbsp;
                 <b>Track B:</b> Sinh input → gửi service → kiểm tra lỗi, kết luận theo bằng chứng (OWASP A04:2025) &nbsp;|&nbsp;
-                <b>Track C:</b> LLM Advisor (Google AI Studio <code>.env</code>)
+                <b>Track C:</b> LLM Advisor (Google AI Studio <code>.env</code>) &nbsp;|&nbsp; <b>Bộ phân loại:</b> 6 model ML/DL trên dataset đo (tham khảo)
             </p>
         </div>
         """,
@@ -105,8 +105,9 @@ def render_sidebar() -> Dict[str, str]:
 
         st.markdown(
             f"""
-            - **Track A (Dataset đo thật):** {'✅ Sẵn sàng' if has_data else '⚠️ Chưa tạo'}
-            - **Track A (6 Models ML/DL):** {'✅ Đã huấn luyện' if has_models else '⚠️ Chưa train'}
+            - **Dataset đo thật:** {'✅ Sẵn sàng' if has_data else '⚠️ Chưa tạo'}
+            - **Bộ phân loại (6 model ML/DL):** {'✅ Đã huấn luyện' if has_models else '⚠️ Chưa train'}
+            - **Track A (S-AES):** {'✅ Có kết quả' if (REPORTS_DIR / "saes_experiments.json").exists() else 'ℹ️ Chưa chạy'}
             - **Track B (Pentest Report):** {'✅ Có báo cáo' if has_audit else 'ℹ️ Chưa chạy'}
             - **Track C (.env Gemini Key):** {'✅ Đã nạp key' if has_key else '🟡 Chế độ Offline Expert'}
             """
@@ -138,8 +139,9 @@ def render_sidebar() -> Dict[str, str]:
         st.info(
             "💡 **Kiến trúc 3 Track:**\n"
             "1. **Track B**: Probe gửi input vào service AES hộp đen (127.0.0.1), kết luận **PASS / FAIL** theo bằng chứng, gắn CWE + CVE đã đối chiếu NVD.\n"
-            "2. **Track A**: 3 ML + 3 DL học trên đặc trưng đo được, cho ý kiến tham khảo; mâu thuẫn với luật thì báo cần người xem.\n"
-            "3. **Track C**: LLM giải thích finding và đề xuất bản vá, chỉ trích CVE trong danh sách đã kiểm tra."
+            "2. **Bộ phân loại**: 3 ML + 3 DL học trên đặc trưng đo được, cho ý kiến tham khảo; mâu thuẫn với luật thì báo cần người xem.\n"
+            "3. **Track A**: neural network dự đoán bit khóa S-AES, so với vét cạn và đối chứng nhãn xáo trộn.\n"
+            "4. **Track C**: LLM giải thích finding và đề xuất bản vá, chỉ trích CVE trong danh sách đã kiểm tra."
         )
     return env_cfg
 
@@ -148,7 +150,7 @@ def render_track_a_data_tab() -> None:
     st.subheader("1.1. 10 Lớp Lỗi AES (+1 Lớp An Toàn) — CWE & CVE Đã Đối Chiếu NVD")
     st.markdown(
         f"Mỗi lớp lỗi gắn với CWE thuộc [{OWASP_LABEL}]({OWASP_URL}) và 2–3 CVE thật cùng loại, "
-        "lấy từ NVD (`data/cve/aes_class_cve_mapping.json`). Dataset Track A **không gán đặc trưng theo nhãn**: "
+        "lấy từ NVD (`data/cve/aes_class_cve_mapping.json`). Dataset đo **không gán đặc trưng theo nhãn**: "
         "mỗi mẫu là một service AES hộp đen chạy trên 127.0.0.1, đặc trưng là giá trị probe đo được."
     )
 
@@ -253,7 +255,7 @@ def render_track_a_data_tab() -> None:
 
 
 def render_track_a_models_tab() -> None:
-    st.subheader("2.1. Huấn Luyện & Đánh Giá 6 Mô Hình ML / DL (Track A)")
+    st.subheader("2.1. Huấn Luyện & Đánh Giá 6 Mô Hình ML / DL (Bộ Phân Loại Tham Khảo)")
     c_ep, c_bs, c_btn = st.columns([1.0, 1.0, 1.2])
     with c_ep:
         epochs = st.slider("Số Epochs (PyTorch Deep Learning)", 10, 50, 24, 2)
@@ -262,7 +264,7 @@ def render_track_a_models_tab() -> None:
     with c_btn:
         st.write("")
         st.write("")
-        if st.button("🔥 Train & Test 6 Mô Hình Track A", type="primary", width="stretch"):
+        if st.button("🔥 Train & Test 6 Mô Hình", type="primary", width="stretch"):
             if not resolve_dataset_path(DATA_DIR).exists():
                 st.error("Chưa có dataset đo thật. Hãy đo dataset ở Tab 1 trước.")
                 st.stop()
@@ -289,7 +291,7 @@ def render_track_a_models_tab() -> None:
 
     summary = _load_json_if_exists(MODELS_DIR / "evaluation_summary.json")
     if not summary:
-        st.warning("⚠️ Chưa có kết quả huấn luyện Track A. Hãy bấm nút **Train & Test 6 Mô Hình Track A**.")
+        st.warning("⚠️ Chưa có kết quả huấn luyện. Hãy bấm nút **Train & Test 6 Mô Hình**.")
         return
 
     splits = summary["dataset_splits"]
@@ -366,12 +368,12 @@ def render_track_a_models_tab() -> None:
         "4. Đường cong Loss & Accuracy khi Train Deep Learning": CHARTS_DIR / "4_dl_training_curves.png",
         "5. Top Feature Importance & Kiểm định kênh kề TVLA": CHARTS_DIR / "5_feature_importance_and_tvla.png",
     }
-    chart_label = st.selectbox("Chọn biểu đồ đánh giá Track A:", list(chart_map.keys()))
+    chart_label = st.selectbox("Chọn biểu đồ đánh giá bộ phân loại:", list(chart_map.keys()))
     cpath = chart_map[chart_label]
     if cpath.exists():
         st.image(str(cpath), width="stretch")
     else:
-        st.info("Chưa có ảnh biểu đồ này. Hãy chạy huấn luyện lại Track A.")
+        st.info("Chưa có ảnh biểu đồ này. Hãy chạy huấn luyện lại 6 model.")
 
     saved_files = sorted(MODELS_DIR.glob("*"))
     if saved_files:
@@ -404,13 +406,13 @@ def _display_pentest_report(report: Dict[str, Any]) -> None:
     else:
         st.warning(f"⚠️ **KẾT QUẢ PENTEST: {verdict}** — audit chưa đủ dữ liệu để kết luận.")
     if report.get("needs_human_review"):
-        st.warning(f"🧑‍🔬 Model Track A (`{det['consensus_class_name']}`) mâu thuẫn với luật bằng chứng: **cần người kiểm tra**.")
+        st.warning(f"🧑‍🔬 Model tham khảo (`{det['consensus_class_name']}`) mâu thuẫn với luật bằng chứng: **cần người kiểm tra**.")
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Verdict (luật bằng chứng)", verdict)
     c2.metric("Số request đã gửi", f"{report.get('requests_used', 0):,}")
     c3.metric("Checklist ngưỡng", f"{report.get('passed_checks_count', 0)} / {n_checks} PASS")
-    c4.metric("Model Track A (tham khảo)", f"{det['consensus_confidence']*100:.1f}%")
+    c4.metric("Model (tham khảo)", f"{det['consensus_confidence']*100:.1f}%")
 
     st.markdown("**Findings, bằng chứng & CVE tham chiếu:**")
     st.markdown(findings_markdown(findings))
@@ -434,7 +436,7 @@ def _display_pentest_report(report: Dict[str, Any]) -> None:
             st.dataframe(chk_df, width="stretch", hide_index=True, height=345)
 
     with col_votes:
-        st.markdown("**Phân Tích Dự Đoán Từng Mô Hình Track A (3 ML + 3 DL):**")
+        st.markdown("**Phân Tích Dự Đoán Từng Mô Hình (3 ML + 3 DL):**")
         vote_rows = []
         for mname, mv in det["model_predictions"].items():
             vote_rows.append(
@@ -457,6 +459,54 @@ def _display_pentest_report(report: Dict[str, Any]) -> None:
         st.dataframe(pd.DataFrame(feat_items), width="stretch", hide_index=True)
 
 
+def render_track_a_saes_tab() -> None:
+    from track_a_cryptanalysis import saes
+    from track_a_cryptanalysis.saes_experiment import brute_force
+
+    st.subheader("A.1. Kiểm Tra S-AES Bằng Ví Dụ Chuẩn (Musa, Schaefer, Wedig 2003)")
+    ct = saes.encrypt(0x6F6B, 0xA73B)
+    ks = saes.expand_key(0xA73B)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Plaintext / Key", "0x6F6B / 0xA73B")
+    c2.metric("Ciphertext tính được", f"0x{ct:04X}", "khớp bài báo" if ct == 0x0738 else "SAI", delta_color="off")
+    c3.metric("Round keys", " ".join(f"{k:04X}" for k in ks))
+
+    path = REPORTS_DIR / "saes_experiments.json"
+    if not path.exists():
+        st.info("Chưa có kết quả. Chạy `python -m track_a_cryptanalysis.saes_experiment` (khoảng vài phút).")
+        return
+    res = json.loads(path.read_text(encoding="utf-8"))
+    st.subheader("A.2. Neural Network Dự Đoán Bit Khóa Từ Cặp (P, C)")
+    st.caption(f"{res['cipher']} · {res['attack_model']} · train/val/test = {res['sizes']} · seeds {res['seeds']} · "
+               f"commit `{res['commit'][:7]}` · nguồn `outputs/reports/saes_experiments.json`")
+    names = {"mlp": "MLP", "linear": "Logistic", "majority_bit": "Majority bit", "mlp_random_labels": "MLP (random labels)"}
+    rows = [{"Rounds": r["rounds"], "Split": r["split"], "Method": names[r["method"]],
+             "Bit accuracy (%)": round(100 * r["bit_accuracy_mean"], 2),
+             "Std": round(100 * r["bit_accuracy_std"], 2),
+             "Full-key success (%)": round(100 * r["full_key_success_mean"], 3)}
+            for r in res["summary"]["rows"]]
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    lc = pd.DataFrame([{"Train size": e["train_size"], "Bit accuracy (%)": 100 * e["bit_accuracy"],
+                        "Cipher": f"S-AES {e['rounds']} round(s)"} for e in res["learning_curve"]])
+    fig = px.line(lc, x="Train size", y="Bit accuracy (%)", color="Cipher", markers=True, log_x=True,
+                  title="Learning curve (key-split test set; random guess = 50%)")
+    fig.add_hline(y=50, line_dash="dot")
+    st.plotly_chart(fig, width="stretch")
+
+    st.subheader("A.3. Baseline Cổ Điển: Brute-Force 2^16 Khóa")
+    st.dataframe(pd.DataFrame([{"Rounds": b["rounds"], "Known pairs": b["pairs"],
+                                "True key found (%)": 100 * b["true_key_in_candidates"],
+                                "Mean candidates": round(b["mean_candidates"], 2),
+                                "Unique key (%)": round(100 * b["unique_key_rate"], 1),
+                                "Encryptions": b["encryptions_per_attack"]} for b in res["brute_force"]]),
+                 hide_index=True, width="stretch")
+    if st.button("🔓 Chạy thử brute-force trên một khóa ngẫu nhiên (S-AES 2 vòng, 2 cặp)"):
+        r = brute_force(rounds=2, n_pairs=2, trials=1, seed=int(pd.Timestamp.now().timestamp()))
+        st.success(f"Tìm thấy khóa đúng: {'có' if r['true_key_in_candidates'] == 1 else 'không'} · "
+                   f"{r['mean_candidates']:.0f} ứng viên · {r['encryptions_per_attack']:,} phép mã hóa · "
+                   f"{r['seconds_per_attack'] * 1000:.1f} ms")
+
+
 def render_track_b_tab() -> None:
     st.subheader(f"3.1. Pentest {N_TARGETS} Service AES Hộp Đen (Sinh Input → Gửi → Kiểm Tra Lỗi)")
     st.markdown(
@@ -467,7 +517,7 @@ def render_track_b_tab() -> None:
 
     models_ready = (MODELS_DIR / "ml_models.joblib").exists() and (MODELS_DIR / "dl_models.pt").exists()
     if not models_ready:
-        st.warning("⚠️ Cần huấn luyện 6 mô hình ở **Tab 2 (Track A)** trước khi chạy Pentest ở Track B.")
+        st.warning("⚠️ Cần huấn luyện 6 mô hình ở **Tab Bộ phân loại** trước khi chạy Pentest ở Track B.")
         return
 
     mode_tab1, mode_tab2 = st.tabs(
@@ -699,10 +749,11 @@ def main() -> None:
     render_header()
     env_cfg = render_sidebar()
 
-    tab1, tab2, tab3, tab4 = st.tabs(
+    tab1, tab2, tab5, tab3, tab4 = st.tabs(
         [
-            "🗂️ Track A: Dataset & 10 Lỗ Hổng AES",
-            "🧠 Track A: Train & Test 6 Model ML/DL",
+            "🗂️ Dataset & 10 Lỗ Hổng AES",
+            "🧠 Bộ Phân Loại ML/DL (Tham Khảo)",
+            "🔐 Track A: Phân Tích Mật Mã S-AES",
             "🛡️ Track B: Pentest Hệ Thống (PASS & FAIL)",
             "🤖 Track C: LLM Security Advisor (.env)",
         ]
@@ -712,6 +763,8 @@ def main() -> None:
         render_track_a_data_tab()
     with tab2:
         render_track_a_models_tab()
+    with tab5:
+        render_track_a_saes_tab()
     with tab3:
         render_track_b_tab()
     with tab4:
