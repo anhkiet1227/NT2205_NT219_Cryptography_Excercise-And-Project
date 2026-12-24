@@ -42,7 +42,7 @@ Hệ thống thoát khỏi giới hạn chỉ kiểm thử riêng giao thức TL
    - Tự động nạp cấu hình từ tệp `project_code/.env` (`GEMINI_API_KEY` và mặc định mô hình nhẹ, chi phí thấp `GEMINI_MODEL=gemini-3.1-flash-lite`; hỗ trợ `gemini-flash-lite-latest`, `gemini-flash-latest`, `gemini-2.5-flash`).
    - Phân tích kết quả Pentest từ Track B theo hai nhánh rõ ràng:
      - **Nếu `PASS`:** Xác nhận các chỉ số mật mã đạt chuẩn an toàn và đề xuất quy trình duy trì bảo mật (*Defense-in-Depth*: Key Rotation, AAD Context Binding, CI/CD Drift Check).
-     - **Nếu `FAIL`:** Giải thích nguyên nhân toán học, chỉ rõ hạng mục và chỉ số telemetry vi phạm ngưỡng, đánh giá mức độ nghiêm trọng (CWE, CVSS v3.1, NIST SP 800-38A/D/132, OWASP A02:2021) và xuất mã nguồn vá lỗi (*Before vs. After Remediation Patch*).
+     - **Nếu `FAIL`:** Giải thích nguyên nhân toán học, chỉ rõ hạng mục và chỉ số telemetry vi phạm ngưỡng, đánh giá mức độ nghiêm trọng (CWE, CVSS v3.1, NIST SP 800-38A/D/132, OWASP A04:2025 (A02:2021 cũ)) và xuất mã nguồn vá lỗi (*Before vs. After Remediation Patch*).
    - Tích hợp sẵn **Built-in NIST/OWASP/CWE Cryptographic Expert Engine** cho toàn bộ 11 lớp để hệ thống vận hành trơn tru ngay cả khi chưa nhập API Key hoặc chạy offline.
 
 ---

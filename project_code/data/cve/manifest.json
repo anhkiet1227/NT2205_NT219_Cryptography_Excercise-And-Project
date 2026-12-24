@@ -1,0 +1,544 @@
+{
+ "files": {
+  "nvd_cveid_CVE_2010_3332_0.json.gz": {
+   "fetched_at": "2026-12-24T08:05:17+00:00",
+   "query": {
+    "cveid": "CVE-2010-3332",
+    "startIndex": 0
+   },
+   "sha256": "96fa13a9988d9358860d72c4a76fbce2384723c8667aee43c54aa5e5586a1777",
+   "totalResults": 1
+  },
+  "nvd_cveid_CVE_2011_3389_0.json.gz": {
+   "fetched_at": "2026-12-24T08:05:24+00:00",
+   "query": {
+    "cveid": "CVE-2011-3389",
+    "startIndex": 0
+   },
+   "sha256": "09486c9fe851ab6fe0a9364902f5ed7a269cd110501dc366456d2005397eb518",
+   "totalResults": 1
+  },
+  "nvd_cveid_CVE_2013_0169_0.json.gz": {
+   "fetched_at": "2026-12-24T08:05:31+00:00",
+   "query": {
+    "cveid": "CVE-2013-0169",
+    "startIndex": 0
+   },
+   "sha256": "d70e2fc4b51477096fb7e2d744dcb0a68c0fbb2b40038c0c434345ea3c2a29a4",
+   "totalResults": 1
+  },
+  "nvd_cveid_CVE_2014_3566_0.json.gz": {
+   "fetched_at": "2026-12-24T08:05:38+00:00",
+   "query": {
+    "cveid": "CVE-2014-3566",
+    "startIndex": 0
+   },
+   "sha256": "cf29592d2e335d424a3ecba32d4bec16cbf2d10b5f59324cf629fbcb38b3ec6e",
+   "totalResults": 1
+  },
+  "nvd_cveid_CVE_2016_0270_0.json.gz": {
+   "fetched_at": "2026-12-24T08:05:45+00:00",
+   "query": {
+    "cveid": "CVE-2016-0270",
+    "startIndex": 0
+   },
+   "sha256": "caa76af76c409ff32cac69638e00534f613ac55f7512dd71afcc5b1e06f46d65",
+   "totalResults": 1
+  },
+  "nvd_cveid_CVE_2016_2107_0.json.gz": {
+   "fetched_at": "2026-12-24T08:05:52+00:00",
+   "query": {
+    "cveid": "CVE-2016-2107",
+    "startIndex": 0
+   },
+   "sha256": "1a190ecf4e3856b51fff57599e0a752e2b3d0835b7a5386e72785ce4324de79f",
+   "totalResults": 1
+  },
+  "nvd_cveid_CVE_2017_13077_0.json.gz": {
+   "fetched_at": "2026-12-24T08:05:59+00:00",
+   "query": {
+    "cveid": "CVE-2017-13077",
+    "startIndex": 0
+   },
+   "sha256": "acfdde92f71d434f9088907400da351a981a376e8c68c4b16df3aca23e46eacd",
+   "totalResults": 1
+  },
+  "nvd_cveid_CVE_2020_13777_0.json.gz": {
+   "fetched_at": "2026-12-24T08:06:06+00:00",
+   "query": {
+    "cveid": "CVE-2020-13777",
+    "startIndex": 0
+   },
+   "sha256": "1eaf35d88d6604cb20943a1ce94fe551189400897c1bdc140dca3da752e277e2",
+   "totalResults": 1
+  },
+  "nvd_cwe_CWE_1240_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:38+00:00",
+   "query": {
+    "cwe": "CWE-1240",
+    "startIndex": 0
+   },
+   "sha256": "2eb1062bfbfb3b48d25dbc6af704db0aa5bdf79cc2ff0343fd5a0cf11c4f6a2b",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_1241_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:45+00:00",
+   "query": {
+    "cwe": "CWE-1241",
+    "startIndex": 0
+   },
+   "sha256": "a1f493614890ed4ed82b249decd1d79cf7501d81179a712e1573c73ad9e3724b",
+   "totalResults": 1
+  },
+  "nvd_cwe_CWE_261_0.json.gz": {
+   "fetched_at": "2026-12-24T07:57:08+00:00",
+   "query": {
+    "cwe": "CWE-261",
+    "startIndex": 0
+   },
+   "sha256": "6ec50fcb9251ad89489c8f6547f0a91bd8bfda8ae7188f1087225050b9b5f7ed",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_296_0.json.gz": {
+   "fetched_at": "2026-12-24T07:57:15+00:00",
+   "query": {
+    "cwe": "CWE-296",
+    "startIndex": 0
+   },
+   "sha256": "880fa72f585c9fae306e7e86cb60b7da498104fd946a5065c8fd806c2b50e6e0",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_319_0.json.gz": {
+   "fetched_at": "2026-12-24T07:57:23+00:00",
+   "query": {
+    "cwe": "CWE-319",
+    "startIndex": 0
+   },
+   "sha256": "7d86a691a80cd09ca99e68759b801fc903f992fc9f32e39f2b45246fd403dc10",
+   "totalResults": 570
+  },
+  "nvd_cwe_CWE_320_0.json.gz": {
+   "fetched_at": "2026-12-24T07:57:30+00:00",
+   "query": {
+    "cwe": "CWE-320",
+    "startIndex": 0
+   },
+   "sha256": "7b5e8df5b58e2fc1e3bbe3539d78072831d5820d379c5ef01cd644884742e1a0",
+   "totalResults": 37
+  },
+  "nvd_cwe_CWE_321_0.json.gz": {
+   "fetched_at": "2026-12-24T07:57:36+00:00",
+   "query": {
+    "cwe": "CWE-321",
+    "startIndex": 0
+   },
+   "sha256": "eecba61f71655dd1d2cf715839b497ec460d36828210107cd82fef130346ca81",
+   "totalResults": 7
+  },
+  "nvd_cwe_CWE_322_0.json.gz": {
+   "fetched_at": "2026-12-24T07:57:43+00:00",
+   "query": {
+    "cwe": "CWE-322",
+    "startIndex": 0
+   },
+   "sha256": "1c96255817a2d159fa7b9a0c4e42442474330ed594a1e4bff2c80046e3de12f2",
+   "totalResults": 2
+  },
+  "nvd_cwe_CWE_323_0.json.gz": {
+   "fetched_at": "2026-12-24T07:57:50+00:00",
+   "query": {
+    "cwe": "CWE-323",
+    "startIndex": 0
+   },
+   "sha256": "a95a032b8c13b006adfc67f78fec59ba1421e7ea47df08e8abf33bd0b7af6622",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_324_0.json.gz": {
+   "fetched_at": "2026-12-24T07:57:57+00:00",
+   "query": {
+    "cwe": "CWE-324",
+    "startIndex": 0
+   },
+   "sha256": "76f542ee6969e98f1fc7df98c526358caba88573740519531512ca52d8fbcf50",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_325_0.json.gz": {
+   "fetched_at": "2026-12-24T07:58:04+00:00",
+   "query": {
+    "cwe": "CWE-325",
+    "startIndex": 0
+   },
+   "sha256": "78674eef873ebb30899fd5ec109f901a640cd1b871a0b7a5cdb6c20e4c8a92ae",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_326_0.json.gz": {
+   "fetched_at": "2026-12-24T07:58:11+00:00",
+   "query": {
+    "cwe": "CWE-326",
+    "startIndex": 0
+   },
+   "sha256": "c7d8eadc672a1c3ca5a596abd089bbd6bd2cf07e5d69a9dec8affe7951455fff",
+   "totalResults": 337
+  },
+  "nvd_cwe_CWE_327_0.json.gz": {
+   "fetched_at": "2026-12-24T07:58:18+00:00",
+   "query": {
+    "cwe": "CWE-327",
+    "startIndex": 0
+   },
+   "sha256": "ec5733a8278c652ab0b20302884bd4bbf13e72a9fde7eab455a371c0951a0524",
+   "totalResults": 398
+  },
+  "nvd_cwe_CWE_328_0.json.gz": {
+   "fetched_at": "2026-12-24T07:58:25+00:00",
+   "query": {
+    "cwe": "CWE-328",
+    "startIndex": 0
+   },
+   "sha256": "ff2ae6ca87f2be385aaec89b064af364a080acf8561d31e54d1070d3f9bd4e25",
+   "totalResults": 1
+  },
+  "nvd_cwe_CWE_329_0.json.gz": {
+   "fetched_at": "2026-12-24T07:58:32+00:00",
+   "query": {
+    "cwe": "CWE-329",
+    "startIndex": 0
+   },
+   "sha256": "745367290d28c8300ae5c808f0d86806839b888fa731e9dc3c98a01e384fb944",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_330_0.json.gz": {
+   "fetched_at": "2026-12-24T07:58:40+00:00",
+   "query": {
+    "cwe": "CWE-330",
+    "startIndex": 0
+   },
+   "sha256": "4d414596f8af37f5ae6e3c4ad0b163a5c3eace6b29545b638da37f727262808a",
+   "totalResults": 273
+  },
+  "nvd_cwe_CWE_331_0.json.gz": {
+   "fetched_at": "2026-12-24T07:58:47+00:00",
+   "query": {
+    "cwe": "CWE-331",
+    "startIndex": 0
+   },
+   "sha256": "48dfc81d820ffacc8c3a212f9009c899173b4f320bc6a978d17995fb53223d28",
+   "totalResults": 65
+  },
+  "nvd_cwe_CWE_332_0.json.gz": {
+   "fetched_at": "2026-12-24T07:58:54+00:00",
+   "query": {
+    "cwe": "CWE-332",
+    "startIndex": 0
+   },
+   "sha256": "88cb50ae2bebc5ae903b57407f9bba8dad6975429d97207e049fa00d1fedfbe9",
+   "totalResults": 8
+  },
+  "nvd_cwe_CWE_334_0.json.gz": {
+   "fetched_at": "2026-12-24T07:59:00+00:00",
+   "query": {
+    "cwe": "CWE-334",
+    "startIndex": 0
+   },
+   "sha256": "e299dd3e1a9567e252323ea5d9e1710b7a578c5e72ebe65adbf57b1f56b532c4",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_335_0.json.gz": {
+   "fetched_at": "2026-12-24T07:59:08+00:00",
+   "query": {
+    "cwe": "CWE-335",
+    "startIndex": 0
+   },
+   "sha256": "836721e8f1dd89e1daaffc11c85fbbb5ea2fd759b84d7875eb13347587b28e11",
+   "totalResults": 27
+  },
+  "nvd_cwe_CWE_336_0.json.gz": {
+   "fetched_at": "2026-12-24T07:59:15+00:00",
+   "query": {
+    "cwe": "CWE-336",
+    "startIndex": 0
+   },
+   "sha256": "5fecff71918cd5c0e68684296e17b093b09664a00ebf6610d3050560878333cb",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_337_0.json.gz": {
+   "fetched_at": "2026-12-24T07:59:21+00:00",
+   "query": {
+    "cwe": "CWE-337",
+    "startIndex": 0
+   },
+   "sha256": "4d5f91c62c90bf79f3d52358e9e3e5008168ad88696cd28d37757c32a0109172",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_338_0.json.gz": {
+   "fetched_at": "2026-12-24T07:59:48+00:00",
+   "query": {
+    "cwe": "CWE-338",
+    "startIndex": 0
+   },
+   "sha256": "4bf1cf4cc87e783bd31dee222ab52ee65004a6a4a56e009d887798f1fd83ce00",
+   "totalResults": 91
+  },
+  "nvd_cwe_CWE_340_0.json.gz": {
+   "fetched_at": "2026-12-24T08:00:15+00:00",
+   "query": {
+    "cwe": "CWE-340",
+    "startIndex": 0
+   },
+   "sha256": "ece87ee190467a6efeedb44bea9ec164a0ff51d9100931c1b55cdcee36d3e379",
+   "totalResults": 1
+  },
+  "nvd_cwe_CWE_342_0.json.gz": {
+   "fetched_at": "2026-12-24T08:00:42+00:00",
+   "query": {
+    "cwe": "CWE-342",
+    "startIndex": 0
+   },
+   "sha256": "feadc702a162894a0e981d307763a9a03edf1d46f2e737dfba0eb0dfe31ca494",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_347_0.json.gz": {
+   "fetched_at": "2026-12-24T08:00:50+00:00",
+   "query": {
+    "cwe": "CWE-347",
+    "startIndex": 0
+   },
+   "sha256": "7fc2694b309fc2fe75d9a84dcfbb8f3e4d47923e0e669b2fb3d7fbbfedbeee37",
+   "totalResults": 365
+  },
+  "nvd_cwe_CWE_523_0.json.gz": {
+   "fetched_at": "2026-12-24T08:00:57+00:00",
+   "query": {
+    "cwe": "CWE-523",
+    "startIndex": 0
+   },
+   "sha256": "d31870ac4865b7e4ccb3b82aed1ff6fdb9b75959ff2e40effa2192b3766d732f",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_757_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:04+00:00",
+   "query": {
+    "cwe": "CWE-757",
+    "startIndex": 0
+   },
+   "sha256": "58147d75a798063af789aa1f49d1c4db865447223906a2696a43f8ae5225a72a",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_759_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:11+00:00",
+   "query": {
+    "cwe": "CWE-759",
+    "startIndex": 0
+   },
+   "sha256": "44ac557e174c082f5e985528eb150a1f2f9a2c58b51a2492379ff8419f49f59b",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_760_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:17+00:00",
+   "query": {
+    "cwe": "CWE-760",
+    "startIndex": 0
+   },
+   "sha256": "0956932cd7dd80524cf953768b8284c44ad0a82edb452b5994896d9991edd13d",
+   "totalResults": 1
+  },
+  "nvd_cwe_CWE_780_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:24+00:00",
+   "query": {
+    "cwe": "CWE-780",
+    "startIndex": 0
+   },
+   "sha256": "eba27389176391a4be0190eb61005bddc0b35aa3f2c39bc6a54f676bf2b698bf",
+   "totalResults": 0
+  },
+  "nvd_cwe_CWE_916_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:31+00:00",
+   "query": {
+    "cwe": "CWE-916",
+    "startIndex": 0
+   },
+   "sha256": "6c3f51f90886a225687d4ad899887befaa41f4fe0301c7ab479c729e81793e93",
+   "totalResults": 72
+  },
+  "nvd_keyword_AES_CBC_without_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:21+00:00",
+   "query": {
+    "keyword": "AES-CBC without",
+    "startIndex": 0
+   },
+   "sha256": "7a38323486c9cd1b94ee09fdd568305b19db77c2af1ba9deaa46c555e784b92a",
+   "totalResults": 4
+  },
+  "nvd_keyword_AES_CTR_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:50+00:00",
+   "query": {
+    "keyword": "AES-CTR",
+    "startIndex": 0
+   },
+   "sha256": "dfff0e3e7093136f96b6a432a705ca0bfcf5dca9e7be668cbf7dc52536ec92a2",
+   "totalResults": 9
+  },
+  "nvd_keyword_AES_ECB_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:59+00:00",
+   "query": {
+    "keyword": "AES ECB",
+    "startIndex": 0
+   },
+   "sha256": "9832553002db9e6906d21542dd8e28042ff3eacf08588ddb96e865d819e32c5f",
+   "totalResults": 12
+  },
+  "nvd_keyword_AES_GCM_tag_0.json.gz": {
+   "fetched_at": "2026-12-24T08:02:53+00:00",
+   "query": {
+    "keyword": "AES-GCM tag",
+    "startIndex": 0
+   },
+   "sha256": "20c4bfbff3043fba62f9815a81c805960f070642ffe596f7d0ca169de2dda4bd",
+   "totalResults": 25
+  },
+  "nvd_keyword_AES_key_derivation_0.json.gz": {
+   "fetched_at": "2026-12-24T08:04:10+00:00",
+   "query": {
+    "keyword": "AES key derivation",
+    "startIndex": 0
+   },
+   "sha256": "ddfd590e4430bd6871f5b0ff2f8954a302f54dd2c0f85b2889f17ee9c5a151fa",
+   "totalResults": 4
+  },
+  "nvd_keyword_CBC_bit_flipping_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:14+00:00",
+   "query": {
+    "keyword": "CBC bit flipping",
+    "startIndex": 0
+   },
+   "sha256": "8d6b4426ab1b6bd21a21197deee0b8b0eefa67e646f3702765cd264d0d563e2f",
+   "totalResults": 1
+  },
+  "nvd_keyword_ECB_mode_0.json.gz": {
+   "fetched_at": "2026-12-24T08:02:07+00:00",
+   "query": {
+    "keyword": "ECB mode",
+    "startIndex": 0
+   },
+   "sha256": "cea0601e068866e9720141e58d6befd0706f862534e06ca7e04e37463242279b",
+   "totalResults": 21
+  },
+  "nvd_keyword_GCM_nonce_0.json.gz": {
+   "fetched_at": "2026-12-24T08:02:46+00:00",
+   "query": {
+    "keyword": "GCM nonce",
+    "startIndex": 0
+   },
+   "sha256": "5b8b1215298c3f0302961302b617e65a8d67e98c36e586251a35ab73c03f73ba",
+   "totalResults": 15
+  },
+  "nvd_keyword_Lucky_Thirteen_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:36+00:00",
+   "query": {
+    "keyword": "Lucky Thirteen",
+    "startIndex": 0
+   },
+   "sha256": "2ecf6e6d6d0be71c5aaaf806c6ec2c1b096c8bf36ea39c2381cbdf4455d3b682",
+   "totalResults": 2
+  },
+  "nvd_keyword_authentication_tag_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:00+00:00",
+   "query": {
+    "keyword": "authentication tag",
+    "startIndex": 0
+   },
+   "sha256": "e00b213fd391017fc11afe0e2780053eb3e47fd09e707227dfffce9d338ff64f",
+   "totalResults": 139
+  },
+  "nvd_keyword_hardcoded_AES_key_0.json.gz": {
+   "fetched_at": "2026-12-24T08:04:04+00:00",
+   "query": {
+    "keyword": "hardcoded AES key",
+    "startIndex": 0
+   },
+   "sha256": "ddbafd4a9584d8e79acd432a264eabcdf95f431a6ef774e703a3ab1d2966145a",
+   "totalResults": 34
+  },
+  "nvd_keyword_hardcoded_IV_0.json.gz": {
+   "fetched_at": "2026-12-24T08:02:21+00:00",
+   "query": {
+    "keyword": "hardcoded IV",
+    "startIndex": 0
+   },
+   "sha256": "076fd9f43d4505ad68f8f7d029acb90f76131e2b8479f0f2d50b046bbfd1e924",
+   "totalResults": 15
+  },
+  "nvd_keyword_keystream_reuse_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:56+00:00",
+   "query": {
+    "keyword": "keystream reuse",
+    "startIndex": 0
+   },
+   "sha256": "f9be0efb7b1cb893768413a8040951a9168ab38504ad15f701c31cda122ae9dc",
+   "totalResults": 3
+  },
+  "nvd_keyword_nonce_reuse_0.json.gz": {
+   "fetched_at": "2026-12-24T08:02:39+00:00",
+   "query": {
+    "keyword": "nonce reuse",
+    "startIndex": 0
+   },
+   "sha256": "1d35722189a26a9f23d02261d8ddc380e511dee465deede8cbcc8e85a05dac86",
+   "totalResults": 50
+  },
+  "nvd_keyword_padding_oracle_0.json.gz": {
+   "fetched_at": "2026-12-24T08:01:52+00:00",
+   "query": {
+    "keyword": "padding oracle",
+    "startIndex": 0
+   },
+   "sha256": "9bd9863f7b463d6f6a3f779f8b55458da7ab324987d9bd58e4e556f124fcf27b",
+   "totalResults": 71
+  },
+  "nvd_keyword_predictable_IV_0.json.gz": {
+   "fetched_at": "2026-12-24T08:02:31+00:00",
+   "query": {
+    "keyword": "predictable IV",
+    "startIndex": 0
+   },
+   "sha256": "7a2d7d27618fa0c9e9ef2e8fbd76ff6a26031c4b6ba3127fef7706cbf688e254",
+   "totalResults": 10
+  },
+  "nvd_keyword_static_IV_0.json.gz": {
+   "fetched_at": "2026-12-24T08:02:14+00:00",
+   "query": {
+    "keyword": "static IV",
+    "startIndex": 0
+   },
+   "sha256": "9c4a57e0494b4ae0595dabad334a5eab0c3e5bfb222824dc4097d9b5593fbf7a",
+   "totalResults": 14
+  },
+  "nvd_keyword_timing_side_channel_AES_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:43+00:00",
+   "query": {
+    "keyword": "timing side channel AES",
+    "startIndex": 0
+   },
+   "sha256": "e58fd2b42946a394b84078db967b712fc99450b67f33afa5c1b969067977836e",
+   "totalResults": 2
+  },
+  "nvd_keyword_truncated_tag_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:08+00:00",
+   "query": {
+    "keyword": "truncated tag",
+    "startIndex": 0
+   },
+   "sha256": "42dec6a96a5367745985b8ec25124158db66cf325eef1d6817df1e05388b7b4f",
+   "totalResults": 24
+  },
+  "nvd_keyword_unauthenticated_encryption_0.json.gz": {
+   "fetched_at": "2026-12-24T08:03:29+00:00",
+   "query": {
+    "keyword": "unauthenticated encryption",
+    "startIndex": 0
+   },
+   "sha256": "13b1a6ef83c3542fc587b86137cb41095bfc1519575d73dd508ba0709e7e5327",
+   "totalResults": 144
+  }
+ }
+}

@@ -1,0 +1,550 @@
+{
+  "owasp_category": "OWASP A04:2025 Cryptographic Failures (A02:2021 cũ)",
+  "owasp_source": "https://github.com/OWASP/Top10/blob/d4d000ec89ef2b2eb87de0eb7dcfa8c05f8dd966/2025/docs/en/A04_2025-Cryptographic_Failures.md",
+  "verified_against": "NVD CVE API 2.0 (cache data/cve/raw, see manifest.json)",
+  "classes": [
+    {
+      "class_id": 0,
+      "name": "Secure AES-GCM (no weakness)",
+      "cwe_primary": [],
+      "owasp_a04_related_cwes": [],
+      "note_vi": "Lớp đối chứng an toàn, không gắn CVE.",
+      "cves": []
+    },
+    {
+      "class_id": 1,
+      "name": "AES-ECB pattern leakage",
+      "cwe_primary": [
+        "CWE-327"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-327",
+        "CWE-326"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2020-11500",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2020-11500",
+          "nvd_cwes": [
+            "CWE-327"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2020-04-03",
+          "nvd_description": "Zoom Client for Meetings through 4.6.9 uses the ECB mode of AES for video and audio encryption. Within a meeting, all participants use a single 128-bit key.",
+          "why_fits_vi": "Zoom dùng AES-ECB cho audio/video: cùng khối rõ cho cùng khối mã."
+        },
+        {
+          "cve_id": "CVE-2022-28382",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2022-28382",
+          "nvd_cwes": [
+            "CWE-327"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2022-06-08",
+          "nvd_description": "An issue was discovered in certain Verbatim drives through 2022-03-31. Due to the use of an insecure encryption AES mode (Electronic Codebook, aka ECB), an attacker may be able to extract information even from encrypted data, for example by observing repeating byte patterns. The firmware of the USB-to-SATA bridge controller INIC-3637EN uses AES-256 with the ECB mode. This operation mode of block c",
+          "why_fits_vi": "Ổ Verbatim mã hóa AES-ECB, lộ cấu trúc dữ liệu."
+        },
+        {
+          "cve_id": "CVE-2002-1697",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2002-1697",
+          "nvd_cwes": [
+            "CWE-326"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2002-12-31",
+          "nvd_description": "Electronic Code Book (ECB) mode in VTun 2.0 through 2.5 uses a weak encryption algorithm that produces the same ciphertext from the same plaintext blocks, which could allow remote attackers to gain sensitive information.",
+          "why_fits_vi": "VTun dùng ECB: cùng khối rõ cho cùng khối mã."
+        }
+      ]
+    },
+    {
+      "class_id": 2,
+      "name": "AES-CBC static / all-zero IV",
+      "cwe_primary": [
+        "CWE-329",
+        "CWE-1204"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-329",
+        "CWE-323",
+        "CWE-330",
+        "CWE-326"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2025-0714",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-0714",
+          "nvd_cwes": [
+            "CWE-1204"
+          ],
+          "cvss_score": 6.5,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N",
+          "published": "2025-02-17",
+          "nvd_description": "The vulnerability exists in the password storage of Mobateks MobaXterm in versions below 25.0. MobaXTerm uses an initialisation vector (IV) consisting only of zero bytes and a master key to encrypt each password individually. In the default configuration, on opening MobaXTerm, the user is prompted for their password. A derivative of the password is used as the master key. As both the master key an",
+          "why_fits_vi": "MobaXterm dùng IV toàn byte 0 khi mã hóa mật khẩu."
+        },
+        {
+          "cve_id": "CVE-2023-48056",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2023-48056",
+          "nvd_cwes": [
+            "CWE-330"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2023-11-16",
+          "nvd_description": "PyPinkSign v0.5.1 uses a non-random or static IV for Cipher Block Chaining (CBC) mode in AES encryption. This vulnerability can lead to the disclosure of information and communications.",
+          "why_fits_vi": "PyPinkSign dùng IV tĩnh cho AES-CBC."
+        },
+        {
+          "cve_id": "CVE-2025-1241",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-1241",
+          "nvd_cwes": [
+            "CWE-326"
+          ],
+          "cvss_score": 5.8,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:C/C:H/I:N/A:N",
+          "published": "2026-04-21",
+          "nvd_description": "Encrypted values in Fortra's GoAnywhere MFT prior to version 7.10.0 and GoAnywhere Agents prior to version 2.2.0 utilize a static IV which allows admin users to brute-force decryption of data.",
+          "why_fits_vi": "GoAnywhere MFT dùng IV tĩnh."
+        }
+      ]
+    },
+    {
+      "class_id": 3,
+      "name": "AES-CBC predictable / sequential IV",
+      "cwe_primary": [
+        "CWE-329"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-329",
+        "CWE-330",
+        "CWE-326"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2022-46397",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2022-46397",
+          "nvd_cwes": [
+            "CWE-329",
+            "NVD-CWE-Other"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2023-03-28",
+          "nvd_description": "FP.io VPP (Vector Packet Processor) 22.10, 22.06, 22.02, 21.10, 21.06, 21.01, 20.09, 20.05, 20.01, 19.08, and 19.04 Generates a Predictable IV with CBC Mode.",
+          "why_fits_vi": "FD.io VPP sinh IV dự đoán được cho CBC."
+        },
+        {
+          "cve_id": "CVE-2011-3389",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2011-3389",
+          "nvd_cwes": [
+            "CWE-326"
+          ],
+          "cvss_score": 4.3,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "AV:N/AC:M/Au:N/C:P/I:N/A:N",
+          "published": "2011-09-06",
+          "nvd_description": "The SSL protocol, as used in certain configurations in Microsoft Windows and Microsoft Internet Explorer, Mozilla Firefox, Google Chrome, Opera, and other products, encrypts data by using CBC mode with chained initialization vectors, which allows man-in-the-middle attackers to obtain plaintext HTTP headers via a blockwise chosen-boundary attack (BCBA) on an HTTPS session, in conjunction with JavaS",
+          "why_fits_vi": "BEAST: IV của bản ghi TLS 1.0 CBC dự đoán được (khối mã trước)."
+        }
+      ]
+    },
+    {
+      "class_id": 4,
+      "name": "AES-CBC padding oracle (distinct errors)",
+      "cwe_primary": [
+        "CWE-209",
+        "CWE-203"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-327",
+        "CWE-1240"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2010-3332",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2010-3332",
+          "nvd_cwes": [
+            "CWE-209"
+          ],
+          "cvss_score": 6.4,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "AV:N/AC:L/Au:N/C:P/I:P/A:N",
+          "published": "2010-09-22",
+          "nvd_description": "Microsoft .NET Framework 1.1 SP1, 2.0 SP1 and SP2, 3.5, 3.5 SP1, 3.5.1, and 4.0, as used for ASP.NET in Microsoft Internet Information Services (IIS), provides detailed error codes during decryption attempts, which allows remote attackers to decrypt and modify encrypted View State (aka __VIEWSTATE) form data, and possibly forge cookies or read application files, via a padding oracle attack, aka \"A",
+          "why_fits_vi": "ASP.NET trả lỗi padding khác nhau (padding oracle)."
+        },
+        {
+          "cve_id": "CVE-2016-2107",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2016-2107",
+          "nvd_cwes": [
+            "CWE-200",
+            "CWE-310"
+          ],
+          "cvss_score": 5.9,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2016-05-05",
+          "nvd_description": "The AES-NI implementation in OpenSSL before 1.0.1t and 1.0.2 before 1.0.2h does not consider memory allocation during a certain padding check, which allows remote attackers to obtain sensitive cleartext information via a padding-oracle attack against an AES CBC session. NOTE: this vulnerability exists because of an incorrect fix for CVE-2013-0169.",
+          "why_fits_vi": "OpenSSL AES-NI CBC padding oracle.",
+          "cwe_note": "NVD gắn CWE-200/CWE-310 (lộ thông tin, nhóm lỗi mật mã), cùng bản chất padding oracle."
+        },
+        {
+          "cve_id": "CVE-2026-29146",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-29146",
+          "nvd_cwes": [
+            "CWE-1240",
+            "CWE-209",
+            "CWE-642"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2026-04-09",
+          "nvd_description": "Padding Oracle vulnerability in Apache Tomcat's EncryptInterceptor with default configuration. This issue affects Apache Tomcat: from 11.0.0-M1 through 11.0.18, from 10.0.0-M1 through 10.1.52, from 9.0.13 through 9..115, from 8.5.38 through 8.5.100, from 7.0.100 through 7.0.109. Users are recommended to upgrade to version 11.0.19, 10.1.53 and 9.0.116, which fixes the issue.",
+          "why_fits_vi": "Apache Tomcat EncryptInterceptor là padding oracle."
+        }
+      ]
+    },
+    {
+      "class_id": 5,
+      "name": "CBC MAC-then-encrypt timing oracle (Lucky13-like)",
+      "cwe_primary": [
+        "CWE-208",
+        "CWE-385",
+        "CWE-203"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-327"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2013-0169",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2013-0169",
+          "nvd_cwes": [
+            "CWE-310"
+          ],
+          "cvss_score": 2.6,
+          "cvss_severity": "LOW",
+          "cvss_vector": "AV:N/AC:H/Au:N/C:P/I:N/A:N",
+          "published": "2013-02-08",
+          "nvd_description": "The TLS protocol 1.1 and 1.2 and the DTLS protocol 1.0 and 1.2, as used in OpenSSL, OpenJDK, PolarSSL, and other products, do not properly consider timing side-channel attacks on a MAC check requirement during the processing of malformed CBC padding, which allows remote attackers to conduct distinguishing attacks and plaintext-recovery attacks via statistical analysis of timing data for crafted pa",
+          "why_fits_vi": "Lucky Thirteen: thời gian xử lý MAC phụ thuộc padding.",
+          "cwe_note": "NVD gắn CWE-310 (nhóm lỗi mật mã cũ), cơ chế là kênh kề thời gian."
+        },
+        {
+          "cve_id": "CVE-2018-10844",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2018-10844",
+          "nvd_cwes": [
+            "CWE-327",
+            "CWE-385"
+          ],
+          "cvss_score": 5.9,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2018-08-22",
+          "nvd_description": "It was found that the GnuTLS implementation of HMAC-SHA-256 was vulnerable to a Lucky thirteen style attack. Remote attackers could use this flaw to conduct distinguishing attacks and plaintext-recovery attacks via statistical analysis of timing data using crafted packets.",
+          "why_fits_vi": "GnuTLS HMAC-SHA-256 bị tấn công kiểu Lucky Thirteen."
+        },
+        {
+          "cve_id": "CVE-2026-32935",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-32935",
+          "nvd_cwes": [
+            "CWE-208"
+          ],
+          "cvss_score": 5.9,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2026-03-20",
+          "nvd_description": "phpseclib is a PHP secure communications library. Projects using versions 0.1.1 through 1.0.26, 2.0.0 through 2.0.51, and 3.0.0 through 3.0.49 are vulnerable to a to padding oracle timing attack when using AES in CBC mode. This issue has been fixed in versions 1.0.27, 2.0.52 and 3.0.50.",
+          "why_fits_vi": "phpseclib: padding oracle qua thời gian khi dùng AES-CBC."
+        }
+      ]
+    },
+    {
+      "class_id": 6,
+      "name": "AES-GCM nonce reuse",
+      "cwe_primary": [
+        "CWE-323"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-323",
+        "CWE-329"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2026-81019",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-81019",
+          "nvd_cwes": [
+            "CWE-323"
+          ],
+          "cvss_score": 7.4,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "published": "2026-08-28",
+          "nvd_description": "wolfProvider before 1.2.2 generates the 8-byte explicit AES-GCM nonce once when the TLS write key is set and never increments it per record. As a result every TLS 1.2 and DTLS 1.2 AES-GCM record within a connection is encrypted under an identical key and nonce pair. Reusing a GCM key and nonce discloses the keystream (the XOR of two ciphertexts equals the XOR of their plaintexts, so one known reco",
+          "why_fits_vi": "wolfProvider sinh nonce GCM một lần, không tăng theo bản ghi."
+        },
+        {
+          "cve_id": "CVE-2026-59099",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-59099",
+          "nvd_cwes": [
+            "CWE-323"
+          ],
+          "cvss_score": 9.1,
+          "cvss_severity": "CRITICAL",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "published": "2026-07-02",
+          "nvd_description": "Apereo CAS 7.3.0 before 8.0.0-RC6 contains a cryptographic vulnerability that allows remote unauthenticated attackers to recover plaintext conversation state by exploiting AES-GCM initialization vector reuse across the server lifetime. Attackers can collect multiple client-side webflow execution tokens from the unauthenticated login page and perform known-plaintext analysis to decrypt the webflow ",
+          "why_fits_vi": "Apereo CAS dùng lại IV AES-GCM suốt vòng đời server."
+        },
+        {
+          "cve_id": "CVE-2016-0270",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2016-0270",
+          "nvd_cwes": [
+            "CWE-200"
+          ],
+          "cvss_score": 5.9,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2017-02-08",
+          "nvd_description": "IBM Domino 9.0.1 Fix Pack 3 Interim Fix 2 through 9.0.1 Fix Pack 5 Interim Fix 1, when using TLS and AES GCM, uses random nonce generation, which makes it easier for remote attackers to obtain the authentication key and spoof data by leveraging the reuse of a nonce in a session and a \"forbidden attack.\" NOTE: this CVE has been incorrectly used for GCM nonce reuse issues in other products; see CVE-",
+          "why_fits_vi": "IBM Domino dùng lại nonce AES-GCM trong TLS.",
+          "cwe_note": "NVD gắn CWE-200 (lộ thông tin), nguyên nhân là dùng lại nonce GCM."
+        }
+      ]
+    },
+    {
+      "class_id": 7,
+      "name": "AES-CTR keystream reuse",
+      "cwe_primary": [
+        "CWE-323"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-323",
+        "CWE-330"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2023-22912",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2023-22912",
+          "nvd_cwes": [
+            "CWE-330"
+          ],
+          "cvss_score": 5.3,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+          "published": "2023-01-20",
+          "nvd_description": "An issue was discovered in MediaWiki before 1.35.9, 1.36.x through 1.38.x before 1.38.5, and 1.39.x before 1.39.1. CheckUser TokenManager insecurely uses AES-CTR encryption with a repeated (aka re-used) nonce, allowing an adversary to decrypt.",
+          "why_fits_vi": "MediaWiki CheckUser dùng AES-CTR với nonce lặp lại."
+        },
+        {
+          "cve_id": "CVE-2026-56369",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-56369",
+          "nvd_cwes": [
+            "CWE-323"
+          ],
+          "cvss_score": 3.7,
+          "cvss_severity": "LOW",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+          "published": "2026-06-30",
+          "nvd_description": "ImageMagick before 7.1.2-22 contains an information disclosure vulnerability in the PasskeyEncipherImage method due to AES-CTR nonce reuse. Attackers can exploit nonce reuse in the cipher implementation to recover plaintext information from encrypted images.",
+          "why_fits_vi": "ImageMagick dùng lại nonce AES-CTR."
+        },
+        {
+          "cve_id": "CVE-2017-13077",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2017-13077",
+          "nvd_cwes": [
+            "CWE-330"
+          ],
+          "cvss_score": 6.8,
+          "cvss_severity": "MEDIUM",
+          "cvss_vector": "CVSS:3.0/AV:A/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "published": "2017-10-17",
+          "nvd_description": "Wi-Fi Protected Access (WPA and WPA2) allows reinstallation of the Pairwise Transient Key (PTK) Temporal Key (TK) during the four-way handshake, allowing an attacker within radio range to replay, decrypt, or spoof frames.",
+          "why_fits_vi": "KRACK: cài lại khóa làm reset bộ đếm/nonce, lặp keystream."
+        }
+      ]
+    },
+    {
+      "class_id": 8,
+      "name": "AES-GCM short / truncated tag accepted",
+      "cwe_primary": [
+        "CWE-347",
+        "CWE-354"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-327",
+        "CWE-328"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2023-37464",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2023-37464",
+          "nvd_cwes": [
+            "CWE-327"
+          ],
+          "cvss_score": 8.6,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:H/A:N",
+          "published": "2023-07-14",
+          "nvd_description": "OpenIDC/cjose is a C library implementing the Javascript Object Signing and Encryption (JOSE). The AES GCM decryption routine incorrectly uses the Tag length from the actual Authentication Tag provided in the JWE. The spec says that a fixed length of 16 octets must be applied. Therefore this bug allows an attacker to provide a truncated Authentication Tag and to modify the JWE accordingly. Users s",
+          "why_fits_vi": "cjose lấy độ dài tag từ chính tag nhận được (chấp nhận tag ngắn)."
+        },
+        {
+          "cve_id": "CVE-2026-32313",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-32313",
+          "nvd_cwes": [
+            "CWE-354"
+          ],
+          "cvss_score": 8.2,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N",
+          "published": "2026-03-16",
+          "nvd_description": "xmlseclibs is a library written in PHP for working with XML Encryption and Signatures. Prior to 3.1.5, XML nodes encrypted with either aes-128-gcm, aes-192-gcm, or aes-256-gcm lack validation of the authentication tag length. An attacker can use this to brute-force an authentication tag, recover the GHASH key, and decrypt the encrypted nodes. It also allows to forge arbitrary ciphertexts without k",
+          "why_fits_vi": "xmlseclibs không kiểm tra độ dài tag AES-GCM.",
+          "cwe_note": "NVD gắn CWE-354 (kiểm tra integrity sai), ngoài danh sách A04 nhưng đúng lỗi tag."
+        },
+        {
+          "cve_id": "CVE-2025-54887",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-54887",
+          "nvd_cwes": [
+            "CWE-354"
+          ],
+          "cvss_score": 9.1,
+          "cvss_severity": "CRITICAL",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "published": "2025-08-08",
+          "nvd_description": "jwe is a Ruby implementation of the RFC 7516 JSON Web Encryption (JWE) standard. In versions 1.1.0 and below, authentication tags of encrypted JWEs can be brute forced, which may result in loss of confidentiality for those JWEs and provide ways to craft arbitrary JWEs. This puts users at risk because JWEs can be modified to decrypt to an arbitrary value, decrypted by observing parsing differences ",
+          "why_fits_vi": "Ruby jwe: tag xác thực có thể brute-force (tag bị cắt ngắn).",
+          "cwe_note": "NVD gắn CWE-354 (kiểm tra integrity sai), ngoài danh sách A04 nhưng đúng lỗi tag."
+        }
+      ]
+    },
+    {
+      "class_id": 9,
+      "name": "Weak key derivation / low-entropy key",
+      "cwe_primary": [
+        "CWE-916",
+        "CWE-321",
+        "CWE-326"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-916",
+        "CWE-321",
+        "CWE-326",
+        "CWE-327",
+        "CWE-759",
+        "CWE-760",
+        "CWE-331"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2026-118991",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-118991",
+          "nvd_cwes": [
+            "CWE-916"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2026-10-30",
+          "nvd_description": "CallBackery versions before 0.62.0 for Perl encrypt configuration backups with the padded password as the AES key. getCrypt() pads the backup password with \"x\" characters and cuts it to 32 bytes to form the AES key, with no salt and no key derivation. The first block of a backup holds a 16 hex digit length field, so decrypting one block confirms a password guess at raw AES speed. An attacker who o",
+          "why_fits_vi": "CallBackery đệm mật khẩu thành khóa AES, không salt, không KDF."
+        },
+        {
+          "cve_id": "CVE-2026-8881",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-8881",
+          "nvd_cwes": [
+            "NVD-CWE-noinfo"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+          "published": "2026-06-03",
+          "nvd_description": "Version 3.0.7 of the Securly Chrome Extension uses EVP_BytesToKey key derivation with MD5 and a single iteration for AES encryption. MD5 has been broken since 2004 and a single iteration provides no key stretching.",
+          "why_fits_vi": "Securly dùng EVP_BytesToKey MD5 một vòng để tạo khóa AES.",
+          "cwe_note": "NVD ghi NVD-CWE-noinfo (chưa gắn CWE); mô tả là KDF yếu, tương ứng CWE-916."
+        },
+        {
+          "cve_id": "CVE-2020-13777",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2020-13777",
+          "nvd_cwes": [
+            "CWE-327"
+          ],
+          "cvss_score": 7.4,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "published": "2020-06-04",
+          "nvd_description": "GnuTLS 3.6.x before 3.6.14 uses incorrect cryptography for encrypting a session ticket (a loss of confidentiality in TLS 1.2, and an authentication bypass in TLS 1.3). The earliest affected version is 3.6.4 (2018-09-24) because of an error in a 2018-09-18 commit. Until the first key rotation, the TLS server always uses wrong data in place of an encryption key derived from an application.",
+          "why_fits_vi": "GnuTLS mã hóa session ticket bằng khóa toàn 0 trước khi xoay khóa."
+        }
+      ]
+    },
+    {
+      "class_id": 10,
+      "name": "Unauthenticated AES-CBC (bit-flip malleability)",
+      "cwe_primary": [
+        "CWE-353",
+        "CWE-345"
+      ],
+      "owasp_a04_related_cwes": [
+        "CWE-327",
+        "CWE-347"
+      ],
+      "cves": [
+        {
+          "cve_id": "CVE-2025-30156",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-30156",
+          "nvd_cwes": [
+            "CWE-327"
+          ],
+          "cvss_score": 8.9,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:L",
+          "published": "2026-08-28",
+          "nvd_description": "Ceph is an open-source distributed storage platform providing object, block, and file storage. In versions prior to 20.2.4 and 19.2.6, the CephX authentication protocol encrypts tickets with AES-128-CBC in an unauthenticated mode that uses a hard-coded initialization vector and no message authentication, allowing an attacker to forge credentials and gain cluster-wide access. Because the ciphertext",
+          "why_fits_vi": "Ceph CephX mã hóa ticket bằng AES-128-CBC không xác thực."
+        },
+        {
+          "cve_id": "CVE-2025-68931",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2025-68931",
+          "nvd_cwes": [
+            "CWE-287",
+            "CWE-327"
+          ],
+          "cvss_score": 7.5,
+          "cvss_severity": "HIGH",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+          "published": "2026-01-13",
+          "nvd_description": "Jervis is a library for Job DSL plugin scripts and shared Jenkins pipeline libraries. Prior to 2.2, AES/CBC/PKCS5Padding lacks authentication, making it vulnerable to padding oracle attacks and ciphertext manipulation. This vulnerability is fixed in 2.2.",
+          "why_fits_vi": "Jervis dùng AES/CBC/PKCS5Padding không xác thực, bị sửa ciphertext."
+        },
+        {
+          "cve_id": "CVE-2026-149853",
+          "link": "https://nvd.nist.gov/vuln/detail/CVE-2026-149853",
+          "nvd_cwes": [
+            "CWE-649"
+          ],
+          "cvss_score": 9.1,
+          "cvss_severity": "CRITICAL",
+          "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+          "published": "2026-12-15",
+          "nvd_description": "Cookie versions before 0.5.0 for Perl encrypt cookie values without authentication, allowing a client to alter the decrypted value. Cookie represents an HTTP cookie, with optional signing or encryption of its value. With encrypt enabled, as_string emits the CBC ciphertext with no integrity check, and decrypt returns whatever the ciphertext decrypts to. Only a padding error is detected. Flipping bi",
+          "why_fits_vi": "Perl Cookie mã hóa không xác thực, client sửa được giá trị.",
+          "cwe_note": "NVD gắn CWE-649 (dựa vào obfuscation/mã hóa không kiểm tra integrity)."
+        }
+      ]
+    }
+  ]
+}

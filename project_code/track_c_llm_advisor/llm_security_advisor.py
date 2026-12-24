@@ -109,7 +109,7 @@ def build_llm_advisor_prompt(audit_report: Dict[str, Any]) -> str:
     else:
         task_block = """### Yêu cầu đầu ra (Hệ thống bị FAIL — Phát hiện lỗ hổng AES):
 1. **Giải thích nguyên nhân tại sao Pentest FAIL**: Chỉ rõ các hạng mục/chỉ số đo đạc vi phạm ngưỡng và bản chất toán học của lỗ hổng bị khai thác.
-2. **Đánh giá rủi ro thực tế trong ngữ cảnh hệ thống**: Kịch bản tấn công cụ thể vào hệ thống đang pentest + ánh xạ chuẩn (CWE, CVSS v3.1, NIST SP 800-38A/D/132, OWASP A02:2021).
+2. **Đánh giá rủi ro thực tế trong ngữ cảnh hệ thống**: Kịch bản tấn công cụ thể vào hệ thống đang pentest + ánh xạ chuẩn (CWE, CVSS v3.1, NIST SP 800-38A/D/132, OWASP A04:2025 (A02:2021 cũ)).
 3. **Hướng dẫn sửa chữa & Mã nguồn vá lỗi (Before vs After)**: Cung cấp các bước khắc phục cụ thể kèm đoạn code Python `cryptography` an toàn thay thế đoạn code hiện tại."""
 
     return f"""Bạn là Chuyên gia Pentest Mật mã học (Cryptographic Security Auditor). Hãy phân tích báo cáo Pentest tự động bên dưới bằng tiếng Việt rõ ràng, súc tích, chính xác kỹ thuật.
@@ -310,7 +310,7 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
             f"- **Chỉ số vi phạm**: `ecb_block_collision_rate = {feat['ecb_block_collision_rate']*100:.2f}%` (ngưỡng an toàn `<= 5%`), `iv_uniqueness_ratio = {feat['iv_uniqueness_ratio']*100:.1f}%`.\n"
             f"- **Cơ chế toán học**: Chế độ Electronic Codebook (ECB) mã hóa từng khối 128-bit độc lập $C_i = E_K(P_i)$ không dùng IV. Khi dữ liệu trong `{prof.get('domain', 'hệ thống')}` có header hoặc khối lặp lại ($P_i = P_j$), các khối mã tương ứng trùng khít nhau ($C_i = C_j$), làm lộ cấu trúc dữ liệu nhạy cảm và cho phép hoán vị/chèn lại khối mã.\n\n"
             f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
-            f"- **CVSS v3.1**: **7.5 (HIGH)** | **CWE-327** | Vi phạm **NIST SP 800-38A §5.1** & **OWASP A02:2021**.\n\n"
+            f"- **CVSS v3.1**: **7.5 (HIGH)** | **CWE-327** | Vi phạm **NIST SP 800-38A §5.1** & **OWASP A04:2025 (A02:2021 cũ)**.\n\n"
             f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
             f"- **Hành động bắt buộc**: Loại bỏ hoàn toàn `modes.ECB()`, chuyển sang **AES-256-GCM (AEAD)** kèm 96-bit CSPRNG Nonce và AAD.\n\n"
             f"```python\n"
@@ -486,7 +486,7 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
             f"- **Chỉ số vi phạm**: `key_derivation_entropy_score = {feat['key_derivation_entropy_score']:.3f}` (ngưỡng an toàn `>= 0.70`).\n"
             f"- **Cơ chế toán học**: Khóa AES được dẫn xuất bằng `MD5(password)` hoặc zero-padding trực tiếp từ chuỗi mật khẩu người dùng, không có Salt ngẫu nhiên và không có hệ số lặp KDF chậm. Không gian khóa giảm từ $2^{{128}}$ xuống còn vài triệu mật khẩu phổ biến, dễ dàng bị brute-force GPU hoặc Rainbow Table.\n\n"
             f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
-            f"- **CVSS v3.1**: **8.1 (HIGH)** | **CWE-326 / CWE-916 / CWE-321** | Vi phạm **NIST SP 800-132** & **OWASP Password/Key Storage**.\n\n"
+            f"- **CVSS v3.1**: **8.1 (HIGH)** | **CWE-326 / CWE-916 / CWE-321** | Vi phạm **NIST SP 800-132** & **OWASP A04:2025 (A02:2021 cũ)**.\n\n"
             f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
             f"- Thay bằng **Argon2id** hoặc **PBKDF2-HMAC-SHA256** với tối thiểu **600,000 vòng lặp** và **Salt ngẫu nhiên 128-bit** lưu kèm mỗi file/bản ghi.\n\n"
             f"```python\n"
@@ -510,7 +510,7 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
         f"- **Chỉ số vi phạm**: `ciphertext_malleability_score = {feat['ciphertext_malleability_score']:.3f}` (ngưỡng `<= 0.25`), `aead_mode_flag = {feat['aead_mode_flag']}`, `auth_tag_bit_length_norm = {feat['auth_tag_bit_length_norm']:.2f}`.\n"
         f"- **Cơ chế toán học**: AES-CBC chỉ mã hóa mà không xác thực tính toàn vẹn. Trong phép giải mã $P_i = D_K(C_i) \\oplus C_{{i-1}}$, nếu kẻ tấn công sửa $C_{{i-1}}' = C_{{i-1}} \\oplus \\Delta$ (hoặc sửa $IV' = IV \\oplus \\Delta$), khối bản rõ $P_i$ bị biến đổi chính xác thành $P_i' = P_i \\oplus \\Delta$ (ví dụ lật `role=user` thành `role=admn`) mà ứng dụng không phát hiện giả mạo.\n\n"
         f"## 2. Mức Độ Nghiêm Trọng & Tiêu Chuẩn\n"
-        f"- **CVSS v3.1**: **8.0 (HIGH)** | **CWE-353 / CWE-345** | Vi phạm **NIST SP 800-38D** & **OWASP A02:2021**.\n\n"
+        f"- **CVSS v3.1**: **8.0 (HIGH)** | **CWE-353 / CWE-345** | Vi phạm **NIST SP 800-38D** & **OWASP A04:2025 (A02:2021 cũ)**.\n\n"
         f"## 3. Khuyến Nghị Sửa Chữa & Bản Vá Code\n"
         f"- Bắt buộc dùng **AEAD (`AESGCM`)** để mọi hành vi sửa đổi dù chỉ 1 bit trên ciphertext/nonce/AAD đều bị từ chối với lỗi xác thực Tag.\n\n"
         f"```python\n"
