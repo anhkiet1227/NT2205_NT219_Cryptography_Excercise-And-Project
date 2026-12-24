@@ -26,7 +26,9 @@ Cách làm: **sinh input → gửi vào service → kiểm tra phản hồi**. M
 | Track A — phân tích mật mã | `track_a_cryptanalysis/` | S-AES (kiểm bằng ví dụ của Musa et al. 2003) và thí nghiệm neural network dự đoán bit khóa: split theo khóa, đối chứng nhãn xáo trộn, baseline tuyến tính và vét cạn 2^16 khóa. |
 | Bộ phân loại tham khảo | `track_a_ml_dl/` | Dataset đo từ 2.660 service hộp đen, 6 model ML/DL, baseline, OOD. Model chỉ để tham khảo (tên thư mục giữ từ bản giữa kỳ). |
 | Track C — advisor | `track_c_llm_advisor/` | Giải thích finding, đề xuất bản vá; chỉ trích CVE trong danh sách đã kiểm tra. Không có API key thì dùng engine offline. |
-| Giao diện | `app.py`, `cli.py` | Streamlit và dòng lệnh. |
+| Giao diện | `app.py`, `cli.py` | Streamlit (5 tab) và dòng lệnh thống nhất (`build-data`, `train`, `audit`, `advise`, `all`, `gui`). |
+
+Giao diện Streamlit (`streamlit run app.py`) gồm 5 tab: **Dataset & 10 Lỗ Hổng AES**, **Bộ Phân Loại ML/DL (Tham Khảo)**, **Track A: Phân Tích Mật Mã S-AES**, **Track B: Pentest Hệ Thống (PASS & FAIL)** (gồm 14 target và phòng lab tương tác), và **Track C: LLM Security Advisor (.env)**.
 
 Vì sao kết luận lấy từ luật mà không lấy từ model: trên biến thể service chưa gặp khi train (tập OOD),
 luật vẫn đúng khoảng 98% còn model giảm xuống 80–92%. Khi model và luật mâu thuẫn, báo cáo ghi "cần người kiểm tra".
@@ -75,9 +77,11 @@ python -m track_a_ml_dl.measured_dataset                 # đo dataset từ serv
 python cli.py train                                      # train 6 model (mặc định --dataset measured)
 python -m track_a_ml_dl.baselines                        # baseline, nhãn xáo trộn, ablation, OOD
 python cli.py audit --profile all                        # pentest 14 target
-python track_b_pentest/run_probe_matrix.py --per-class 20 --seed 2026   # luật trên biến thể ngẫu nhiên
+python cli.py advise --provider auto                   # Track C: auto | gemini | openai | ollama | expert_kb
+python track_b_pentest/run_probe_matrix.py --per-class 20 --multi 10 --seed 2026   # luật trên biến thể ngẫu nhiên
 python track_b_pentest/conformance.py                    # NIST CAVP + Wycheproof
-python -m track_a_cryptanalysis.saes_experiment          # Track A: S-AES (khoảng 40 phút; --quick để thử)
+python -m track_a_cryptanalysis.saes_experiment --quick  # Track A: S-AES bản chạy thử nhanh
+python -m track_a_cryptanalysis.saes_experiment          # Track A: S-AES đầy đủ (mặc định --seeds 11 22 33)
 python data/cve/fetch_nvd_cves.py --offline              # dựng lại dataset CVE từ cache
 python data/cve/build_class_mapping.py                   # ánh xạ lớp -> CVE
 python docs/make_slide_numbers.py                        # sinh lại docs/SLIDE_NUMBERS.md
@@ -112,5 +116,9 @@ project_code/
 │   └── processed/      measured/ (dataset đo thật + log mẫu), file giả lập cũ
 ├── outputs/            saved_models/, charts/, reports/ (audit, evidence log, baseline, probe matrix, conformance)
 ├── docs/               DATA_SOURCES.md, SLIDE_NUMBERS.md, make_slide_numbers.py
-└── tests/
+└── tests/              9 file kiểm thử (50 test), gồm test_app_smoke.py kiểm tra render Streamlit
 ```
+
+## Ghi nguồn
+
+This product uses the NVD API but is not endorsed or certified by the NVD.
