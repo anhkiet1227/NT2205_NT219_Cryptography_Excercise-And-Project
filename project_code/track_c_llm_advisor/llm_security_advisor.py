@@ -7,12 +7,13 @@ explains why a target passed or failed, and delivers concrete remediation guidan
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 
 import requests
+
+from track_b_pentest.cve_refs import findings_markdown
 
 PROJECT_CODE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_ENV_PATH = PROJECT_CODE_DIR / ".env"
@@ -99,6 +100,9 @@ def build_llm_advisor_prompt(audit_report: Dict[str, Any]) -> str:
     checklist = audit_report.get("pentest_checklist", [])
     verdict = audit_report.get("pentest_verdict", det.get("pentest_status", "FAIL"))
 
+    findings = audit_report.get("findings", [])
+    findings_text = findings_markdown(findings)
+    rule_name = audit_report.get("rule_detected_class_name", det.get("consensus_class_name"))
     failed_items = [f"- {c['check_id']} ({c['name']}): đo={c['metric']} | chuẩn={c['threshold']}" for c in checklist if c["status"] == "FAIL"]
     failed_text = "\n".join(failed_items) if failed_items else "- Không có hạng mục nào vi phạm."
 
@@ -119,18 +123,20 @@ def build_llm_advisor_prompt(audit_report: Dict[str, Any]) -> str:
 - Ngữ cảnh / Lĩnh vực: {prof.get('domain', 'Enterprise Application')}
 - Giao thức / Kiến trúc: {prof.get('protocol')}
 - Thuật toán cấu hình: {prof.get('cipher_suite')}
-- CWE Tham chiếu: {prof.get('cwe_id')}
-- Đoạn mã hiện tại:
+- Đoạn mã do chủ hệ thống cung cấp (chỉ để gợi ý bản vá; kết luận lấy từ bằng chứng bên dưới):
 ```python
 {prof.get('code_snippet')}
 ```
 
-### 2. Kết quả Pentest & Chẩn đoán của 6 Model ML/DL (Track A + Track B)
-- **KẾT LUẬN PENTEST**: **{verdict}**
-- **Lớp phân loại đồng thuận**: **{det.get('consensus_class_name')}** (Confidence: **{det.get('consensus_confidence', 0)*100:.2f}%**)
-- Tỷ lệ đồng thuận model: {det.get('pass_models_count', 0)} PASS / {det.get('fail_models_count', 0)} FAIL
-- Các hạng mục Pentest FAIL:
+### 2. Kết quả Pentest (Track B, kết luận theo luật bằng chứng)
+- **KẾT LUẬN PENTEST**: **{verdict}** — lớp lỗi chính: **{rule_name}**
+- Findings, bằng chứng đo được và CVE thật cùng loại (đã đối chiếu NVD):
+{findings_text}
+- Model ML/DL Track A (chỉ tham khảo): **{det.get('consensus_class_name')}** ({det.get('consensus_confidence', 0)*100:.2f}%), {det.get('pass_models_count', 0)} PASS / {det.get('fail_models_count', 0)} FAIL; khớp với luật: {audit_report.get('model_rule_agreement')}
+- Các hạng mục checklist FAIL:
 {failed_text}
+
+Quy tắc: chỉ trích dẫn CVE có trong danh sách trên, không thêm CVE khác. Nếu model và luật mâu thuẫn, nói rõ là cần người kiểm tra.
 
 ### 3. Telemetry Mật mã & Kênh kề đo đạc trực tiếp
 - Shannon Entropy: {feat.get('ciphertext_shannon_entropy')} bits/byte | ECB Block Collision: {feat.get('ecb_block_collision_rate', 0)*100:.2f}%
@@ -265,9 +271,10 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
     prof = audit_report["server_profile"]
     feat = audit_report["telemetry_features"]
     checklist = audit_report.get("pentest_checklist", [])
-    cls_id = int(det["consensus_class_id"])
-    cls_name = det["consensus_class_name"]
+    cls_id = int(audit_report.get("rule_detected_class_id", det["consensus_class_id"]))
+    cls_name = audit_report.get("rule_detected_class_name", det["consensus_class_name"])
     conf = det["consensus_confidence"] * 100.0
+    findings = audit_report.get("findings", [])
     verdict = audit_report.get("pentest_verdict", "PASS" if cls_id == 0 else "FAIL")
 
     failed_lines = "\n".join(
@@ -276,23 +283,25 @@ def _synthesize_expert_advisory(audit_report: Dict[str, Any]) -> str:
         if c["status"] == "FAIL"
     )
     if not failed_lines:
-        failed_lines = "- ✅ Toàn bộ 9/9 hạng mục kiểm thử Pentest đều đạt ngưỡng an toàn."
+        failed_lines = f"- ✅ Toàn bộ {len(checklist)}/{len(checklist)} hạng mục đều đạt ngưỡng."
 
     header = (
         f"# Báo Cáo Tư Vấn An Ninh Mật Mã & Khuyến Nghị Khắc Phục (Track C)\n\n"
         f"- **Hệ Thống Mục Tiêu**: `{prof.get('system_name', prof.get('name'))}` (`{prof.get('domain', 'Application')}`)\n"
         f"- **Endpoint / Môi Trường**: `{audit_report.get('endpoint')}`\n"
         f"- **Giao Thức & Thuật Toán**: `{prof.get('protocol')}` | `{prof.get('cipher_suite')}`\n"
-        f"- **Kết Luận Pentest (6 Models ML/DL Track A)**: **`{verdict}`** — `{cls_name}` (Độ tự tin: **{conf:.2f}%**)\n"
-        f"- **Tham Chiếu Tiêu Chuẩn**: `{prof.get('cwe_id')}`\n\n"
-        f"### Tóm Tắt Hạng Mục Kiểm Thử Pentest\n{failed_lines}\n\n---\n\n"
+        f"- **Kết Luận Pentest (luật bằng chứng Track B)**: **`{verdict}`** — `{cls_name}`\n"
+        f"- **Model Track A (tham khảo)**: `{det['consensus_class_name']}` ({conf:.2f}%)"
+        f"{' — mâu thuẫn với luật, CẦN NGƯỜI KIỂM TRA' if audit_report.get('needs_human_review') else ''}\n\n"
+        f"### Findings, Bằng Chứng & CVE Tham Chiếu\n{findings_markdown(findings)}\n"
+        f"### Checklist Ngưỡng Đặc Trưng (tham khảo, không dùng để kết luận)\n{failed_lines}\n\n---\n\n"
     )
 
     if cls_id == 0:
         return header + (
             f"## 1. Xác Nhận Hệ Thống Đạt Chuẩn An Toàn (PASS)\n"
-            f"Mô hình AI Pentest ở Track A xác nhận triển khai mật mã của **{prof.get('system_name', 'Hệ thống')}** "
-            f"đạt chuẩn an toàn trên toàn bộ dữ liệu thu thập được:\n"
+            f"Không probe nào của Track B tìm thấy bằng chứng lỗi trên **{prof.get('system_name', 'Hệ thống')}**. "
+            f"Các chỉ số đo được:\n"
             f"- **Độ ngẫu nhiên bản mã (`ciphertext_shannon_entropy`)**: `{feat['ciphertext_shannon_entropy']:.3f} bits/byte` (Gần mức lý tưởng `8.000`).\n"
             f"- **Tỷ lệ trùng lặp khối 16-byte (`ecb_block_collision_rate`)**: `{feat['ecb_block_collision_rate']*100:.2f}%` (Không rò rỉ mẫu khối).\n"
             f"- **Tính duy nhất Nonce (`iv_uniqueness_ratio`)**: `{feat['iv_uniqueness_ratio']*100:.2f}%` với khoảng cách Hamming `{feat['iv_hamming_dist_mean']:.3f}` (Chuẩn CSPRNG).\n"
