@@ -1,0 +1,165 @@
+{
+  "generated_at": "2026-12-24T14:58:46",
+  "nist_cavp_kat_aes": {
+    "source": "data/raw/nist_cavp/KAT_AES.zip",
+    "files": {
+      "CBCGFSbox128.rsp": {
+        "total": 14,
+        "passed": 14
+      },
+      "CBCGFSbox192.rsp": {
+        "total": 12,
+        "passed": 12
+      },
+      "CBCGFSbox256.rsp": {
+        "total": 10,
+        "passed": 10
+      },
+      "CBCKeySbox128.rsp": {
+        "total": 42,
+        "passed": 42
+      },
+      "CBCKeySbox192.rsp": {
+        "total": 48,
+        "passed": 48
+      },
+      "CBCKeySbox256.rsp": {
+        "total": 32,
+        "passed": 32
+      },
+      "CBCVarKey128.rsp": {
+        "total": 256,
+        "passed": 256
+      },
+      "CBCVarKey192.rsp": {
+        "total": 384,
+        "passed": 384
+      },
+      "CBCVarKey256.rsp": {
+        "total": 512,
+        "passed": 512
+      },
+      "CBCVarTxt128.rsp": {
+        "total": 256,
+        "passed": 256
+      },
+      "CBCVarTxt192.rsp": {
+        "total": 256,
+        "passed": 256
+      },
+      "CBCVarTxt256.rsp": {
+        "total": 256,
+        "passed": 256
+      },
+      "ECBGFSbox128.rsp": {
+        "total": 14,
+        "passed": 14
+      },
+      "ECBGFSbox192.rsp": {
+        "total": 12,
+        "passed": 12
+      },
+      "ECBGFSbox256.rsp": {
+        "total": 10,
+        "passed": 10
+      },
+      "ECBKeySbox128.rsp": {
+        "total": 42,
+        "passed": 42
+      },
+      "ECBKeySbox192.rsp": {
+        "total": 48,
+        "passed": 48
+      },
+      "ECBKeySbox256.rsp": {
+        "total": 32,
+        "passed": 32
+      },
+      "ECBVarKey128.rsp": {
+        "total": 256,
+        "passed": 256
+      },
+      "ECBVarKey192.rsp": {
+        "total": 384,
+        "passed": 384
+      },
+      "ECBVarKey256.rsp": {
+        "total": 512,
+        "passed": 512
+      },
+      "ECBVarTxt128.rsp": {
+        "total": 256,
+        "passed": 256
+      },
+      "ECBVarTxt192.rsp": {
+        "total": 256,
+        "passed": 256
+      },
+      "ECBVarTxt256.rsp": {
+        "total": 256,
+        "passed": 256
+      }
+    },
+    "total": 4156,
+    "passed": 4156,
+    "failures": []
+  },
+  "wycheproof_aes_gcm": {
+    "file": "data/raw/aes_gcm_test.json",
+    "numberOfTests": 316,
+    "variants": {
+      "secure_gcm_tag128": {
+        "valid_ok": 116,
+        "valid_total": 116,
+        "invalid_rejected": 81,
+        "invalid_total": 81,
+        "skipped_unsupported": 119,
+        "failures": [],
+        "passed_all_run": true
+      },
+      "gcm_nonce_reuse (class 6)": {
+        "valid_ok": 116,
+        "valid_total": 116,
+        "invalid_rejected": 81,
+        "invalid_total": 81,
+        "skipped_unsupported": 119,
+        "failures": [],
+        "passed_all_run": true
+      },
+      "gcm_accepts_truncated_tag (class 8)": {
+        "valid_ok": 116,
+        "valid_total": 116,
+        "invalid_rejected": 81,
+        "invalid_total": 81,
+        "skipped_unsupported": 119,
+        "failures": [],
+        "passed_all_run": true
+      }
+    }
+  },
+  "wycheproof_aes_cbc_pkcs5": {
+    "file": "data/raw/aes_cbc_pkcs5_test.json",
+    "numberOfTests": 216,
+    "variants": {
+      "cbc_no_mac (class 10)": {
+        "valid_ok": 72,
+        "valid_total": 72,
+        "invalid_rejected": 144,
+        "invalid_total": 144,
+        "skipped_unsupported": 0,
+        "failures": [],
+        "passed_all_run": true
+      },
+      "cbc_static_iv_no_mac (class 2+10)": {
+        "valid_ok": 72,
+        "valid_total": 72,
+        "invalid_rejected": 144,
+        "invalid_total": 144,
+        "skipped_unsupported": 0,
+        "failures": [],
+        "passed_all_run": true
+      }
+    }
+  },
+  "interpretation": "Conformance checks that the AES code computes correctly and rejects malformed input. Variants with nonce reuse or truncated-tag acceptance can still pass every vector here; those weaknesses are caught only by the black-box probes (P3, P5)."
+}
