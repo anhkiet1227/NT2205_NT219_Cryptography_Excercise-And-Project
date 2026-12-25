@@ -15,7 +15,11 @@ Kho lưu trữ bài tập thực hành hàng tuần và đồ án môn học M�
     sửa bit, tag cắt ngắn, padding oracle, timing TVLA, KDF yếu, test kiểu Wycheproof), kiểm tra implementation bằng
     NIST CAVP và Wycheproof.
   - **Dataset CVE (`data/cve/`)**: CVE trên NVD thuộc 32 CWE của A04:2025, ánh xạ 10 lớp lỗi → CWE → CVE có link.
-  - **Track A (`track_a_ml_dl/`)**: dataset đo từ service hộp đen, 6 model ML/DL (tham khảo), baseline và tập OOD.
+  - **Track A (`track_a_cryptanalysis/`)**: cài đặt S-AES, đối chiếu với ví dụ mẫu của Musa et al. (2003).
+    Thử dùng mạng nơ-ron đoán bit khóa từ cặp bản rõ – bản mã, khóa ở tập kiểm tra không có trong tập huấn luyện.
+    Kết quả được so với mô hình tuyến tính, với lần chạy trộn nhãn ngẫu nhiên và với vét cạn 2^16 khóa.
+  - **Bộ phân loại ML/DL (`track_a_ml_dl/`)**: 6 mô hình học máy (tham khảo) phân loại lỗi AES từ đặc trưng
+    đo trên phản hồi của service, có mô hình cơ sở và tập dữ liệu ngoài phân phối (OOD).
   - **Track C (`track_c_llm_advisor/`)**: giải thích finding và đề xuất bản vá, chỉ trích CVE đã kiểm tra.
   - Tài liệu: [`project_code/README.md`](project_code/README.md); số liệu kèm nguồn:
     [`project_code/docs/SLIDE_NUMBERS.md`](project_code/docs/SLIDE_NUMBERS.md).
